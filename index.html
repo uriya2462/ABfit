@@ -534,13 +534,10 @@ function renderMusic(){
       +'<div class="musicEmpty">חבר פלייליסט מ־Spotify, YouTube, Apple Music או SoundCloud, והוא יופיע כאן בכל אימון.</div>';
     return;
   }
-  const open=localStorage.getItem('abfit_music_open')!=='0';
   card.innerHTML='<div class="musicHead"><b>🎵 הפלייליסט שלי • '+esc(pl.service)+'</b>'
-    +'<span><button onclick="toggleMusic()">'+(open?'כווץ':'פתח')+'</button> '
-    +'<button onclick="window.open(\''+esc(pl.open)+'\',\'_blank\')">פתח באפליקציה</button> '
-    +'<button onclick="if(confirm(\'להסיר את הפלייליסט?\'))removePlaylist()">הסר</button></span></div>'
-    +(open?(pl.embed?'<iframe src="'+esc(pl.embed)+'" height="'+pl.height+'" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" allowfullscreen></iframe>'
-      :'<div class="musicEmpty">השירות הזה לא תומך בנגן מוטמע, אבל אפשר לפתוח אותו באפליקציה.</div>'):'');
+    +'<button onclick="if(confirm(\'להסיר את הפלייליסט?\'))removePlaylist()">הסר</button></div>'
+    +'<button onclick="window.open(\''+esc(pl.open)+'\',\'_blank\')" style="width:100%;margin-top:10px;padding:15px;border:0;border-radius:12px;background:#1db954;color:#000;font-size:17px;font-weight:900">▶ פתח באפליקציית '+esc(pl.service)+'</button>'
+    +'<div class="musicEmpty">גישה מהירה לפלייליסט שלך. הניגון ממשיך ברקע כשחוזרים לאימון.</div>';
 }
 function toggleMusic(){
   const open=localStorage.getItem('abfit_music_open')!=='0';
@@ -552,7 +549,7 @@ function savePlaylist(){
   const msg=document.getElementById('playlistMsg');
   if(!pl){msg.textContent='הקישור לא נראה תקין. נסה קישור שיתוף מ־Spotify, YouTube, Apple Music או SoundCloud.';msg.style.color='#fca5a5';return;}
   localStorage.setItem('abfit_playlist',url);
-  localStorage.setItem('abfit_music_open','1');
+  localStorage.setItem('abfit_music_open','0');
   msg.textContent='הפלייליסט חובר ('+pl.service+'). הוא מופיע עכשיו במסך האימון.';
   msg.style.color='#bbf7d0'; renderMusic();
 }
