@@ -93,18 +93,18 @@ canvas{width:100%;height:160px;background:rgba(255,255,255,.08);border:1px solid
 .timerRing svg{transform:rotate(-90deg)}
 .timerRing b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px}
 
-.homeCard{cursor:pointer;margin-bottom:14px}
-.homeCard h2{margin:4px 0;font-size:30px;text-align:center}
+.homeCard{cursor:pointer;margin-bottom:12px;padding:14px}
+.homeCard h2{margin:2px 0 8px;font-size:27px;text-align:center}
 .homeSub{text-align:center;color:#ddd6fe;margin-bottom:12px}
-.chips{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin:10px 0}
-.chip{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:8px 10px;font-size:12px;text-align:center}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:10px 0}
+.chip{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.24);border-radius:13px;padding:9px 2px;font-size:12px;text-align:center;color:#ddd6fe}
 .chip b{display:block;font-size:13px}
 .startBtn{width:100%;padding:16px;border:0;border-radius:15px;background:linear-gradient(135deg,#8b5cf6,#6d28d9);color:#fff;font-size:18px;font-weight:900;box-shadow:0 12px 28px rgba(124,58,237,.5)}
 .todayBadge{display:inline-block;background:rgba(124,58,237,.35);border:1px solid rgba(196,181,253,.7);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:800}
 .weekLine{text-align:center;color:#cbd5e1;font-size:14px;margin:14px 0}
 .logo{font-size:30px;font-weight:900;letter-spacing:.5px}
 .logo span{color:#a78bfa;font-style:italic}
-.iconCircle{width:58px;height:58px;border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.35),rgba(124,58,237,.35));border:1px solid rgba(255,255,255,.4);font-size:26px}
+.iconCircle{width:52px;height:52px;border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.35),rgba(124,58,237,.35));border:1px solid rgba(255,255,255,.4);}
 </style>
 </head>
 <body>
@@ -357,6 +357,8 @@ function showScreen(name){
     const nav=document.getElementById('nav-'+s);if(nav)nav.classList.toggle('active',s===name||(name==='workout'&&s==='home'));
   });
   document.getElementById('finishBtn').style.display=name==='workout'?'block':'none';
+  localStorage.setItem('abfit_last_screen',name);
+  localStorage.setItem('abfit_last_day',new Date().toISOString().slice(0,10));
   if(name==='home')renderHome();
   if(name==='history')renderHistory();
   if(name==='progress')drawChart();
@@ -394,6 +396,10 @@ function toggleDone(exId,idx,btn){
   card.classList.toggle('doneCard',main.every(x=>x.done));
   saveDraft();
   if(s.done&&!s.drop)startTimer(timerSettings().def);
+  if(s.done&&main.every(x=>x.done)){
+    const list=WORKOUTS[current];const idx=list.findIndex(e=>e.id===exId);
+    if(idx>=0&&idx<list.length-1)setTimeout(()=>jumpTo(list[idx+1].id),900);
+  }
 }
 function addDrop(exId){
   const sets=draft.exercises[exId].sets;
@@ -428,26 +434,44 @@ function startWorkout(type){
   showScreen('workout');
   const list=document.getElementById('list');if(list)list.scrollLeft=0;
 }
+function lineIcon(kind){
+  const paths={
+    dumbbell:'<path d="M7 8v8M4 10v4M17 8v8M20 10v4M7 12h10"/>',
+    legs:'<path d="M10 3v7l-2 5v6M14 3v7l2 5v6M10 10h4"/>',
+    back:'<path d="M8 4c-2 2-3 5-2 9l2 7M16 4c2 2 3 5 2 9l-2 7M8 4h8M12 6v12"/>',
+    arm:'<path d="M6 20v-6c0-4 3-5 5-7l2-3c2 1 3 3 2 5l-3 3c2 1 4 3 4 8"/>',
+    abs:'<rect x="7" y="3" width="10" height="18" rx="4"/><path d="M7 9h10M7 15h10M12 3v18"/>',
+    chest:'<path d="M5 6c3 3 5 4 7 4s4-1 7-4M5 6v8c0 4 3 6 7 6s7-2 7-6V6"/>',
+    shoulders:'<path d="M4 10c3-4 6-6 8-6s5 2 8 6M7 20v-7M17 20v-7M7 13h10"/>'
+  };
+  return '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#e9d5ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+(paths[kind]||paths.dumbbell)+'</svg>';
+}
+function groupIcon(g){
+  if(g.includes('רגליים'))return'legs';
+  if(g.includes('גב'))return'back';
+  if(g.includes('בטן'))return'abs';
+  if(g.includes('חזה'))return'chest';
+  if(g.includes('כתפיים'))return'shoulders';
+  return'arm';
+}
 function renderHome(){
   const rec=recommendedType();
   const other=rec.type==='A'?'B':'A';
   const inProgress=draft&&Object.values(draft.exercises).some(e=>e.sets.some(s=>s.done));
   const card=(type,big)=>{
     const groups=workoutMeta(type);
-    const chips=Object.entries(groups).map(([g,n])=>'<div class="chip"><b>'+esc(g)+'</b>'+n+' תרגילים</div>').join('');
-    const sub=Object.keys(groups).map(g=>g.replace(/^\S+\s/,'')).join(' • ');
+    const chips=Object.entries(groups).map(([g,n])=>'<div class="chip">'+lineIcon(groupIcon(g))+'<b>'+esc(g.replace(/^\S+\s/,''))+'</b>'+n+'</div>').join('');
     return '<div class="card homeCard" onclick="startWorkout(\''+type+'\')">'
-      +(big?'<div style="text-align:center"><span class="todayBadge">'+(inProgress&&draft.type===type?'▶ ממשיכים מאיפה שעצרת':rec.today?'📅 היום':'האימון הבא')+'</span></div>':'')
-      +'<div class="iconCircle">🏋️</div>'
+      +(big?'<div style="text-align:center"><span class="todayBadge">'+(inProgress&&draft.type===type?'ממשיכים מאיפה שעצרת':rec.today?'היום':'האימון הבא')+'</span></div>':'')
+      +'<div class="iconCircle">'+lineIcon('dumbbell')+'</div>'
       +'<h2>'+(big&&rec.today?'היום: ':'')+'אימון '+type+'</h2>'
-      +'<div class="homeSub">'+esc(sub)+'</div>'
-      +(big?'<div class="chips">'+chips+'</div>':'<div class="homeSub" style="font-size:13px">'+WORKOUTS[type].length+' תרגילים</div>')
-      +'<button class="startBtn">'+(inProgress&&draft.type===type?'המשך אימון':'התחל אימון')+' ‹</button></div>';
+      +'<div class="chips">'+chips+'</div>'
+      +'<button class="startBtn">'+(inProgress&&draft.type===type?'המשך אימון':'התחל אימון')+'</button></div>';
   };
   document.getElementById('homeContent').innerHTML=card(rec.type,true)+card(other,false);
   const weekStart=new Date();weekStart.setHours(0,0,0,0);weekStart.setDate(weekStart.getDate()-weekStart.getDay());
   const count=state.history.filter(w=>new Date(w.date)>=weekStart).length;
-  document.getElementById('weekLine').innerHTML='💪 <b>'+count+' אימונים השבוע</b>'+(count>=4?' • שבוע מלא, כל הכבוד!':' מתוך 4');
+  document.getElementById('weekLine').innerHTML='<b>'+count+' אימונים השבוע</b>'+(count>=4?' • שבוע מלא, כל הכבוד!':' מתוך 4');
   renderMusic();
 }
 function render(){
@@ -757,7 +781,12 @@ if(editingId){
 }
 render();
 renderHome();
-showScreen('home');
+(function(){
+  const inProgress=draft&&Object.values(draft.exercises).some(e=>e.sets.some(s=>s.done));
+  const last=localStorage.getItem('abfit_last_screen');
+  const sameDay=localStorage.getItem('abfit_last_day')===new Date().toISOString().slice(0,10);
+  showScreen((inProgress||editingId||(sameDay&&last&&last!=='home'))?(last&&last!=='home'?last:'workout'):'home');
+})();
 </script>
 
 <script>
