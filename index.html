@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f1115">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<title>ABfit - האימונים שלי</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0f1115;color:#fff;padding:14px;padding-bottom:220px}
+h1{font-size:22px;margin:6px 0 2px}
+.sub{color:#9aa3af;font-size:13px;margin-bottom:12px}
+.nextHint{background:#1e3a5f;border:1px solid #2563eb;border-radius:12px;padding:10px;margin-bottom:12px;font-size:14px}
+.tabs{display:flex;gap:10px;margin-bottom:14px}
+.tabs button{flex:1;padding:14px 8px;border-radius:16px;border:2px solid #2a2f3a;background:#1a1e26;color:#fff;font-size:17px;font-weight:800;cursor:pointer}
+.tabs button.active{background:#2563eb;border-color:#2563eb}
+.tabs small{font-weight:400;font-size:12px;color:#cbd5e1}
+.group{margin:18px 0 8px;font-size:15px;font-weight:800;color:#60a5fa}
+.card{background:#1a1e26;border-radius:16px;padding:14px;margin-bottom:12px;border:1px solid #2a2f3a}
+.card.doneCard{border-color:#22c55e}
+.card h3{margin:0 0 4px;font-size:16px}
+.prev{background:#11141a;border-radius:10px;padding:8px 10px;font-size:13px;color:#cbd5e1;margin:8px 0;line-height:1.5}
+.suggest{background:#1e3a1e;border:1px solid #22c55e;border-radius:10px;padding:8px 10px;font-size:13px;margin:8px 0;color:#bbf7d0}
+.setRow{display:grid;grid-template-columns:44px 1fr 1fr 46px;align-items:center;gap:6px;margin:8px 0}
+.setHead{display:grid;grid-template-columns:44px 1fr 1fr 46px;gap:6px;font-size:11px;color:#9aa3af;text-align:center;margin-top:10px}
+.setLabel{font-size:13px;color:#9aa3af;text-align:center}
+.ctrl{display:flex;align-items:center;gap:2px;background:#11141a;border-radius:12px;padding:3px;flex:1}
+.ctrl button{width:30px;height:42px;border-radius:9px;border:0;background:#2a2f3a;color:#fff;font-size:18px;flex-shrink:0}
+.ctrl input{width:100%;min-width:30px;text-align:center;background:transparent;border:0;color:#fff;font-size:17px;font-weight:700;padding:0}
+.doneBtn{width:46px;height:46px;border-radius:12px;border:2px solid #2a2f3a;background:#11141a;color:#9aa3af;font-size:20px;flex-shrink:0}
+.doneBtn.on{background:#22c55e;border-color:#22c55e;color:#000}
+.dropBtn{width:100%;padding:9px;border-radius:10px;border:1px dashed #2a2f3a;background:transparent;color:#9aa3af;font-size:13px;margin-top:4px}
+.noteRow{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.noteRow button{flex:1;padding:9px 2px;border-radius:10px;border:1px solid #2a2f3a;background:#11141a;color:#cbd5e1;font-size:13px}
+.noteRow button.sel{background:#2563eb;color:#fff;border-color:#2563eb}
+input[type=text],input[type=date],input[type=number].wide,select{width:100%;background:#11141a;border:1px solid #2a2f3a;color:#fff;border-radius:10px;padding:11px;margin-top:8px;font-size:15px}
+.finish{position:fixed;bottom:calc(72px + env(safe-area-inset-bottom));left:12px;right:12px;height:58px;background:#22c55e;color:#000;border:0;padding:16px;border-radius:16px;font-size:18px;font-weight:900;z-index:10}
+.finish.editing{background:#f59e0b}
+.bottomNav{position:fixed;bottom:0;left:0;right:0;height:calc(60px + env(safe-area-inset-bottom));background:#151922;border-top:1px solid #2a2f3a;display:flex;z-index:12;padding-bottom:env(safe-area-inset-bottom)}
+.bottomNav button{flex:1;background:none;border:0;color:#9aa3af;padding:8px 2px;font-size:13px;font-weight:700}
+.bottomNav button.active{color:#60a5fa}
+.timerBar{position:fixed;bottom:calc(140px + env(safe-area-inset-bottom));left:12px;right:12px;background:#3a2a0e;border:1px solid #f59e0b;border-radius:14px;padding:10px 14px;display:none;align-items:center;gap:10px;z-index:10}
+.timerBar b{font-size:26px;flex:1;text-align:center}
+.timerBar button{background:#f59e0b;border:0;border-radius:10px;padding:9px 14px;font-weight:800}
+.timerBtns{display:flex;gap:8px;margin-bottom:14px}
+.timerBtns button{flex:1;padding:11px;border-radius:12px;border:1px solid #f59e0b;background:#1a1e26;color:#fbbf24;font-size:14px;font-weight:700}
+.dateBox{background:#1a1e26;border-radius:14px;padding:12px;margin-bottom:14px;border:1px solid #2a2f3a}
+.dateBox label{font-size:13px;color:#9aa3af}
+.editBanner{display:none;background:#f59e0b;color:#000;border-radius:12px;padding:10px;margin-bottom:12px;font-size:14px;font-weight:700;text-align:center}
+.editBanner button{background:#000;color:#fff;border:0;border-radius:8px;padding:5px 10px;margin-right:8px}
+.screen{display:none}.screen.active{display:block}
+.histItem{background:#1a1e26;border:1px solid #2a2f3a;border-radius:14px;padding:12px;margin-bottom:10px;font-size:14px}
+.histHead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px}
+.histDetails{display:none;margin-top:10px;font-size:13px;color:#cbd5e1;line-height:1.7;border-top:1px solid #2a2f3a;padding-top:8px}
+.smallBtn{border:0;color:#fff;border-radius:8px;padding:7px 11px;font-size:12px}
+.editBtn{background:#2563eb}.delBtn{background:#ef4444}.viewBtn{background:#2a2f3a}
+.bigBtn{width:100%;padding:14px;border-radius:14px;border:1px solid #2a2f3a;background:#1a1e26;color:#fff;font-size:15px;font-weight:700;margin-bottom:10px}
+.danger{border-color:#ef4444;color:#fca5a5}
+canvas{width:100%;height:160px;background:#1a1e26;border:1px solid #2a2f3a;border-radius:14px}
+.statRow{display:flex;gap:10px;margin-bottom:14px}
+.stat{flex:1;background:#1a1e26;border-radius:14px;padding:12px;text-align:center;border:1px solid #2a2f3a}
+.stat b{font-size:19px;display:block}.stat span{font-size:12px;color:#9aa3af}
+.progressTop{height:8px;background:#2a2f3a;border-radius:99px;overflow:hidden;margin-bottom:14px}
+.progressTop div{height:100%;background:#22c55e;width:0;transition:width .3s}
+</style>
+</head>
+<body>
+<h1>💪 ABfit</h1>
+<div class="sub" id="dateStr"></div>
+
+<section id="screen-workout" class="screen active">
+  <div id="nextHint" class="nextHint"></div>
+  <div id="editBanner" class="editBanner">✏️ מצב עריכה - אתה עורך אימון קיים <button onclick="cancelEdit()">בטל עריכה</button></div>
+  <div class="tabs">
+    <button id="btnA" onclick="switchTab('A')">אימון A<br><small>רגליים + גב + יד קדמית + בטן</small></button>
+    <button id="btnB" onclick="switchTab('B')">אימון B<br><small>חזה + כתפיים + יד אחורית + בטן</small></button>
+  </div>
+  <div class="progressTop"><div id="progressFill"></div></div>
+  <div class="timerBtns">
+    <button onclick="startTimer(60)">⏱️ מנוחה 60 שנ'</button>
+    <button onclick="startTimer(80)">⏱️ מנוחה 80 שנ'</button>
+  </div>
+  <div id="list"></div>
+  <div class="dateBox">
+    <label>📅 תאריך האימון</label>
+    <input type="date" id="workoutDate" onchange="saveDraft()">
+    <label style="display:block;margin-top:10px">⚖️ משקל גוף היום (אופציונלי, ק"ג)</label>
+    <input type="number" class="wide" id="bodyWeight" inputmode="decimal" step="0.1" placeholder="למשל 87" oninput="saveDraft()">
+  </div>
+</section>
+
+<section id="screen-history" class="screen">
+  <div class="statRow">
+    <div class="stat"><b id="totalWorkouts">0</b><span>אימונים סה"כ</span></div>
+    <div class="stat"><b id="thisWeek">0</b><span>השבוע</span></div>
+    <div class="stat"><b id="lastType">-</b><span>אימון אחרון</span></div>
+  </div>
+  <div id="historyList"></div>
+</section>
+
+<section id="screen-progress" class="screen">
+  <select id="chartSelect" onchange="drawChart()"></select>
+  <div style="height:12px"></div>
+  <canvas id="chart" width="680" height="320"></canvas>
+  <div id="progressText" style="font-size:14px;color:#cbd5e1;margin-top:12px;line-height:1.7"></div>
+</section>
+
+<section id="screen-backup" class="screen">
+  <p style="color:#cbd5e1;line-height:1.7;font-size:14px">הנתונים נשמרים בטלפון בלבד. גבה מדי פעם, למשל פעם בחודש או אחרי שיא אישי, כדי שלא תאבד היסטוריה אם תחליף טלפון או תמחק נתוני דפדפן.</p>
+  <button class="bigBtn" onclick="exportJSON()">📦 גיבוי מלא (JSON)</button>
+  <button class="bigBtn" onclick="document.getElementById('importFile').click()">📥 ייבוא גיבוי</button>
+  <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importJSON(this)">
+  <button class="bigBtn" onclick="exportCSV()">📊 ייצוא לאקסל (CSV)</button>
+  <button class="bigBtn danger" onclick="resetAll()">🗑️ איפוס כל הנתונים</button>
+  <div id="backupMsg" style="font-size:14px;color:#bbf7d0"></div>
+</section>
+
+<div class="timerBar" id="timerBar">
+  <span>⏱️ מנוחה</span><b id="timerDisplay">01:00</b>
+  <button onclick="addTimer(20)">+20</button>
+  <button onclick="stopTimer()" style="background:#2a2f3a;color:#fff">עצור</button>
+</div>
+<button class="finish" id="finishBtn" onclick="finishWorkout()">✅ סיים אימון ושמור</button>
+<nav class="bottomNav">
+  <button id="nav-workout" class="active" onclick="showScreen('workout')">💪 אימון</button>
+  <button id="nav-history" onclick="showScreen('history')">🕘 היסטוריה</button>
+  <button id="nav-progress" onclick="showScreen('progress')">📈 התקדמות</button>
+  <button id="nav-backup" onclick="showScreen('backup')">📦 גיבוי</button>
+</nav>
+
+<script>
+const WORKOUTS={
+A:[
+{id:'squat',group:'🦵 רגליים',name:'סקוואט',target:12,seed:65,inc:2.5,note:'כולל מוט 20 ק"ג'},
+{id:'rdl',group:'🦵 רגליים',name:'דדליפט רומני',target:12,seed:55,inc:2.5,note:'כולל מוט 20 ק"ג'},
+{id:'bulgarian',group:'🦵 רגליים',name:"לאנג' בולגרי",target:12,seed:8,inc:1,note:'דאמבלים, לכל יד • חזרות לכל רגל'},
+{id:'lat',group:'🔙 גב',name:'לאט פולדאון',target:12,seed:50,inc:2.5},
+{id:'row',group:'🔙 גב',name:'חתירה צרה',target:12,seed:42.5,inc:2.5},
+{id:'shoulderExt',group:'🔙 גב',name:'שולדר אקסטנשן',target:12,seed:20,inc:2.5,note:'ידיים ישרות, משיכה מטה'},
+{id:'curl',group:'💪 יד קדמית',name:'כפיפת מרפקים בישיבה',target:12,seed:8,inc:1,note:'דאמבלים, לכל יד'},
+{id:'hammer',group:'💪 יד קדמית',name:'פטישים בכבלים',target:12,seed:20,inc:2.5,note:'שתי הידיים יחד'},
+{id:'crunch',group:'🔥 בטן',name:'כפיפות בטן במכונה',target:15,seed:40,inc:2.5},
+{id:'twist',group:'🔥 בטן',name:'ראשן טוויסט',target:15,seed:10,inc:2.5},
+],
+B:[
+{id:'chestPress',group:'🫁 חזה',name:'דחיקת חזה עם דאמבלים',target:12,seed:26,inc:1,note:'לכל יד'},
+{id:'inclinePress',group:'🫁 חזה',name:'דחיקת חזה בשיפוע עליון',target:12,seed:18,inc:1,note:'דאמבלים, לכל יד'},
+{id:'cableFly',group:'🫁 חזה',name:'פרפר בכבלים',target:12,seed:7.5,inc:1.25},
+{id:'shoulderPress',group:'🏋️ כתפיים',name:'לחיצת כתפיים עם דאמבלים',target:12,seed:16,inc:1,note:'לכל יד'},
+{id:'lateralRaise',group:'🏋️ כתפיים',name:'הרחקת כתפיים לצדדים',target:12,seed:8,inc:1,note:'דאמבלים, לכל יד'},
+{id:'frontRaise',group:'🏋️ כתפיים',name:'הרמת כתפיים קדימה בכבלים',target:12,seed:7.5,inc:1.25},
+{id:'tricepsPushdown',group:'💪 יד אחורית',name:'פשיטת מרפקים - שק ביצים',target:12,seed:22,inc:2},
+{id:'cableTriceps',group:'💪 יד אחורית',name:'משיכת כבל',target:12,seed:5,inc:1.25,note:'ציין בהערה: מעל הראש / קיק-בק'},
+{id:'crunch',group:'🔥 בטן',name:'כפיפות בטן במכונה',target:15,seed:40,inc:2.5},
+{id:'twist',group:'🔥 בטן',name:'ראשן טוויסט',target:15,seed:10,inc:2.5},
+]};
+const ALL_EXERCISES={}; Object.values(WORKOUTS).flat().forEach(e=>ALL_EXERCISES[e.id]=e);
+let state=loadState();
+let current='A', editingId=null, draft=null;
+let timerInt=null,timerLeft=0;
+
+function loadState(){
+  try{const s=JSON.parse(localStorage.getItem('gym_v5'));if(s&&Array.isArray(s.history))return s;}catch(e){}
+  return {version:5,history:[]};
+}
+function persist(){localStorage.setItem('gym_v5',JSON.stringify(state));}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function fmt(n){return Number.isInteger(n)?n:parseFloat(n.toFixed(2));}
+function sortedHistory(){return [...state.history].sort((a,b)=>new Date(a.date)-new Date(b.date));}
+function lastExercise(type,id,excludeId){
+  const h=sortedHistory();
+  for(let i=h.length-1;i>=0;i--){const w=h[i];if(w.id===excludeId)continue;if(w.type!==type)continue;
+    const ex=w.exercises.find(e=>e.id===id);if(ex)return{ex,date:w.date};}
+  return null;
+}
+function bestWeight(id){let best=0;state.history.forEach(w=>w.exercises.forEach(e=>{if(e.id===id)e.sets.forEach(s=>{if(!s.drop&&s.weight>best)best=s.weight;});}));return best;}
+function suggestedWeight(ex,last){
+  if(!last)return ex.seed;
+  const main=last.ex.sets.filter(s=>!s.drop);
+  const w=main.length?main[0].weight:ex.seed;
+  const completed=main.length>=3&&main.every(s=>s.reps>=ex.target);
+  return completed?fmt(w+ex.inc):w;
+}
+function blankDraft(type){
+  const exercises={};
+  WORKOUTS[type].forEach(ex=>{
+    const last=lastExercise(type,ex.id,editingId);
+    const w=suggestedWeight(ex,last);
+    const lastMain=last?last.ex.sets.filter(s=>!s.drop):[];
+    exercises[ex.id]={sets:[0,1,2].map(i=>({weight:w,reps:lastMain[i]?lastMain[i].reps:ex.target,done:false,drop:false})),feel:'',note:''};
+  });
+  return {type,date:new Date().toISOString().slice(0,10),bodyWeight:'',exercises};
+}
+function saveDraft(){
+  if(!draft)return;
+  draft.date=document.getElementById('workoutDate').value||draft.date;
+  draft.bodyWeight=document.getElementById('bodyWeight').value;
+  localStorage.setItem('gym_v5_draft',JSON.stringify({draft,editingId}));
+  updateProgress();
+}
+function loadDraft(){
+  try{const d=JSON.parse(localStorage.getItem('gym_v5_draft'));
+    if(d&&d.draft&&WORKOUTS[d.draft.type]){draft=d.draft;editingId=d.editingId||null;current=draft.type;return;}
+  }catch(e){}
+  draft=blankDraft('A');
+}
+function switchTab(t){
+  if(editingId&&t!==current&&!confirm('אתה עורך אימון '+current+'. לעבור ל-'+t+' ולבטל את העריכה?'))return;
+  if(editingId)cancelEdit(true);
+  saveDraft();current=t;draft=blankDraft(t);
+  document.getElementById('workoutDate').value=draft.date;
+  document.getElementById('bodyWeight').value='';
+  saveDraft();render();
+}
+function showScreen(name){
+  ['workout','history','progress','backup'].forEach(s=>{
+    document.getElementById('screen-'+s).classList.toggle('active',s===name);
+    document.getElementById('nav-'+s).classList.toggle('active',s===name);
+  });
+  document.getElementById('finishBtn').style.display=name==='workout'?'block':'none';
+  if(name==='history')renderHistory();
+  if(name==='progress')drawChart();
+  window.scrollTo({top:0});
+}
+function startTimer(sec){stopTimer();timerLeft=sec;document.getElementById('timerBar').style.display='flex';updateTimer();
+  timerInt=setInterval(()=>{timerLeft--;updateTimer();
+    if(timerLeft<=0){stopTimer();if(navigator.vibrate)navigator.vibrate([300,150,300]);}},1000);}
+function addTimer(sec){timerLeft+=sec;updateTimer();}
+function stopTimer(){if(timerInt)clearInterval(timerInt);timerInt=null;document.getElementById('timerBar').style.display='none';}
+function updateTimer(){const m=Math.floor(Math.max(timerLeft,0)/60),s=Math.max(timerLeft,0)%60;
+  document.getElementById('timerDisplay').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');}
+function updateProgress(){
+  let total=0,done=0;
+  Object.values(draft.exercises).forEach(e=>e.sets.forEach(s=>{if(!s.drop){total++;if(s.done)done++;}}));
+  document.getElementById('progressFill').style.width=(total?done/total*100:0)+'%';
+}
+function chg(exId,idx,field,delta){
+  const s=draft.exercises[exId].sets[idx];
+  s[field]=Math.max(0,fmt((parseFloat(s[field])||0)+delta));
+  const el=document.getElementById((field==='weight'?'w':'r')+'-'+exId+'-'+idx);
+  if(el)el.value=s[field];
+  saveDraft();
+}
+function setVal(exId,idx,field,val){
+  draft.exercises[exId].sets[idx][field]=parseFloat(val)||0;saveDraft();
+}
+function toggleDone(exId,idx,btn){
+  const s=draft.exercises[exId].sets[idx];s.done=!s.done;
+  btn.classList.toggle('on',s.done);btn.textContent=s.done?'✓':'○';
+  const card=document.getElementById('card-'+exId);
+  const main=draft.exercises[exId].sets.filter(x=>!x.drop);
+  card.classList.toggle('doneCard',main.every(x=>x.done));
+  saveDraft();
+  if(s.done&&!s.drop)startTimer(70);
+}
+function addDrop(exId){
+  const sets=draft.exercises[exId].sets;
+  const lastMain=[...sets].reverse().find(s=>!s.drop);
+  const lastDrop=[...sets].reverse().find(s=>s.drop);
+  const base=lastDrop?lastDrop.weight:lastMain.weight;
+  sets.push({weight:Math.max(0,fmt(base-2)),reps:6,done:false,drop:true});
+  saveDraft();render();
+}
+function removeDrop(exId,idx){draft.exercises[exId].sets.splice(idx,1);saveDraft();render();}
+function setFeel(exId,txt,btn){
+  draft.exercises[exId].feel=draft.exercises[exId].feel===txt?'':txt;
+  btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('sel'));
+  if(draft.exercises[exId].feel)btn.classList.add('sel');
+  saveDraft();
+}
+function render(){
+  document.getElementById('dateStr').textContent=new Date().toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'});
+  document.getElementById('btnA').className=current==='A'?'active':'';
+  document.getElementById('btnB').className=current==='B'?'active':'';
+  const h=sortedHistory();const lastType=h.length?h[h.length-1].type:null;
+  const day=new Date().getDay();
+  const scheduled={0:'A',1:'B',3:'A',4:'B'}[day];
+  document.getElementById('nextHint').innerHTML=scheduled
+    ?'👉 היום לפי התוכנית: <b>אימון '+scheduled+'</b>'+(lastType?' • פעם שעברה: אימון '+lastType:'')
+    :'👉 היום יום מנוחה לפי התוכנית'+(lastType?' • פעם שעברה: אימון '+lastType+' • הבא: '+(lastType==='A'?'B':'A'):'');
+  let html='',lastGroup='';
+  WORKOUTS[current].forEach(ex=>{
+    if(ex.group!==lastGroup){html+='<div class="group">'+ex.group+'</div>';lastGroup=ex.group;}
+    const d=draft.exercises[ex.id];
+    const last=lastExercise(current,ex.id,editingId);
+    const best=bestWeight(ex.id);
+    const sugg=suggestedWeight(ex,last);
+    const lastMain=last?last.ex.sets.filter(s=>!s.drop):[];
+    const completed=lastMain.length>=3&&lastMain.every(s=>s.reps>=ex.target);
+    let prev=last
+      ?'פעם שעברה ('+new Date(last.date).toLocaleDateString('he-IL')+'): <b>'+last.ex.sets.map(s=>(s.drop?'דרופ ':'')+fmt(s.weight)+'×'+s.reps).join(' • ')+'</b>'
+        +(last.ex.feel?' • '+esc(last.ex.feel):'')+(last.ex.note?'<br>📝 '+esc(last.ex.note):'')
+      :'נקודת בסיס: <b>'+fmt(ex.seed)+' ק"ג × '+ex.target+'×3</b>';
+    if(best)prev+='<div>🏆 שיא: '+fmt(best)+' ק"ג</div>';
+    const mainDone=d.sets.filter(s=>!s.drop).every(s=>s.done);
+    html+='<div class="card'+(mainDone?' doneCard':'')+'" id="card-'+ex.id+'"><h3>'+esc(ex.name)
+      +' <span style="color:#9aa3af;font-weight:400;font-size:13px">• מטרה '+ex.target+'×3'+(ex.note?' • '+esc(ex.note):'')+'</span></h3>'
+      +'<div class="prev">'+prev+'</div>'
+      +(last&&completed&&!editingId?'<div class="suggest">⬆️ השלמת '+ex.target+' בכל הסטים - היום עולים ל־<b>'+fmt(sugg)+' ק"ג</b></div>':'');
+    html+='<div class="setHead"><span></span><span>משקל (ק"ג)</span><span>חזרות</span><span>בוצע</span></div>';
+    d.sets.forEach((s,idx)=>{
+      html+='<div class="setRow"><div class="setLabel">'+(s.drop?'<button onclick="removeDrop(\''+ex.id+'\','+idx+')" style="background:none;border:0;color:#fca5a5;font-size:13px;padding:0">דרופ ✕</button>':'סט '+(idx+1))+'</div>'
+        +'<div class="ctrl"><button onclick="chg(\''+ex.id+'\','+idx+',\'weight\',-'+ex.inc+')">−</button>'
+        +'<input id="w-'+ex.id+'-'+idx+'" type="number" inputmode="decimal" step="'+ex.inc+'" value="'+fmt(s.weight)+'" onchange="setVal(\''+ex.id+'\','+idx+',\'weight\',this.value)">'
+        +'<button onclick="chg(\''+ex.id+'\','+idx+',\'weight\','+ex.inc+')">+</button></div>'
+        +'<div class="ctrl"><button onclick="chg(\''+ex.id+'\','+idx+',\'reps\',-1)">−</button>'
+        +'<input id="r-'+ex.id+'-'+idx+'" type="number" inputmode="numeric" value="'+s.reps+'" onchange="setVal(\''+ex.id+'\','+idx+',\'reps\',this.value)">'
+        +'<button onclick="chg(\''+ex.id+'\','+idx+',\'reps\',1)">+</button></div>'
+        +'<button class="doneBtn'+(s.done?' on':'')+'" onclick="toggleDone(\''+ex.id+'\','+idx+',this)">'+(s.done?'✓':'○')+'</button>'
+        +'</div>';
+    });
+    html+='<button class="dropBtn" onclick="addDrop(\''+ex.id+'\')">+ דרופ סט</button>'
+      +'<div class="noteRow">'
+      +['קל 😎','סבבה 👍','קשה 🥵','להעלות ⬆️'].map(f=>'<button class="'+(d.feel===f?'sel':'')+'" onclick="setFeel(\''+ex.id+'\',\''+f+'\',this)">'+f+'</button>').join('')
+      +'</div>'
+      +'<input type="text" placeholder="הערה חופשית... (אופציונלי)" value="'+esc(d.note)+'" oninput="draft.exercises[\''+ex.id+'\'].note=this.value;saveDraft()">'
+      +'</div>';
+  });
+  document.getElementById('list').innerHTML=html;
+  updateProgress();
+}
+function finishWorkout(){
+  saveDraft();
+  const exercises=[];
+  WORKOUTS[current].forEach(ex=>{
+    const d=draft.exercises[ex.id];
+    const sets=d.sets.filter(s=>s.done).map(s=>({weight:s.weight,reps:s.reps,drop:!!s.drop}));
+    if(sets.length)exercises.push({id:ex.id,name:ex.name,sets,feel:d.feel,note:d.note});
+  });
+  if(!exercises.length){alert('לא סימנת אף סט כהושלם. סמן ✓ ליד הסטים שעשית.');return;}
+  const dateVal=document.getElementById('workoutDate').value;
+  const dateObj=dateVal?new Date(dateVal+'T12:00:00'):new Date();
+  const record={id:editingId||('w'+Date.now()),type:current,date:dateObj.toISOString(),
+    bodyWeight:parseFloat(document.getElementById('bodyWeight').value)||null,exercises};
+  if(editingId){
+    const i=state.history.findIndex(w=>w.id===editingId);
+    if(i>=0)state.history[i]=record;else state.history.push(record);
+  }else state.history.push(record);
+  state.history.sort((a,b)=>new Date(a.date)-new Date(b.date));
+  persist();
+  const wasEditing=!!editingId;editingId=null;
+  document.getElementById('editBanner').style.display='none';
+  document.getElementById('finishBtn').textContent='✅ סיים אימון ושמור';
+  document.getElementById('finishBtn').classList.remove('editing');
+  const next=current==='A'?'B':'A';
+  draft=blankDraft(next);current=next;
+  document.getElementById('workoutDate').value=draft.date;
+  document.getElementById('bodyWeight').value='';
+  saveDraft();render();
+  alert((wasEditing?'עודכן! 💾':'נשמר! כל הכבוד 💪')+'\nאימון '+record.type+' בתאריך '+dateObj.toLocaleDateString('he-IL')+' נשמר.\nהאימון הבא מוכן: '+next);
+}
+function renderHistory(){
+  const h=sortedHistory();
+  document.getElementById('totalWorkouts').textContent=h.length;
+  const weekStart=new Date();weekStart.setHours(0,0,0,0);weekStart.setDate(weekStart.getDate()-weekStart.getDay());
+  document.getElementById('thisWeek').textContent=h.filter(w=>new Date(w.date)>=weekStart).length;
+  document.getElementById('lastType').textContent=h.length?'אימון '+h[h.length-1].type:'-';
+  const el=document.getElementById('historyList');
+  if(!h.length){el.innerHTML='<p style="color:#9aa3af">אין עדיין אימונים שמורים.</p>';return;}
+  el.innerHTML=[...h].reverse().map(w=>{
+    const vol=w.exercises.reduce((sum,e)=>sum+e.sets.reduce((a,s)=>a+s.weight*s.reps,0),0);
+    return '<div class="histItem"><div class="histHead"><span>📅 '+new Date(w.date).toLocaleDateString('he-IL')
+      +' • אימון '+w.type+' • '+w.exercises.length+' תרגילים'+(w.bodyWeight?' • '+w.bodyWeight+' ק"ג':'')+'</span></div>'
+      +'<div style="color:#9aa3af;font-size:12px;margin-top:4px">נפח כולל: '+Math.round(vol).toLocaleString('he-IL')+' ק"ג</div>'
+      +'<div style="display:flex;gap:6px;margin-top:8px">'
+      +'<button class="smallBtn viewBtn" onclick="toggleDetails(\''+w.id+'\')">פרטים</button>'
+      +'<button class="smallBtn editBtn" onclick="editWorkout(\''+w.id+'\')">✏️ ערוך</button>'
+      +'<button class="smallBtn delBtn" onclick="deleteWorkout(\''+w.id+'\')">מחק</button></div>'
+      +'<div class="histDetails" id="details-'+w.id+'">'
+      +w.exercises.map(e=>'<b>'+esc(e.name)+':</b> '+e.sets.map(s=>(s.drop?'דרופ ':'')+fmt(s.weight)+'×'+s.reps).join(' • ')
+        +(e.feel?' • '+esc(e.feel):'')+(e.note?' • 📝 '+esc(e.note):'')).join('<br>')
+      +'</div></div>';
+  }).join('');
+}
+function toggleDetails(id){const el=document.getElementById('details-'+id);el.style.display=el.style.display==='block'?'none':'block';}
+function deleteWorkout(id){
+  if(!confirm('למחוק את האימון הזה?'))return;
+  state.history=state.history.filter(w=>w.id!==id);persist();renderHistory();render();
+}
+function editWorkout(id){
+  const w=state.history.find(x=>x.id===id);if(!w)return;
+  editingId=id;current=w.type;draft=blankDraft(w.type);
+  draft.date=new Date(w.date).toISOString().slice(0,10);
+  draft.bodyWeight=w.bodyWeight||'';
+  w.exercises.forEach(e=>{
+    if(draft.exercises[e.id]){
+      draft.exercises[e.id]={sets:e.sets.map(s=>({weight:s.weight,reps:s.reps,done:true,drop:!!s.drop})),feel:e.feel||'',note:e.note||''};
+      while(draft.exercises[e.id].sets.filter(s=>!s.drop).length<3)
+        draft.exercises[e.id].sets.push({weight:e.sets[0]?e.sets[0].weight:0,reps:ALL_EXERCISES[e.id].target,done:false,drop:false});
+    }
+  });
+  document.getElementById('workoutDate').value=draft.date;
+  document.getElementById('bodyWeight').value=draft.bodyWeight;
+  document.getElementById('editBanner').style.display='block';
+  document.getElementById('finishBtn').textContent='💾 שמור שינויים';
+  document.getElementById('finishBtn').classList.add('editing');
+  saveDraft();showScreen('workout');render();
+}
+function cancelEdit(silent){
+  editingId=null;draft=blankDraft(current);
+  document.getElementById('workoutDate').value=draft.date;
+  document.getElementById('bodyWeight').value='';
+  document.getElementById('editBanner').style.display='none';
+  document.getElementById('finishBtn').textContent='✅ סיים אימון ושמור';
+  document.getElementById('finishBtn').classList.remove('editing');
+  saveDraft();if(!silent)render();
+}
+function drawChart(){
+  const sel=document.getElementById('chartSelect');
+  if(!sel.options.length)Object.values(ALL_EXERCISES).forEach(e=>{
+    const o=document.createElement('option');o.value=e.id;o.textContent=e.name;sel.appendChild(o);});
+  const id=sel.value||'squat',ex=ALL_EXERCISES[id];
+  const pts=[];
+  sortedHistory().forEach(w=>{const e=w.exercises.find(x=>x.id===id);
+    if(e){const main=e.sets.filter(s=>!s.drop);
+      pts.push({date:w.date,type:w.type,weight:main.length?Math.max(...main.map(s=>s.weight)):0,
+        reps:main.reduce((a,s)=>a+s.reps,0),volume:e.sets.reduce((a,s)=>a+s.weight*s.reps,0)});}});
+  const c=document.getElementById('chart'),ctx=c.getContext('2d');
+  ctx.clearRect(0,0,c.width,c.height);
+  const txt=document.getElementById('progressText');
+  if(!pts.length){ctx.fillStyle='#9aa3af';ctx.font='26px sans-serif';ctx.fillText('עוד אין נתונים לתרגיל הזה',30,160);
+    txt.innerHTML='נקודת בסיס: <b>'+fmt(ex.seed)+' ק"ג</b> • מטרה '+ex.target+'×3';return;}
+  const vals=pts.map(p=>p.weight);let max=Math.max(...vals),min=Math.min(...vals);
+  if(max===min){max+=2.5;min=Math.max(0,min-2.5);}
+  ctx.strokeStyle='#2a2f3a';ctx.lineWidth=2;ctx.fillStyle='#9aa3af';ctx.font='22px sans-serif';
+  for(let i=0;i<3;i++){const y=40+i*120;ctx.beginPath();ctx.moveTo(40,y);ctx.lineTo(560,y);ctx.stroke();
+    ctx.fillText(fmt(max-(max-min)*(i/2))+' ק"ג',570,y+7);}
+  const X=i=>pts.length===1?300:60+(i/(pts.length-1))*480;
+  const Y=v=>280-((v-min)/(max-min))*240;
+  ctx.strokeStyle='#60a5fa';ctx.lineWidth=5;ctx.beginPath();
+  pts.forEach((p,i)=>i?ctx.lineTo(X(i),Y(p.weight)):ctx.moveTo(X(i),Y(p.weight)));ctx.stroke();
+  pts.forEach((p,i)=>{ctx.fillStyle='#60a5fa';ctx.beginPath();ctx.arc(X(i),Y(p.weight),9,0,7);ctx.fill();
+    ctx.fillStyle='#fff';ctx.font='22px sans-serif';ctx.fillText(fmt(p.weight),X(i)-16,Y(p.weight)-18);});
+  const first=pts[0],last=pts[pts.length-1],prev=pts[pts.length-2];
+  txt.innerHTML='<b>'+esc(ex.name)+'</b><br>משקל: '+fmt(first.weight)+' ← '+fmt(last.weight)+' ק"ג ('
+    +(last.weight-first.weight>=0?'+':'')+fmt(last.weight-first.weight)+') • '+pts.length+' אימונים<br>'
+    +'אימון אחרון ('+new Date(last.date).toLocaleDateString('he-IL')+'): '+last.reps+' חזרות בסטים הראשיים, נפח '+Math.round(last.volume).toLocaleString('he-IL')+' ק"ג'
+    +(prev?'<br>מול הקודם: משקל '+(last.weight-prev.weight>=0?'+':'')+fmt(last.weight-prev.weight)
+      +' ק"ג, נפח '+(last.volume-prev.volume>=0?'+':'')+Math.round(last.volume-prev.volume).toLocaleString('he-IL')+' ק"ג':'');
+}
+function download(name,content,type){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+function exportJSON(){
+  download('gym-backup-'+new Date().toISOString().slice(0,10)+'.json',
+    JSON.stringify({version:5,exportedAt:new Date().toISOString(),history:state.history},null,2),'application/json');
+  document.getElementById('backupMsg').textContent='הגיבוי ירד. שמור אותו במקום בטוח.';
+}
+function importJSON(input){
+  const file=input.files[0];if(!file)return;
+  file.text().then(text=>{
+    try{
+      const data=JSON.parse(text);
+      let history=null;
+      if(data&&Array.isArray(data.history)&&data.version===5)history=data.history;
+      else if(data&&Array.isArray(data.history))history=convertV4(data.history);
+      if(!history)throw new Error('bad format');
+      if(!confirm('לייבא '+history.length+' אימונים? זה יחליף את הנתונים הנוכחיים.'))return;
+      state={version:5,history};persist();editingId=null;draft=blankDraft(current);
+      document.getElementById('workoutDate').value=draft.date;saveDraft();render();
+      document.getElementById('backupMsg').textContent='יובאו '+history.length+' אימונים בהצלחה.';
+    }catch(e){alert('הקובץ לא תקין או לא בפורמט גיבוי מוכר.');}
+    input.value='';
+  });
+}
+function convertV4(history){
+  const byName={};Object.values(ALL_EXERCISES).forEach(e=>byName[e.name]=e.id);
+  const aliases={'Cable Lat Pulldown':'lat','חתירה במכשיר כבלים':'row','מתיחת כתפיים בכבל':'shoulderExt',
+    'פטישים בכבל':'hammer','כפיפות בטן במכונה/כבל':'crunch','סיבוב רוסי':'twist',
+    'דחיקת חזה משקולות חופשי':'chestPress','פרפר במכשיר כבלים':'cableFly','לחיצת כתפיים':'shoulderPress',
+    'הנפת כתפיים קדימה':'frontRaise','הרחקת כתפיים':'lateralRaise','דחיקה מטה במכשיר כבלים':'tricepsPushdown',
+    'משיכת כבל במכשיר כבלים':'cableTriceps',"לאנג' בולגרי":'bulgarian'};
+  return history.map((w,i)=>({id:'imported-'+i+'-'+Date.parse(w.date),type:w.type,date:w.date,bodyWeight:null,
+    exercises:(w.exercises||[]).map(e=>{const id=byName[e.name]||aliases[e.name]||e.name;
+      return{id,name:ALL_EXERCISES[id]?ALL_EXERCISES[id].name:e.name,
+        sets:[{weight:e.weight||0,reps:e.reps||0,drop:false}],feel:e.feel||'',note:e.note||''};})}));
+}
+function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"';}
+function exportCSV(){
+  const rows=[['תאריך','אימון','תרגיל','סט','דרופ','משקל','חזרות','תחושה','הערה','משקל גוף']];
+  sortedHistory().forEach(w=>w.exercises.forEach(e=>e.sets.forEach((s,i)=>
+    rows.push([new Date(w.date).toLocaleDateString('he-IL'),w.type,e.name,i+1,s.drop?'כן':'',s.weight,s.reps,e.feel,e.note,w.bodyWeight||'']))));
+  download('gym-history.csv','\uFEFF'+rows.map(r=>r.map(csvCell).join(',')).join('\n'),'text/csv;charset=utf-8;');
+}
+function resetAll(){
+  if(!confirm('למחוק את כל הנתונים? פעולה זו לא ניתנת לביטול. מומלץ לגבות קודם.'))return;
+  if(!confirm('בטוח? כל ההיסטוריה תימחק.'))return;
+  localStorage.removeItem('gym_v5');localStorage.removeItem('gym_v5_draft');
+  state={version:5,history:[]};editingId=null;current='A';draft=blankDraft('A');
+  document.getElementById('workoutDate').value=draft.date;document.getElementById('bodyWeight').value='';
+  saveDraft();render();document.getElementById('backupMsg').textContent='הנתונים אופסו.';
+}
+// migrate v4 data if present and v5 is empty
+(function migrate(){
+  if(state.history.length)return;
+  try{const old=JSON.parse(localStorage.getItem('gym_v1'));
+    if(old&&Array.isArray(old.history)&&old.history.length){
+      state.history=convertV4(old.history);persist();
+    }}catch(e){}
+})();
+loadDraft();
+document.getElementById('workoutDate').value=draft.date||new Date().toISOString().slice(0,10);
+document.getElementById('bodyWeight').value=draft.bodyWeight||'';
+if(editingId){
+  document.getElementById('editBanner').style.display='block';
+  document.getElementById('finishBtn').textContent='💾 שמור שינויים';
+  document.getElementById('finishBtn').classList.add('editing');
+}
+render();
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
