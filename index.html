@@ -64,6 +64,12 @@ canvas{width:100%;height:160px;background:#1a1e26;border:1px solid #2a2f3a;borde
 .statRow{display:flex;gap:10px;margin-bottom:14px}
 .stat{flex:1;background:#1a1e26;border-radius:14px;padding:12px;text-align:center;border:1px solid #2a2f3a}
 .stat b{font-size:19px;display:block}.stat span{font-size:12px;color:#9aa3af}
+.musicCard{background:#1a1e26;border:1px solid #2a2f3a;border-radius:16px;padding:12px;margin-bottom:14px}
+.musicHead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.musicHead b{font-size:15px}
+.musicHead button{background:#2a2f3a;border:0;color:#fff;border-radius:9px;padding:7px 12px;font-size:13px}
+.musicCard iframe{width:100%;border:0;border-radius:12px;margin-top:10px;background:#11141a}
+.musicEmpty{color:#9aa3af;font-size:13px;line-height:1.6;margin-top:6px}
 .progressTop{height:8px;background:#2a2f3a;border-radius:99px;overflow:hidden;margin-bottom:14px}
 .progressTop div{height:100%;background:#22c55e;width:0;transition:width .3s}
 </style>
@@ -74,6 +80,7 @@ canvas{width:100%;height:160px;background:#1a1e26;border:1px solid #2a2f3a;borde
 
 <section id="screen-workout" class="screen active">
   <div id="nextHint" class="nextHint"></div>
+  <div class="musicCard" id="musicCard"></div>
   <div id="editBanner" class="editBanner">✏️ מצב עריכה - אתה עורך אימון קיים <button onclick="cancelEdit()">בטל עריכה</button></div>
   <div class="tabs">
     <button id="btnA" onclick="switchTab('A')">אימון A<br><small>רגליים + גב + יד קדמית + בטן</small></button>
@@ -110,6 +117,13 @@ canvas{width:100%;height:160px;background:#1a1e26;border:1px solid #2a2f3a;borde
 </section>
 
 <section id="screen-backup" class="screen">
+  <h3 style="margin:4px 0 8px">🎵 הפלייליסט שלי</h3>
+  <p style="color:#cbd5e1;line-height:1.7;font-size:14px;margin:0">הדבק קישור לפלייליסט מ־Spotify, YouTube, Apple Music או SoundCloud. הקישור נשמר רק בטלפון שלך, אז כל מי שמשתמש באפליקציה מחבר את הפלייליסט שלו.</p>
+  <input type="text" id="playlistUrl" placeholder="הדבק כאן קישור לפלייליסט..." dir="ltr" style="text-align:left">
+  <button class="bigBtn" onclick="savePlaylist()">🎧 חבר פלייליסט</button>
+  <button class="bigBtn" onclick="removePlaylist()">הסר פלייליסט</button>
+  <div id="playlistMsg" style="font-size:14px;color:#bbf7d0;margin-bottom:16px"></div>
+  <h3 style="margin:4px 0 8px">📦 גיבוי</h3>
   <p style="color:#cbd5e1;line-height:1.7;font-size:14px">הנתונים נשמרים בטלפון בלבד. גבה מדי פעם, למשל פעם בחודש או אחרי שיא אישי, כדי שלא תאבד היסטוריה אם תחליף טלפון או תמחק נתוני דפדפן.</p>
   <button class="bigBtn" onclick="exportJSON()">📦 גיבוי מלא (JSON)</button>
   <button class="bigBtn" onclick="document.getElementById('importFile').click()">📥 ייבוא גיבוי</button>
@@ -129,7 +143,7 @@ canvas{width:100%;height:160px;background:#1a1e26;border:1px solid #2a2f3a;borde
   <button id="nav-workout" class="active" onclick="showScreen('workout')">💪 אימון</button>
   <button id="nav-history" onclick="showScreen('history')">🕘 היסטוריה</button>
   <button id="nav-progress" onclick="showScreen('progress')">📈 התקדמות</button>
-  <button id="nav-backup" onclick="showScreen('backup')">📦 גיבוי</button>
+  <button id="nav-backup" onclick="showScreen('backup')">⚙️ הגדרות</button>
 </nav>
 
 <script>
@@ -496,6 +510,58 @@ function resetAll(){
   document.getElementById('workoutDate').value=draft.date;document.getElementById('bodyWeight').value='';
   saveDraft();render();document.getElementById('backupMsg').textContent='הנתונים אופסו.';
 }
+
+function parsePlaylist(url){
+  url=(url||'').trim(); if(!url) return null;
+  let m=url.match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(playlist|album|track)\/([A-Za-z0-9]+)/);
+  if(m) return {service:'Spotify',embed:'https://open.spotify.com/embed/'+m[1]+'/'+m[2]+'?utm_source=generator&theme=0',height:152,open:url};
+  m=url.match(/[?&]list=([A-Za-z0-9_-]+)/);
+  if(/youtube\.com|youtu\.be/.test(url)&&m) return {service:'YouTube',embed:'https://www.youtube.com/embed/videoseries?list='+m[1],height:220,open:url};
+  m=url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+  if(m) return {service:'YouTube',embed:'https://www.youtube.com/embed/'+m[1],height:220,open:url};
+  if(/music\.apple\.com/.test(url)) return {service:'Apple Music',embed:url.replace('music.apple.com','embed.music.apple.com'),height:150,open:url};
+  if(/soundcloud\.com/.test(url)) return {service:'SoundCloud',embed:'https://w.soundcloud.com/player/?url='+encodeURIComponent(url)+'&color=%232563eb&auto_play=false&show_teaser=false',height:166,open:url};
+  if(/^https?:\/\//.test(url)) return {service:'קישור חיצוני',embed:null,height:0,open:url};
+  return null;
+}
+function renderMusic(){
+  const card=document.getElementById('musicCard'); if(!card) return;
+  const saved=localStorage.getItem('abfit_playlist')||'';
+  const pl=parsePlaylist(saved);
+  const input=document.getElementById('playlistUrl'); if(input&&document.activeElement!==input) input.value=saved;
+  if(!pl){
+    card.innerHTML='<div class="musicHead"><b>🎵 מוזיקה לאימון</b><button onclick="showScreen(\'backup\')">חבר פלייליסט</button></div>'
+      +'<div class="musicEmpty">חבר פלייליסט מ־Spotify, YouTube, Apple Music או SoundCloud, והוא יופיע כאן בכל אימון.</div>';
+    return;
+  }
+  const open=localStorage.getItem('abfit_music_open')!=='0';
+  card.innerHTML='<div class="musicHead"><b>🎵 הפלייליסט שלי • '+esc(pl.service)+'</b>'
+    +'<span><button onclick="toggleMusic()">'+(open?'כווץ':'פתח')+'</button> '
+    +'<button onclick="window.open(\''+esc(pl.open)+'\',\'_blank\')">פתח באפליקציה</button></span></div>'
+    +(open?(pl.embed?'<iframe src="'+esc(pl.embed)+'" height="'+pl.height+'" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" allowfullscreen></iframe>'
+      :'<div class="musicEmpty">השירות הזה לא תומך בנגן מוטמע, אבל אפשר לפתוח אותו באפליקציה.</div>'):'');
+}
+function toggleMusic(){
+  const open=localStorage.getItem('abfit_music_open')!=='0';
+  localStorage.setItem('abfit_music_open',open?'0':'1'); renderMusic();
+}
+function savePlaylist(){
+  const url=document.getElementById('playlistUrl').value.trim();
+  const pl=parsePlaylist(url);
+  const msg=document.getElementById('playlistMsg');
+  if(!pl){msg.textContent='הקישור לא נראה תקין. נסה קישור שיתוף מ־Spotify, YouTube, Apple Music או SoundCloud.';msg.style.color='#fca5a5';return;}
+  localStorage.setItem('abfit_playlist',url);
+  localStorage.setItem('abfit_music_open','1');
+  msg.textContent='הפלייליסט חובר ('+pl.service+'). הוא מופיע עכשיו במסך האימון.';
+  msg.style.color='#bbf7d0'; renderMusic();
+}
+function removePlaylist(){
+  localStorage.removeItem('abfit_playlist');
+  document.getElementById('playlistUrl').value='';
+  document.getElementById('playlistMsg').textContent='הפלייליסט הוסר.';
+  renderMusic();
+}
+
 // migrate v4 data if present and v5 is empty
 (function migrate(){
   if(state.history.length)return;
@@ -513,6 +579,7 @@ if(editingId){
   document.getElementById('finishBtn').classList.add('editing');
 }
 render();
+renderMusic();
 </script>
 
 <script>
