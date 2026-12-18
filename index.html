@@ -143,16 +143,12 @@ canvas{width:100%;height:160px;background:rgba(255,255,255,.08);border:1px solid
 <section id="screen-home" class="screen active">
   <div id="homeContent"></div>
   <div class="musicCard" id="musicCard"></div>
-  <div class="dateBox">
-    <label>📅 תאריך האימון</label>
-    <input type="date" id="workoutDate" onchange="saveDraft()">
-    <label style="display:block;margin-top:10px">⚖️ משקל גוף היום (אופציונלי, ק"ג)</label>
-    <input type="number" class="wide" id="bodyWeight" inputmode="decimal" step="0.1" placeholder="למשל 87" oninput="saveDraft()">
-  </div>
   <div class="weekLine" id="weekLine"></div>
 </section>
 
 <section id="screen-workout" class="screen">
+  <input type="date" id="workoutDate" style="display:none">
+  <input type="number" id="bodyWeight" style="display:none">
   <div id="nextHint" class="nextHint"></div>
   <div id="editBanner" class="editBanner">✏️ מצב עריכה - אתה עורך אימון קיים <button onclick="cancelEdit()">בטל עריכה</button></div>
   <div class="workoutHead"><h2 id="workoutTitle">אימון A</h2><span style="display:flex;gap:7px"><button class="backBtn" onclick="finishWorkout()">סיום ✓</button><button class="backBtn" onclick="showScreen('home')">חזרה לבית</button></span></div>
@@ -175,6 +171,13 @@ canvas{width:100%;height:160px;background:rgba(255,255,255,.08);border:1px solid
     <div class="stat"><b id="thisWeek">0</b><span>השבוע</span></div>
     <div class="stat"><b id="lastType">-</b><span>אימון אחרון</span></div>
   </div>
+  <div class="card" style="margin-bottom:14px">
+    <h3 style="margin:0 0 4px">הוסף אימון בדיעבד</h3>
+    <div style="color:#cbd5e1;font-size:13px">שכחת למלא בזמן האימון? בחר תאריך ואימון ומלא עכשיו.</div>
+    <input type="date" id="pastDate">
+    <select id="pastType"><option value="A">אימון A</option><option value="B">אימון B</option></select>
+    <button class="startBtn" style="margin-top:10px" onclick="startPastWorkout()">הוסף אימון</button>
+  </div>
   <div id="historyList"></div>
 </section>
 
@@ -186,6 +189,14 @@ canvas{width:100%;height:160px;background:rgba(255,255,255,.08);border:1px solid
 </section>
 
 <section id="screen-backup" class="screen">
+  <h3 style="margin:4px 0 8px">הפרופיל שלי</h3>
+  <input type="text" id="profileName" placeholder="שם">
+  <input type="number" class="wide" id="profileHeight" placeholder="גובה (ס״מ)" inputmode="numeric">
+  <input type="number" class="wide" id="profileAge" placeholder="גיל" inputmode="numeric">
+  <input type="number" class="wide" id="profileWeight" placeholder="משקל נוכחי (ק״ג)" inputmode="decimal" step="0.1">
+  <input type="number" class="wide" id="profileTarget" placeholder="משקל יעד (ק״ג)" inputmode="decimal" step="0.1">
+  <button class="bigBtn" style="margin-top:10px" onclick="saveProfile()">שמור פרופיל</button>
+  <div id="profileMsg" style="font-size:14px;color:#ddd6fe;margin-bottom:16px"></div>
   <h3 style="margin:4px 0 8px">🎵 הפלייליסט שלי</h3>
   <p style="color:#cbd5e1;line-height:1.7;font-size:14px;margin:0">הדבק קישור לפלייליסט מ־Spotify, YouTube, Apple Music או SoundCloud. הקישור נשמר רק בטלפון שלך, אז כל מי שמשתמש באפליקציה מחבר את הפלייליסט שלו.</p>
   <input type="text" id="playlistUrl" placeholder="הדבק כאן קישור לפלייליסט..." dir="ltr" style="text-align:left">
@@ -223,6 +234,17 @@ canvas{width:100%;height:160px;background:rgba(255,255,255,.08);border:1px solid
   <button onclick="stopTimer()" style="background:#2a2f3a;color:#fff">עצור</button>
 </div>
 <button class="finish" id="finishBtn" onclick="finishWorkout()">✅ סיים אימון ושמור</button>
+<div class="summaryOverlay" id="welcomeOverlay"><div class="card summaryBox">
+  <h2>ברוך הבא ל־ABfit</h2>
+  <div style="color:#ddd6fe">כמה פרטים קצרים, אפשר גם לדלג ולמלא אחר כך בהגדרות. הכול נשמר רק בטלפון שלך.</div>
+  <input type="text" id="welcomeName" placeholder="שם">
+  <input type="number" class="wide" id="welcomeHeight" placeholder="גובה (ס״מ)" inputmode="numeric">
+  <input type="number" class="wide" id="welcomeAge" placeholder="גיל" inputmode="numeric">
+  <input type="number" class="wide" id="welcomeWeight" placeholder="משקל נוכחי (ק״ג)" inputmode="decimal" step="0.1">
+  <input type="number" class="wide" id="welcomeTarget" placeholder="משקל יעד (ק״ג)" inputmode="decimal" step="0.1">
+  <button class="startBtn" style="margin-top:12px" onclick="saveWelcome()">התחל</button>
+  <button class="bigBtn" style="margin-top:8px" onclick="skipWelcome()">דלג</button>
+</div></div>
 <div class="summaryOverlay" id="summaryOverlay"><div class="card summaryBox" id="summaryBox"></div></div>
 <button class="musicFab" id="musicFab" aria-label="פתח את הפלייליסט שלי"></button>
 <nav class="bottomNav" id="bottomNav"><div class="navPill" id="navPill"></div>
@@ -652,6 +674,60 @@ function launchConfetti(){
     setTimeout(()=>d.remove(),3200);
   }
 }
+
+function profile(){
+  try{return JSON.parse(localStorage.getItem('abfit_profile'))||{};}catch(e){return{};}
+}
+function saveProfileData(data){
+  localStorage.setItem('abfit_profile',JSON.stringify(data));
+  if(data.weight){
+    let weights=[];try{weights=JSON.parse(localStorage.getItem('abfit_weights'))||[];}catch(e){}
+    const today=new Date().toISOString().slice(0,10);
+    const existing=weights.find(w=>w.date===today);
+    if(existing)existing.weight=data.weight;else weights.push({date:today,weight:data.weight});
+    localStorage.setItem('abfit_weights',JSON.stringify(weights));
+  }
+  applyProfile();
+}
+function applyProfile(){
+  const pr=profile();
+  const set=(id,v)=>{const el=document.getElementById(id);if(el)el.value=v||'';};
+  set('profileName',pr.name);set('profileHeight',pr.height);set('profileAge',pr.age);
+  set('profileWeight',pr.weight);set('profileTarget',pr.target);
+  const bw=document.getElementById('bodyWeight');if(bw&&pr.weight)bw.value=pr.weight;
+}
+function saveProfile(){
+  saveProfileData({
+    name:document.getElementById('profileName').value.trim(),
+    height:parseFloat(document.getElementById('profileHeight').value)||'',
+    age:parseFloat(document.getElementById('profileAge').value)||'',
+    weight:parseFloat(document.getElementById('profileWeight').value)||'',
+    target:parseFloat(document.getElementById('profileTarget').value)||''
+  });
+  document.getElementById('profileMsg').textContent='הפרופיל נשמר.';
+}
+function saveWelcome(){
+  saveProfileData({
+    name:document.getElementById('welcomeName').value.trim(),
+    height:parseFloat(document.getElementById('welcomeHeight').value)||'',
+    age:parseFloat(document.getElementById('welcomeAge').value)||'',
+    weight:parseFloat(document.getElementById('welcomeWeight').value)||'',
+    target:parseFloat(document.getElementById('welcomeTarget').value)||''
+  });
+  document.getElementById('welcomeOverlay').style.display='none';
+}
+function skipWelcome(){
+  localStorage.setItem('abfit_welcome_skipped','1');
+  document.getElementById('welcomeOverlay').style.display='none';
+}
+function startPastWorkout(){
+  const date=document.getElementById('pastDate').value;
+  const type=document.getElementById('pastType').value;
+  if(!date){alert('בחר תאריך לאימון.');return;}
+  editingId=null;current=type;draft=blankDraft(type);draft.date=date;
+  document.getElementById('workoutDate').value=date;
+  saveDraft();render();showScreen('workout');
+}
 function renderHistory(){
   const h=sortedHistory();
   document.getElementById('totalWorkouts').textContent=h.length;
@@ -869,6 +945,10 @@ if(editingId){
   document.getElementById('finishBtn').classList.add('editing');
 }
 render();
+applyProfile();
+document.getElementById('pastDate').value=new Date().toISOString().slice(0,10);
+if(!localStorage.getItem('abfit_profile')&&!localStorage.getItem('abfit_welcome_skipped'))
+  document.getElementById('welcomeOverlay').style.display='flex';
 renderHome();
 (function(){
   const inProgress=draft&&Object.values(draft.exercises).some(e=>e.sets.some(s=>s.done));
