@@ -534,10 +534,17 @@ function renderMusic(){
       +'<div class="musicEmpty">חבר פלייליסט מ־Spotify, YouTube, Apple Music או SoundCloud, והוא יופיע כאן בכל אימון.</div>';
     return;
   }
-  card.innerHTML='<div class="musicHead"><b>🎵 הפלייליסט שלי • '+esc(pl.service)+'</b>'
-    +'<button onclick="if(confirm(\'להסיר את הפלייליסט?\'))removePlaylist()">הסר</button></div>'
-    +'<button onclick="window.open(\''+esc(pl.open)+'\',\'_blank\')" style="width:100%;margin-top:10px;padding:15px;border:0;border-radius:12px;background:#1db954;color:#000;font-size:17px;font-weight:900">▶ פתח באפליקציית '+esc(pl.service)+'</button>'
-    +'<div class="musicEmpty">גישה מהירה לפלייליסט שלך. הניגון ממשיך ברקע כשחוזרים לאימון.</div>';
+  const logos={
+    'Spotify':'<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#000"/><path d="M17.9 10.9c-2.8-1.7-7.5-1.8-10.2-1-.5.1-1-.1-1.1-.6-.1-.5.1-1 .6-1.1 3.1-.9 8.3-.8 11.6 1.2.4.3.6.9.3 1.3-.3.4-.8.5-1.2.2zm-.3 3c-2.4-1.5-6-1.9-8.8-1-.4.1-.9-.1-1-.5-.1-.4.1-.9.5-1 3.2-1 7.2-.5 10 1.2.4.2.5.7.3 1.1-.2.4-.7.5-1 .2zm-1 2.9c-2-1.2-4.5-1.5-7.4-.8-.4.1-.7-.1-.8-.5-.1-.4.1-.7.5-.8 3.3-.8 6.1-.4 8.4 1 .3.2.4.6.2.9-.2.3-.6.4-.9.2z" fill="#1db954"/></svg>',
+    'YouTube':'<svg width="28" height="20" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#ff0000"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg>',
+    'Apple Music':'<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#fa2d48"/><path d="M16.5 5.2v8.1a3.4 3.4 0 1 1-1.6-2.9V7.6l-5.2 1.1v5.9a3.4 3.4 0 1 1-1.6-2.9V6.4z" fill="#fff"/></svg>',
+    'SoundCloud':'<svg width="30" height="20" viewBox="0 0 30 20" aria-hidden="true"><path d="M4 16v-6M8 16V8M12 16V6c1-2 3-3 5.5-3C21 3 24 5.6 24.5 9H27a3 3 0 0 1 0 6H4z" stroke="#ff5500" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>'
+  };
+  card.innerHTML='<button onclick="window.open(\''+esc(pl.open)+'\',\'_blank\')" style="width:100%;padding:15px;border:0;border-radius:12px;background:#1db954;color:#000;font-size:17px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:10px">'
+    +(logos[pl.service]||'🎵')+'<span>פתח את הפלייליסט שלי</span></button>'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">'
+    +'<span class="musicEmpty" style="margin:0">'+esc(pl.service)+' • הניגון ממשיך ברקע</span>'
+    +'<button onclick="if(confirm(\'להסיר את הפלייליסט?\'))removePlaylist()" style="background:none;border:0;color:#9aa3af;font-size:13px">הסר</button></div>';
 }
 function toggleMusic(){
   const open=localStorage.getItem('abfit_music_open')!=='0';
