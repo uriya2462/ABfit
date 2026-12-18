@@ -74,10 +74,13 @@ canvas{width:100%;height:160px;background:rgba(255,255,255,.08);border:1px solid
 .progressTop div{height:100%;background:linear-gradient(90deg,#7c3aed,#c4b5fd);width:0;transition:width .3s}
 
 .heroGlow{position:fixed;top:0;left:0;right:0;height:240px;pointer-events:none;z-index:-1;background:radial-gradient(circle at 20% 0%,rgba(124,58,237,.45),transparent 55%),radial-gradient(circle at 85% 10%,rgba(37,99,235,.28),transparent 50%),linear-gradient(rgba(0,0,0,.18),transparent)}
-.carouselWrap{direction:ltr;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 16px;scrollbar-width:none}
+.carouselWrap{direction:rtl;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 7% 18px;scroll-padding-inline:7%;scrollbar-width:none;perspective:1100px}
 .carouselWrap::-webkit-scrollbar{display:none}
 .carouselWrap.noSwipe{overflow-x:hidden}
-.slide{direction:rtl;flex:0 0 88%;scroll-snap-align:center;perspective:1200px}
+.slide{direction:rtl;flex:0 0 86%;scroll-snap-align:center;perspective:1200px}
+.door{transform-style:preserve-3d;will-change:transform}
+.card h3{text-align:center;font-size:19px}
+.targetLine{text-align:center;color:#c4b5fd;font-weight:800;margin:6px 0 10px}
 .flip{position:relative;transition:transform .65s cubic-bezier(.2,.7,.3,1);transform-style:preserve-3d}
 .flip.flipped{transform:rotateY(180deg)}
 .face{backface-visibility:hidden;-webkit-backface-visibility:hidden}
@@ -304,11 +307,27 @@ function saveTimerSettings(){
 function moveSlide(dir){
   const list=document.getElementById('list');
   const slide=list.querySelector('.slide'); if(!slide)return;
-  list.scrollBy({left:dir*(slide.offsetWidth+12),behavior:'smooth'});
+  list.scrollBy({left:-dir*(slide.offsetWidth+14),behavior:'smooth'});
 }
 function jumpTo(id){
   const el=document.getElementById('slide-'+id);
   if(el)el.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
+}
+
+function updateDoor(){
+  const list=document.getElementById('list'); if(!list)return;
+  const center=list.getBoundingClientRect().left+list.clientWidth/2;
+  list.querySelectorAll('.slide').forEach(slide=>{
+    const r=slide.getBoundingClientRect();
+    const offset=(r.left+r.width/2-center)/list.clientWidth;
+    const door=slide.querySelector('.door');
+    if(door){
+      const rot=Math.max(-38,Math.min(38,offset*55));
+      const scale=1-Math.min(.14,Math.abs(offset)*.22);
+      door.style.transform='rotateY('+rot+'deg) scale('+scale+')';
+      door.style.opacity=String(1-Math.min(.35,Math.abs(offset)*.55));
+    }
+  });
 }
 function flipCard(exId){
   const el=document.getElementById('flip-'+exId);
@@ -396,9 +415,9 @@ function render(){
       :'נקודת בסיס: <b>'+fmt(ex.seed)+' ק"ג × '+ex.target+'×3</b>';
     const mainDone=d.sets.filter(s=>!s.drop).every(s=>s.done);
     html+='<div class="slide" id="slide-'+ex.id+'"><div class="group">'+ex.group+' • תרגיל '+(exIdx+1)+' מתוך '+WORKOUTS[current].length+'</div>'
-      +'<div class="flip" id="flip-'+ex.id+'"><div class="card face front'+(mainDone?' doneCard':'')+'" id="card-'+ex.id+'"><h3>'+esc(ex.name)
-      +' <span style="color:#9aa3af;font-weight:400;font-size:13px">• מטרה '+ex.target+'×3'+(ex.note?' • '+esc(ex.note):'')+'</span></h3>'
-      +'<div class="prev">'+prev+'</div>'
+      +'<div class="door"><div class="flip" id="flip-'+ex.id+'"><div class="card face front'+(mainDone?' doneCard':'')+'" id="card-'+ex.id+'"><h3>'+esc(ex.name)
+      +'</h3><div class="targetLine">3 × '+ex.target+'</div>'
+      +(last?'<div class="prev">'+prev+'</div>':'')
       +(last&&completed&&!editingId?'<div class="suggest">⬆️ השלמת '+ex.target+' בכל הסטים - היום עולים ל־<b>'+fmt(sugg)+' ק"ג</b></div>':'');
     html+='<div class="setHead"><span></span><span>משקל (ק"ג)</span><span>חזרות</span><span>בוצע</span></div>';
     d.sets.forEach((s,idx)=>{
@@ -413,7 +432,7 @@ function render(){
         +'</div>';
     });
     html+='<button class="dropBtn" onclick="addDrop(\''+ex.id+'\')">+ דרופ סט</button>'
-      +'<button class="moreBtn" onclick="flipCard(\''+ex.id+'\')">עוד ↻ תחושה, הערה ושיא</button>'
+      +'<button class="moreBtn" onclick="flipCard(\''+ex.id+'\')">עוד</button>'
       +'</div>'
       +'<div class="card face back"><h3>'+esc(ex.name)+'</h3>'
       +(best?'<div class="prev">🏆 שיא אישי: <b>'+fmt(best)+' ק"ג</b></div>':'<div class="prev">🏆 עדיין אין שיא רשום לתרגיל הזה</div>')
@@ -422,12 +441,13 @@ function render(){
       +['קל 😎','סבבה 👍','קשה 🥵','להעלות ⬆️'].map(f=>'<button class="'+(d.feel===f?'sel':'')+'" onclick="setFeel(\''+ex.id+'\',\''+f+'\',this)">'+f+'</button>').join('')
       +'</div>'
       +'<input type="text" placeholder="הערה חופשית... (אופציונלי)" value="'+esc(d.note)+'" oninput="draft.exercises[\''+ex.id+'\'].note=this.value;saveDraft()">'
-      +'<button class="moreBtn" onclick="flipCard(\''+ex.id+'\')">חזרה לסטים ↻</button>'
-      +'</div></div></div>';
+      +'<button class="moreBtn" onclick="flipCard(\''+ex.id+'\')">חזרה</button>'
+      +'</div></div></div></div>';
   });
   document.getElementById('list').innerHTML=html;
   document.getElementById('jumpSelect').innerHTML=WORKOUTS[current].map((e,i)=>'<option value="'+e.id+'">'+(i+1)+'. '+esc(e.name)+'</option>').join('');
   applyNavMode();applyTimerSettings();
+  const cw=document.getElementById('list');cw.onscroll=()=>requestAnimationFrame(updateDoor);requestAnimationFrame(updateDoor);
   updateProgress();
 }
 function finishWorkout(){
