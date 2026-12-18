@@ -29,8 +29,8 @@ h1{font-size:22px;margin:6px 0 2px}
 .setHead{display:grid;grid-template-columns:38px 1fr 1fr 42px;gap:6px;font-size:11px;color:#9aa3af;text-align:center;margin-top:10px}
 .setLabel{font-size:13px;color:#9aa3af;text-align:center}
 .ctrl{display:flex;align-items:center;gap:2px;background:rgba(0,0,0,.30);border-radius:12px;padding:3px;flex:1}
-.ctrl button{width:26px;height:42px;border-radius:9px;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:18px;flex-shrink:0}
-.ctrl input{width:100%;min-width:30px;text-align:center;background:transparent;border:0;color:#fff;font-size:17px;font-weight:700;padding:0}
+.ctrl button{width:22px;height:42px;border-radius:9px;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:18px;flex-shrink:0}
+.ctrl input{width:100%;min-width:34px;text-align:center;background:transparent;border:0;color:#fff;font-size:15px;font-weight:700;padding:0}
 .doneBtn{width:42px;height:46px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:rgba(0,0,0,.30);color:#9aa3af;font-size:20px;flex-shrink:0}
 .doneBtn.on{background:#7c3aed;border-color:#a78bfa;color:#fff}
 .dropBtn{width:100%;padding:9px;border-radius:10px;border:1px dashed rgba(255,255,255,.35);background:transparent;color:#9aa3af;font-size:13px;margin-top:4px}
@@ -126,6 +126,13 @@ canvas{width:100%;height:160px;background:rgba(255,255,255,.08);border:1px solid
 .workoutHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 .workoutHead h2{margin:0;font-size:22px}
 .backBtn{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:999px;padding:9px 16px;font-weight:800;backdrop-filter:blur(10px)}
+
+.timerBar{transition:all .45s cubic-bezier(.2,.8,.3,1);cursor:pointer}
+.timerBar.mini{left:auto;right:14px;width:84px;height:84px;border-radius:50%;padding:4px;justify-content:center}
+.timerBar.mini>span,.timerBar.mini>button{display:none}
+.timerBar.mini .timerRing{width:72px;height:72px;flex-basis:72px}
+.timerBar.mini .timerRing svg{width:72px;height:72px}
+.finish{display:none!important}
 </style>
 </head>
 <body>
@@ -136,13 +143,19 @@ canvas{width:100%;height:160px;background:rgba(255,255,255,.08);border:1px solid
 <section id="screen-home" class="screen active">
   <div id="homeContent"></div>
   <div class="musicCard" id="musicCard"></div>
+  <div class="dateBox">
+    <label>📅 תאריך האימון</label>
+    <input type="date" id="workoutDate" onchange="saveDraft()">
+    <label style="display:block;margin-top:10px">⚖️ משקל גוף היום (אופציונלי, ק"ג)</label>
+    <input type="number" class="wide" id="bodyWeight" inputmode="decimal" step="0.1" placeholder="למשל 87" oninput="saveDraft()">
+  </div>
   <div class="weekLine" id="weekLine"></div>
 </section>
 
 <section id="screen-workout" class="screen">
   <div id="nextHint" class="nextHint"></div>
   <div id="editBanner" class="editBanner">✏️ מצב עריכה - אתה עורך אימון קיים <button onclick="cancelEdit()">בטל עריכה</button></div>
-  <div class="workoutHead"><h2 id="workoutTitle">אימון A</h2><button class="backBtn" onclick="showScreen('home')">חזרה לבית</button></div>
+  <div class="workoutHead"><h2 id="workoutTitle">אימון A</h2><span style="display:flex;gap:7px"><button class="backBtn" onclick="finishWorkout()">סיום ✓</button><button class="backBtn" onclick="showScreen('home')">חזרה לבית</button></span></div>
   <div class="progressTop"><div id="progressFill"></div></div>
   <div class="timerBtns">
     <button id="timerBtn1" onclick="startTimer(timerTimes()[0])"></button>
@@ -154,12 +167,6 @@ canvas{width:100%;height:160px;background:rgba(255,255,255,.08);border:1px solid
     <button onclick="moveSlide(-1)" aria-label="התרגיל הקודם">›</button>
   </div>
   <div id="list" class="carouselWrap"></div>
-  <div class="dateBox">
-    <label>📅 תאריך האימון</label>
-    <input type="date" id="workoutDate" onchange="saveDraft()">
-    <label style="display:block;margin-top:10px">⚖️ משקל גוף היום (אופציונלי, ק"ג)</label>
-    <input type="number" class="wide" id="bodyWeight" inputmode="decimal" step="0.1" placeholder="למשל 87" oninput="saveDraft()">
-  </div>
 </section>
 
 <section id="screen-history" class="screen">
@@ -210,7 +217,7 @@ canvas{width:100%;height:160px;background:rgba(255,255,255,.08);border:1px solid
   <div id="backupMsg" style="font-size:14px;color:#bbf7d0"></div>
 </section>
 
-<div class="timerBar" id="timerBar">
+<div class="timerBar" id="timerBar" onclick="if(event.target===this||event.target.closest('.timerRing'))this.classList.toggle('mini')">
   <span>⏱️ מנוחה</span><div class="timerRing"><svg width="76" height="76"><circle cx="38" cy="38" r="32" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="7"/><circle id="timerRingCircle" cx="38" cy="38" r="32" fill="none" stroke="#a78bfa" stroke-width="7" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="0"/></svg><b id="timerDisplay">01:00</b></div>
   <button onclick="addTimer(20)">+20</button>
   <button onclick="stopTimer()" style="background:#2a2f3a;color:#fff">עצור</button>
@@ -219,10 +226,11 @@ canvas{width:100%;height:160px;background:rgba(255,255,255,.08);border:1px solid
 <div class="summaryOverlay" id="summaryOverlay"><div class="card summaryBox" id="summaryBox"></div></div>
 <button class="musicFab" id="musicFab" aria-label="פתח את הפלייליסט שלי"></button>
 <nav class="bottomNav" id="bottomNav"><div class="navPill" id="navPill"></div>
-  <button id="nav-workout" class="active" onclick="showScreen('home')">💪 אימון</button>
-  <button id="nav-history" onclick="showScreen('history')">🕘 היסטוריה</button>
-  <button id="nav-progress" onclick="showScreen('progress')">📈 התקדמות</button>
-  <button id="nav-backup" onclick="showScreen('backup')">⚙️ הגדרות</button>
+  <button id="nav-home" onclick="showScreen('home')" aria-label="בית" style="font-size:19px">⌂</button>
+  <button id="nav-workout" onclick="showScreen('workout')">אימון</button>
+  <button id="nav-history" onclick="showScreen('history')">היסטוריה</button>
+  <button id="nav-progress" onclick="showScreen('progress')">התקדמות</button>
+  <button id="nav-backup" onclick="showScreen('backup')" aria-label="הגדרות" style="font-size:19px">⚙</button>
 </nav>
 
 <script>
@@ -254,7 +262,7 @@ B:[
 const ALL_EXERCISES={}; Object.values(WORKOUTS).flat().forEach(e=>ALL_EXERCISES[e.id]=e);
 let state=loadState();
 let current='A', editingId=null, draft=null;
-let timerInt=null,timerLeft=0,timerTotal=0;
+let timerInt=null,timerLeft=0,timerTotal=0,advanceTimer=null;
 
 function loadState(){
   try{const s=JSON.parse(localStorage.getItem('gym_v5'));if(s&&Array.isArray(s.history))return s;}catch(e){}
@@ -393,7 +401,7 @@ function updateMusicFab(screen){
 function showScreen(name){
   ['home','workout','history','progress','backup'].forEach(s=>{
     document.getElementById('screen-'+s).classList.toggle('active',s===name);
-    const nav=document.getElementById('nav-'+s);if(nav)nav.classList.toggle('active',s===name||(s==='workout'&&(name==='home'||name==='workout')));
+    const nav=document.getElementById('nav-'+s);if(nav)nav.classList.toggle('active',s===name);
   });
   document.getElementById('finishBtn').style.display=name==='workout'?'block':'none';
   localStorage.setItem('abfit_last_screen',name);
@@ -405,7 +413,8 @@ function showScreen(name){
   updateMusicFab(name);
   window.scrollTo({top:0});
 }
-function startTimer(sec){stopTimer();timerLeft=sec;timerTotal=sec;document.getElementById('timerBar').style.display='flex';updateTimer();
+function startTimer(sec){stopTimer();timerLeft=sec;timerTotal=sec;const bar=document.getElementById('timerBar');bar.style.display='flex';bar.classList.remove('mini');
+  setTimeout(()=>{if(timerInt)bar.classList.add('mini');},700);updateTimer();
   timerInt=setInterval(()=>{timerLeft--;updateTimer();
     if(timerLeft<=0){stopTimer();if(navigator.vibrate)navigator.vibrate([300,150,300]);}},1000);}
 function addTimer(sec){timerLeft+=sec;timerTotal+=sec;updateTimer();}
@@ -442,12 +451,15 @@ function toggleDone(exId,idx,btn){
   if(s.done&&!editingId&&main.every(x=>x.done)){
     card.classList.remove('justDone');void card.offsetWidth;card.classList.add('justDone');
     const list=WORKOUTS[current];const idx=list.findIndex(e=>e.id===exId);
+    const dropPending=draft.exercises[exId].sets.some(x=>x.drop&&!x.done);
     const allDone=list.every(e=>draft.exercises[e.id].sets.filter(x=>!x.drop).every(x=>x.done));
-    if(allDone)setTimeout(()=>finishWorkout(),1100);
-    else if(idx>=0&&idx<list.length-1)setTimeout(()=>jumpTo(list[idx+1].id),900);
+    if(!dropPending){
+      if(allDone)advanceTimer=setTimeout(()=>finishWorkout(),1800);
+      else if(idx>=0&&idx<list.length-1)advanceTimer=setTimeout(()=>jumpTo(list[idx+1].id),1800);
+    }
   }
 }
-function addDrop(exId){
+function addDrop(exId){if(advanceTimer){clearTimeout(advanceTimer);advanceTimer=null;}
   const sets=draft.exercises[exId].sets;
   const lastMain=[...sets].reverse().find(s=>!s.drop);
   const lastDrop=[...sets].reverse().find(s=>s.drop);
@@ -591,13 +603,13 @@ function finishWorkout(){
   const dateObj=dateVal?new Date(dateVal+'T12:00:00'):new Date();
   const record={id:editingId||('w'+Date.now()),type:current,date:dateObj.toISOString(),
     bodyWeight:parseFloat(document.getElementById('bodyWeight').value)||null,exercises};
+  const prs=exercises.filter(e=>{const best=bestWeight(e.id);
+    return best>0&&e.sets.some(x=>!x.drop&&x.weight>best);}).map(e=>e.name);
   if(editingId){
     const i=state.history.findIndex(w=>w.id===editingId);
     if(i>=0)state.history[i]=record;else state.history.push(record);
   }else state.history.push(record);
   state.history.sort((a,b)=>new Date(a.date)-new Date(b.date));
-  const prs=exercises.filter(e=>{const best=bestWeight(e.id);
-    return best>0&&e.sets.some(x=>!x.drop&&x.weight>best);}).map(e=>e.name);
   persist();
   const wasEditing=!!editingId;editingId=null;
   document.getElementById('editBanner').style.display='none';
