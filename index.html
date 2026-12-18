@@ -11,70 +11,88 @@
 <title>ABfit - האימונים שלי</title>
 <style>
 *{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#0f1115;color:#fff;padding:14px;padding-bottom:220px}
+body{margin:0;background:linear-gradient(160deg,#0b1026 0%,#1b1040 45%,#0d0f13 100%) fixed;color:#fff;padding:14px;padding-bottom:220px;min-height:100vh}
 h1{font-size:22px;margin:6px 0 2px}
 .sub{color:#9aa3af;font-size:13px;margin-bottom:12px}
-.nextHint{background:#1e3a5f;border:1px solid #2563eb;border-radius:12px;padding:10px;margin-bottom:12px;font-size:14px}
+.nextHint{background:rgba(255,255,255,.08);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:10px;margin-bottom:12px;font-size:14px}
 .tabs{display:flex;gap:10px;margin-bottom:14px}
-.tabs button{flex:1;padding:14px 8px;border-radius:16px;border:2px solid #2a2f3a;background:#1a1e26;color:#fff;font-size:17px;font-weight:800;cursor:pointer}
-.tabs button.active{background:#2563eb;border-color:#2563eb}
+.tabs button{flex:1;padding:14px 8px;border-radius:16px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);backdrop-filter:blur(12px);color:#fff;font-size:17px;font-weight:800;cursor:pointer}
+.tabs button.active{background:linear-gradient(135deg,#7c3aed,#4c1d95);border-color:rgba(255,255,255,.35)}
 .tabs small{font-weight:400;font-size:12px;color:#cbd5e1}
-.group{margin:18px 0 8px;font-size:15px;font-weight:800;color:#60a5fa}
-.card{background:#1a1e26;border-radius:16px;padding:14px;margin-bottom:12px;border:1px solid #2a2f3a}
-.card.doneCard{border-color:#22c55e}
+.group{margin:0 0 8px;font-size:14px;font-weight:800;color:#c4b5fd}
+.card{background:rgba(255,255,255,.09);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:20px;padding:16px;border:1px solid rgba(255,255,255,.25);box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.card.doneCard{border-color:#a78bfa;box-shadow:0 0 0 1px #a78bfa,0 14px 34px rgba(124,58,237,.35)}
 .card h3{margin:0 0 4px;font-size:16px}
-.prev{background:#11141a;border-radius:10px;padding:8px 10px;font-size:13px;color:#cbd5e1;margin:8px 0;line-height:1.5}
-.suggest{background:#1e3a1e;border:1px solid #22c55e;border-radius:10px;padding:8px 10px;font-size:13px;margin:8px 0;color:#bbf7d0}
+.prev{background:rgba(0,0,0,.28);border-radius:10px;padding:8px 10px;font-size:13px;color:#cbd5e1;margin:8px 0;line-height:1.5}
+.suggest{background:rgba(124,58,237,.22);border:1px solid #a78bfa;border-radius:10px;padding:8px 10px;font-size:13px;margin:8px 0;color:#ede9fe}
 .setRow{display:grid;grid-template-columns:44px 1fr 1fr 46px;align-items:center;gap:6px;margin:8px 0}
 .setHead{display:grid;grid-template-columns:44px 1fr 1fr 46px;gap:6px;font-size:11px;color:#9aa3af;text-align:center;margin-top:10px}
 .setLabel{font-size:13px;color:#9aa3af;text-align:center}
-.ctrl{display:flex;align-items:center;gap:2px;background:#11141a;border-radius:12px;padding:3px;flex:1}
-.ctrl button{width:30px;height:42px;border-radius:9px;border:0;background:#2a2f3a;color:#fff;font-size:18px;flex-shrink:0}
+.ctrl{display:flex;align-items:center;gap:2px;background:rgba(0,0,0,.30);border-radius:12px;padding:3px;flex:1}
+.ctrl button{width:30px;height:42px;border-radius:9px;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:18px;flex-shrink:0}
 .ctrl input{width:100%;min-width:30px;text-align:center;background:transparent;border:0;color:#fff;font-size:17px;font-weight:700;padding:0}
-.doneBtn{width:46px;height:46px;border-radius:12px;border:2px solid #2a2f3a;background:#11141a;color:#9aa3af;font-size:20px;flex-shrink:0}
-.doneBtn.on{background:#22c55e;border-color:#22c55e;color:#000}
-.dropBtn{width:100%;padding:9px;border-radius:10px;border:1px dashed #2a2f3a;background:transparent;color:#9aa3af;font-size:13px;margin-top:4px}
+.doneBtn{width:46px;height:46px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:rgba(0,0,0,.30);color:#9aa3af;font-size:20px;flex-shrink:0}
+.doneBtn.on{background:#7c3aed;border-color:#a78bfa;color:#fff}
+.dropBtn{width:100%;padding:9px;border-radius:10px;border:1px dashed rgba(255,255,255,.35);background:transparent;color:#9aa3af;font-size:13px;margin-top:4px}
 .noteRow{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
-.noteRow button{flex:1;padding:9px 2px;border-radius:10px;border:1px solid #2a2f3a;background:#11141a;color:#cbd5e1;font-size:13px}
-.noteRow button.sel{background:#2563eb;color:#fff;border-color:#2563eb}
-input[type=text],input[type=date],input[type=number].wide,select{width:100%;background:#11141a;border:1px solid #2a2f3a;color:#fff;border-radius:10px;padding:11px;margin-top:8px;font-size:15px}
-.finish{position:fixed;bottom:calc(72px + env(safe-area-inset-bottom));left:12px;right:12px;height:58px;background:#22c55e;color:#000;border:0;padding:16px;border-radius:16px;font-size:18px;font-weight:900;z-index:10}
+.noteRow button{flex:1;padding:9px 2px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.30);color:#cbd5e1;font-size:13px}
+.noteRow button.sel{background:#7c3aed;color:#fff;border-color:#a78bfa}
+input[type=text],input[type=date],input[type=number].wide,select{width:100%;background:rgba(0,0,0,.30);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:10px;padding:11px;margin-top:8px;font-size:15px}
+.finish{position:fixed;bottom:calc(72px + env(safe-area-inset-bottom));left:12px;right:12px;height:58px;background:linear-gradient(135deg,#7c3aed,#4c1d95);color:#fff;box-shadow:0 12px 28px rgba(124,58,237,.45);border:0;padding:16px;border-radius:16px;font-size:18px;font-weight:900;z-index:10}
 .finish.editing{background:#f59e0b}
-.bottomNav{position:fixed;bottom:0;left:0;right:0;height:calc(60px + env(safe-area-inset-bottom));background:#151922;border-top:1px solid #2a2f3a;display:flex;z-index:12;padding-bottom:env(safe-area-inset-bottom)}
+.bottomNav{position:fixed;bottom:0;left:0;right:0;height:calc(60px + env(safe-area-inset-bottom));background:rgba(15,12,30,.72);backdrop-filter:blur(16px);border-top:1px solid rgba(255,255,255,.18);display:flex;z-index:12;padding-bottom:env(safe-area-inset-bottom)}
 .bottomNav button{flex:1;background:none;border:0;color:#9aa3af;padding:8px 2px;font-size:13px;font-weight:700}
-.bottomNav button.active{color:#60a5fa}
-.timerBar{position:fixed;bottom:calc(140px + env(safe-area-inset-bottom));left:12px;right:12px;background:#3a2a0e;border:1px solid #f59e0b;border-radius:14px;padding:10px 14px;display:none;align-items:center;gap:10px;z-index:10}
+.bottomNav button.active{color:#c4b5fd}
+.timerBar{position:fixed;bottom:calc(140px + env(safe-area-inset-bottom));left:12px;right:12px;background:rgba(30,20,60,.82);backdrop-filter:blur(16px);border:1px solid rgba(167,139,250,.6);border-radius:14px;padding:10px 14px;display:none;align-items:center;gap:10px;z-index:10}
 .timerBar b{font-size:26px;flex:1;text-align:center}
-.timerBar button{background:#f59e0b;border:0;border-radius:10px;padding:9px 14px;font-weight:800}
+.timerBar button{background:#7c3aed;color:#fff;border:0;border-radius:10px;padding:9px 14px;font-weight:800}
 .timerBtns{display:flex;gap:8px;margin-bottom:14px}
-.timerBtns button{flex:1;padding:11px;border-radius:12px;border:1px solid #f59e0b;background:#1a1e26;color:#fbbf24;font-size:14px;font-weight:700}
-.dateBox{background:#1a1e26;border-radius:14px;padding:12px;margin-bottom:14px;border:1px solid #2a2f3a}
+.timerBtns button{flex:1;padding:11px;border-radius:12px;border:1px solid rgba(167,139,250,.6);background:rgba(255,255,255,.08);backdrop-filter:blur(10px);color:#ddd6fe;font-size:14px;font-weight:700}
+.dateBox{background:rgba(255,255,255,.08);backdrop-filter:blur(12px);border-radius:14px;padding:12px;margin-bottom:14px;border:1px solid #2a2f3a}
 .dateBox label{font-size:13px;color:#9aa3af}
 .editBanner{display:none;background:#f59e0b;color:#000;border-radius:12px;padding:10px;margin-bottom:12px;font-size:14px;font-weight:700;text-align:center}
 .editBanner button{background:#000;color:#fff;border:0;border-radius:8px;padding:5px 10px;margin-right:8px}
 .screen{display:none}.screen.active{display:block}
-.histItem{background:#1a1e26;border:1px solid #2a2f3a;border-radius:14px;padding:12px;margin-bottom:10px;font-size:14px}
+.histItem{background:rgba(255,255,255,.08);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:12px;margin-bottom:10px;font-size:14px}
 .histHead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px}
 .histDetails{display:none;margin-top:10px;font-size:13px;color:#cbd5e1;line-height:1.7;border-top:1px solid #2a2f3a;padding-top:8px}
 .smallBtn{border:0;color:#fff;border-radius:8px;padding:7px 11px;font-size:12px}
-.editBtn{background:#2563eb}.delBtn{background:#ef4444}.viewBtn{background:#2a2f3a}
-.bigBtn{width:100%;padding:14px;border-radius:14px;border:1px solid #2a2f3a;background:#1a1e26;color:#fff;font-size:15px;font-weight:700;margin-bottom:10px}
+.editBtn{background:#7c3aed}.delBtn{background:#ef4444}.viewBtn{background:#2a2f3a}
+.bigBtn{width:100%;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);backdrop-filter:blur(10px);color:#fff;font-size:15px;font-weight:700;margin-bottom:10px}
 .danger{border-color:#ef4444;color:#fca5a5}
-canvas{width:100%;height:160px;background:#1a1e26;border:1px solid #2a2f3a;border-radius:14px}
+canvas{width:100%;height:160px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:14px}
 .statRow{display:flex;gap:10px;margin-bottom:14px}
-.stat{flex:1;background:#1a1e26;border-radius:14px;padding:12px;text-align:center;border:1px solid #2a2f3a}
+.stat{flex:1;background:rgba(255,255,255,.08);backdrop-filter:blur(10px);border-radius:14px;padding:12px;text-align:center;border:1px solid #2a2f3a}
 .stat b{font-size:19px;display:block}.stat span{font-size:12px;color:#9aa3af}
-.musicCard{background:#1a1e26;border:1px solid #2a2f3a;border-radius:16px;padding:12px;margin-bottom:14px}
+.musicCard{background:rgba(255,255,255,.08);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:12px;margin-bottom:14px}
 .musicHead{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .musicHead b{font-size:15px}
 .musicHead button{background:#2a2f3a;border:0;color:#fff;border-radius:9px;padding:7px 12px;font-size:13px}
 .musicCard iframe{width:100%;border:0;border-radius:12px;margin-top:10px;background:#11141a}
 .musicEmpty{color:#9aa3af;font-size:13px;line-height:1.6;margin-top:6px}
 .progressTop{height:8px;background:#2a2f3a;border-radius:99px;overflow:hidden;margin-bottom:14px}
-.progressTop div{height:100%;background:#22c55e;width:0;transition:width .3s}
+.progressTop div{height:100%;background:linear-gradient(90deg,#7c3aed,#c4b5fd);width:0;transition:width .3s}
+
+.heroGlow{position:fixed;top:0;left:0;right:0;height:240px;pointer-events:none;z-index:-1;background:radial-gradient(circle at 20% 0%,rgba(124,58,237,.45),transparent 55%),radial-gradient(circle at 85% 10%,rgba(37,99,235,.28),transparent 50%),linear-gradient(rgba(0,0,0,.18),transparent)}
+.carouselWrap{direction:ltr;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 16px;scrollbar-width:none}
+.carouselWrap::-webkit-scrollbar{display:none}
+.carouselWrap.noSwipe{overflow-x:hidden}
+.slide{direction:rtl;flex:0 0 88%;scroll-snap-align:center;perspective:1200px}
+.flip{position:relative;transition:transform .65s cubic-bezier(.2,.7,.3,1);transform-style:preserve-3d}
+.flip.flipped{transform:rotateY(180deg)}
+.face{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face.back{position:absolute;inset:0;transform:rotateY(180deg);overflow:auto}
+.moreBtn{width:100%;margin-top:10px;padding:11px;border-radius:11px;border:1px solid rgba(167,139,250,.65);background:rgba(124,58,237,.20);color:#ede9fe;font-weight:800}
+.carouselNav{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.carouselNav button{flex:0 0 52px;padding:12px 0;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-size:18px;font-weight:900}
+.carouselNav select{flex:1;margin:0}
+.timerRing{position:relative;width:76px;height:76px;flex:0 0 76px}
+.timerRing svg{transform:rotate(-90deg)}
+.timerRing b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px}
 </style>
 </head>
 <body>
+<div class="heroGlow"></div>
 <h1>💪 ABfit</h1>
 <div class="sub" id="dateStr"></div>
 
@@ -88,10 +106,15 @@ canvas{width:100%;height:160px;background:#1a1e26;border:1px solid #2a2f3a;borde
   </div>
   <div class="progressTop"><div id="progressFill"></div></div>
   <div class="timerBtns">
-    <button onclick="startTimer(60)">⏱️ מנוחה 60 שנ'</button>
-    <button onclick="startTimer(80)">⏱️ מנוחה 80 שנ'</button>
+    <button id="timerBtn1" onclick="startTimer(timerTimes()[0])"></button>
+    <button id="timerBtn2" onclick="startTimer(timerTimes()[1])"></button>
   </div>
-  <div id="list"></div>
+  <div class="carouselNav" id="carouselNav">
+    <button onclick="moveSlide(1)" aria-label="התרגיל הבא">‹</button>
+    <select id="jumpSelect" onchange="jumpTo(this.value)"></select>
+    <button onclick="moveSlide(-1)" aria-label="התרגיל הקודם">›</button>
+  </div>
+  <div id="list" class="carouselWrap"></div>
   <div class="dateBox">
     <label>📅 תאריך האימון</label>
     <input type="date" id="workoutDate" onchange="saveDraft()">
@@ -123,6 +146,21 @@ canvas{width:100%;height:160px;background:#1a1e26;border:1px solid #2a2f3a;borde
   <button class="bigBtn" onclick="savePlaylist()">🎧 חבר פלייליסט</button>
   <button class="bigBtn" onclick="removePlaylist()">הסר פלייליסט</button>
   <div id="playlistMsg" style="font-size:14px;color:#bbf7d0;margin-bottom:16px"></div>
+  <h3 style="margin:4px 0 8px">🧭 ניווט בין תרגילים</h3>
+  <select id="navMode" onchange="saveNavMode(this.value)">
+    <option value="swipe">החלקה באצבע</option>
+    <option value="buttons">כפתורים</option>
+    <option value="both">החלקה וכפתורים</option>
+  </select>
+  <h3 style="margin:16px 0 8px">⏱️ זמני מנוחה (שניות)</h3>
+  <label style="font-size:13px;color:#cbd5e1">ברירת מחדל אחרי סט</label>
+  <input type="number" class="wide" id="timerDefault" min="10" max="600" step="5">
+  <label style="font-size:13px;color:#cbd5e1;display:block;margin-top:8px">כפתור מהיר 1</label>
+  <input type="number" class="wide" id="timerQuick1" min="10" max="600" step="5">
+  <label style="font-size:13px;color:#cbd5e1;display:block;margin-top:8px">כפתור מהיר 2</label>
+  <input type="number" class="wide" id="timerQuick2" min="10" max="600" step="5">
+  <button class="bigBtn" style="margin-top:10px" onclick="saveTimerSettings()">שמור זמני מנוחה</button>
+  <div id="timerMsg" style="font-size:14px;color:#ddd6fe;margin-bottom:16px"></div>
   <h3 style="margin:4px 0 8px">📦 גיבוי</h3>
   <p style="color:#cbd5e1;line-height:1.7;font-size:14px">הנתונים נשמרים בטלפון בלבד. גבה מדי פעם, למשל פעם בחודש או אחרי שיא אישי, כדי שלא תאבד היסטוריה אם תחליף טלפון או תמחק נתוני דפדפן.</p>
   <button class="bigBtn" onclick="exportJSON()">📦 גיבוי מלא (JSON)</button>
@@ -134,7 +172,7 @@ canvas{width:100%;height:160px;background:#1a1e26;border:1px solid #2a2f3a;borde
 </section>
 
 <div class="timerBar" id="timerBar">
-  <span>⏱️ מנוחה</span><b id="timerDisplay">01:00</b>
+  <span>⏱️ מנוחה</span><div class="timerRing"><svg width="76" height="76"><circle cx="38" cy="38" r="32" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="7"/><circle id="timerRingCircle" cx="38" cy="38" r="32" fill="none" stroke="#a78bfa" stroke-width="7" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="0"/></svg><b id="timerDisplay">01:00</b></div>
   <button onclick="addTimer(20)">+20</button>
   <button onclick="stopTimer()" style="background:#2a2f3a;color:#fff">עצור</button>
 </div>
@@ -175,7 +213,7 @@ B:[
 const ALL_EXERCISES={}; Object.values(WORKOUTS).flat().forEach(e=>ALL_EXERCISES[e.id]=e);
 let state=loadState();
 let current='A', editingId=null, draft=null;
-let timerInt=null,timerLeft=0;
+let timerInt=null,timerLeft=0,timerTotal=0;
 
 function loadState(){
   try{const s=JSON.parse(localStorage.getItem('gym_v5'));if(s&&Array.isArray(s.history))return s;}catch(e){}
@@ -230,6 +268,52 @@ function switchTab(t){
   document.getElementById('bodyWeight').value='';
   saveDraft();render();
 }
+
+function navMode(){return localStorage.getItem('abfit_nav_mode')||'swipe';}
+function saveNavMode(v){localStorage.setItem('abfit_nav_mode',v);applyNavMode();}
+function applyNavMode(){
+  const m=navMode();
+  const sel=document.getElementById('navMode'); if(sel)sel.value=m;
+  const nav=document.getElementById('carouselNav');
+  if(nav)nav.style.display=(m==='swipe')?'none':'flex';
+  const list=document.getElementById('list');
+  if(list)list.classList.toggle('noSwipe',m==='buttons');
+}
+function timerSettings(){
+  try{const t=JSON.parse(localStorage.getItem('abfit_timer'));if(t)return{def:t.def||70,q1:t.q1||60,q2:t.q2||80};}catch(e){}
+  return{def:70,q1:60,q2:80};
+}
+function timerTimes(){const t=timerSettings();return[t.q1,t.q2];}
+function applyTimerSettings(){
+  const t=timerSettings();
+  const b1=document.getElementById('timerBtn1'),b2=document.getElementById('timerBtn2');
+  if(b1)b1.textContent='⏱️ מנוחה '+t.q1+" שנ'";
+  if(b2)b2.textContent='⏱️ מנוחה '+t.q2+" שנ'";
+  const d=document.getElementById('timerDefault'),q1=document.getElementById('timerQuick1'),q2=document.getElementById('timerQuick2');
+  if(d)d.value=t.def; if(q1)q1.value=t.q1; if(q2)q2.value=t.q2;
+}
+function saveTimerSettings(){
+  const clamp=v=>Math.min(600,Math.max(10,parseInt(v)||70));
+  const t={def:clamp(document.getElementById('timerDefault').value),
+    q1:clamp(document.getElementById('timerQuick1').value),
+    q2:clamp(document.getElementById('timerQuick2').value)};
+  localStorage.setItem('abfit_timer',JSON.stringify(t));
+  applyTimerSettings();
+  document.getElementById('timerMsg').textContent='זמני המנוחה נשמרו.';
+}
+function moveSlide(dir){
+  const list=document.getElementById('list');
+  const slide=list.querySelector('.slide'); if(!slide)return;
+  list.scrollBy({left:dir*(slide.offsetWidth+12),behavior:'smooth'});
+}
+function jumpTo(id){
+  const el=document.getElementById('slide-'+id);
+  if(el)el.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
+}
+function flipCard(exId){
+  const el=document.getElementById('flip-'+exId);
+  if(el)el.classList.toggle('flipped');
+}
 function showScreen(name){
   ['workout','history','progress','backup'].forEach(s=>{
     document.getElementById('screen-'+s).classList.toggle('active',s===name);
@@ -240,13 +324,15 @@ function showScreen(name){
   if(name==='progress')drawChart();
   window.scrollTo({top:0});
 }
-function startTimer(sec){stopTimer();timerLeft=sec;document.getElementById('timerBar').style.display='flex';updateTimer();
+function startTimer(sec){stopTimer();timerLeft=sec;timerTotal=sec;document.getElementById('timerBar').style.display='flex';updateTimer();
   timerInt=setInterval(()=>{timerLeft--;updateTimer();
     if(timerLeft<=0){stopTimer();if(navigator.vibrate)navigator.vibrate([300,150,300]);}},1000);}
-function addTimer(sec){timerLeft+=sec;updateTimer();}
+function addTimer(sec){timerLeft+=sec;timerTotal+=sec;updateTimer();}
 function stopTimer(){if(timerInt)clearInterval(timerInt);timerInt=null;document.getElementById('timerBar').style.display='none';}
 function updateTimer(){const m=Math.floor(Math.max(timerLeft,0)/60),s=Math.max(timerLeft,0)%60;
-  document.getElementById('timerDisplay').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');}
+  document.getElementById('timerDisplay').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  const c=document.getElementById('timerRingCircle');
+  if(c&&timerTotal>0)c.style.strokeDashoffset=String(201*(1-Math.max(timerLeft,0)/timerTotal));}
 function updateProgress(){
   let total=0,done=0;
   Object.values(draft.exercises).forEach(e=>e.sets.forEach(s=>{if(!s.drop){total++;if(s.done)done++;}}));
@@ -269,7 +355,7 @@ function toggleDone(exId,idx,btn){
   const main=draft.exercises[exId].sets.filter(x=>!x.drop);
   card.classList.toggle('doneCard',main.every(x=>x.done));
   saveDraft();
-  if(s.done&&!s.drop)startTimer(70);
+  if(s.done&&!s.drop)startTimer(timerSettings().def);
 }
 function addDrop(exId){
   const sets=draft.exercises[exId].sets;
@@ -296,9 +382,8 @@ function render(){
   document.getElementById('nextHint').innerHTML=scheduled
     ?'👉 היום לפי התוכנית: <b>אימון '+scheduled+'</b>'+(lastType?' • פעם שעברה: אימון '+lastType:'')
     :'👉 היום יום מנוחה לפי התוכנית'+(lastType?' • פעם שעברה: אימון '+lastType+' • הבא: '+(lastType==='A'?'B':'A'):'');
-  let html='',lastGroup='';
-  WORKOUTS[current].forEach(ex=>{
-    if(ex.group!==lastGroup){html+='<div class="group">'+ex.group+'</div>';lastGroup=ex.group;}
+  let html='';
+  WORKOUTS[current].forEach((ex,exIdx)=>{
     const d=draft.exercises[ex.id];
     const last=lastExercise(current,ex.id,editingId);
     const best=bestWeight(ex.id);
@@ -309,9 +394,9 @@ function render(){
       ?'פעם שעברה ('+new Date(last.date).toLocaleDateString('he-IL')+'): <b>'+last.ex.sets.map(s=>(s.drop?'דרופ ':'')+fmt(s.weight)+'×'+s.reps).join(' • ')+'</b>'
         +(last.ex.feel?' • '+esc(last.ex.feel):'')+(last.ex.note?'<br>📝 '+esc(last.ex.note):'')
       :'נקודת בסיס: <b>'+fmt(ex.seed)+' ק"ג × '+ex.target+'×3</b>';
-    if(best)prev+='<div>🏆 שיא: '+fmt(best)+' ק"ג</div>';
     const mainDone=d.sets.filter(s=>!s.drop).every(s=>s.done);
-    html+='<div class="card'+(mainDone?' doneCard':'')+'" id="card-'+ex.id+'"><h3>'+esc(ex.name)
+    html+='<div class="slide" id="slide-'+ex.id+'"><div class="group">'+ex.group+' • תרגיל '+(exIdx+1)+' מתוך '+WORKOUTS[current].length+'</div>'
+      +'<div class="flip" id="flip-'+ex.id+'"><div class="card face front'+(mainDone?' doneCard':'')+'" id="card-'+ex.id+'"><h3>'+esc(ex.name)
       +' <span style="color:#9aa3af;font-weight:400;font-size:13px">• מטרה '+ex.target+'×3'+(ex.note?' • '+esc(ex.note):'')+'</span></h3>'
       +'<div class="prev">'+prev+'</div>'
       +(last&&completed&&!editingId?'<div class="suggest">⬆️ השלמת '+ex.target+' בכל הסטים - היום עולים ל־<b>'+fmt(sugg)+' ק"ג</b></div>':'');
@@ -328,13 +413,21 @@ function render(){
         +'</div>';
     });
     html+='<button class="dropBtn" onclick="addDrop(\''+ex.id+'\')">+ דרופ סט</button>'
+      +'<button class="moreBtn" onclick="flipCard(\''+ex.id+'\')">עוד ↻ תחושה, הערה ושיא</button>'
+      +'</div>'
+      +'<div class="card face back"><h3>'+esc(ex.name)+'</h3>'
+      +(best?'<div class="prev">🏆 שיא אישי: <b>'+fmt(best)+' ק"ג</b></div>':'<div class="prev">🏆 עדיין אין שיא רשום לתרגיל הזה</div>')
+      +'<div style="font-size:13px;color:#cbd5e1;margin:10px 0 4px">איך הרגיש?</div>'
       +'<div class="noteRow">'
       +['קל 😎','סבבה 👍','קשה 🥵','להעלות ⬆️'].map(f=>'<button class="'+(d.feel===f?'sel':'')+'" onclick="setFeel(\''+ex.id+'\',\''+f+'\',this)">'+f+'</button>').join('')
       +'</div>'
       +'<input type="text" placeholder="הערה חופשית... (אופציונלי)" value="'+esc(d.note)+'" oninput="draft.exercises[\''+ex.id+'\'].note=this.value;saveDraft()">'
-      +'</div>';
+      +'<button class="moreBtn" onclick="flipCard(\''+ex.id+'\')">חזרה לסטים ↻</button>'
+      +'</div></div></div>';
   });
   document.getElementById('list').innerHTML=html;
+  document.getElementById('jumpSelect').innerHTML=WORKOUTS[current].map((e,i)=>'<option value="'+e.id+'">'+(i+1)+'. '+esc(e.name)+'</option>').join('');
+  applyNavMode();applyTimerSettings();
   updateProgress();
 }
 function finishWorkout(){
@@ -540,7 +633,7 @@ function renderMusic(){
     'Apple Music':'<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#fa2d48"/><path d="M16.5 5.2v8.1a3.4 3.4 0 1 1-1.6-2.9V7.6l-5.2 1.1v5.9a3.4 3.4 0 1 1-1.6-2.9V6.4z" fill="#fff"/></svg>',
     'SoundCloud':'<svg width="30" height="20" viewBox="0 0 30 20" aria-hidden="true"><path d="M4 16v-6M8 16V8M12 16V6c1-2 3-3 5.5-3C21 3 24 5.6 24.5 9H27a3 3 0 0 1 0 6H4z" stroke="#ff5500" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>'
   };
-  card.innerHTML='<button onclick="window.open(\''+esc(pl.open)+'\',\'_blank\')" style="width:100%;padding:15px;border:0;border-radius:12px;background:#1db954;color:#000;font-size:17px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:10px">'
+  card.innerHTML='<button onclick="window.open(\''+esc(pl.open)+'\',\'_blank\')" style="width:100%;padding:15px;border:0;border-radius:12px;background:linear-gradient(135deg,#7c3aed,#4c1d95);color:#fff;font-size:17px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:10px">'
     +(logos[pl.service]||'🎵')+'<span>פתח את הפלייליסט שלי</span></button>'
     +'<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">'
     +'<span class="musicEmpty" style="margin:0">'+esc(pl.service)+' • הניגון ממשיך ברקע</span>'
