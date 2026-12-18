@@ -537,7 +537,8 @@ function renderMusic(){
   const open=localStorage.getItem('abfit_music_open')!=='0';
   card.innerHTML='<div class="musicHead"><b>🎵 הפלייליסט שלי • '+esc(pl.service)+'</b>'
     +'<span><button onclick="toggleMusic()">'+(open?'כווץ':'פתח')+'</button> '
-    +'<button onclick="window.open(\''+esc(pl.open)+'\',\'_blank\')">פתח באפליקציה</button></span></div>'
+    +'<button onclick="window.open(\''+esc(pl.open)+'\',\'_blank\')">פתח באפליקציה</button> '
+    +'<button onclick="if(confirm(\'להסיר את הפלייליסט?\'))removePlaylist()">הסר</button></span></div>'
     +(open?(pl.embed?'<iframe src="'+esc(pl.embed)+'" height="'+pl.height+'" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" allowfullscreen></iframe>'
       :'<div class="musicEmpty">השירות הזה לא תומך בנגן מוטמע, אבל אפשר לפתוח אותו באפליקציה.</div>'):'');
 }
