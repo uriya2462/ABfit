@@ -393,7 +393,7 @@ function updateMusicFab(screen){
 function showScreen(name){
   ['home','workout','history','progress','backup'].forEach(s=>{
     document.getElementById('screen-'+s).classList.toggle('active',s===name);
-    const nav=document.getElementById('nav-'+s);if(nav)nav.classList.toggle('active',s===name||(name==='workout'&&s==='home'));
+    const nav=document.getElementById('nav-'+s);if(nav)nav.classList.toggle('active',s===name||(s==='workout'&&(name==='home'||name==='workout')));
   });
   document.getElementById('finishBtn').style.display=name==='workout'?'block':'none';
   localStorage.setItem('abfit_last_screen',name);
@@ -438,8 +438,8 @@ function toggleDone(exId,idx,btn){
   const main=draft.exercises[exId].sets.filter(x=>!x.drop);
   card.classList.toggle('doneCard',main.every(x=>x.done));
   saveDraft();
-  if(s.done&&!s.drop)startTimer(timerSettings().def);
-  if(s.done&&main.every(x=>x.done)){
+  if(s.done&&!s.drop&&!editingId)startTimer(timerSettings().def);
+  if(s.done&&!editingId&&main.every(x=>x.done)){
     card.classList.remove('justDone');void card.offsetWidth;card.classList.add('justDone');
     const list=WORKOUTS[current];const idx=list.findIndex(e=>e.id===exId);
     const allDone=list.every(e=>draft.exercises[e.id].sets.filter(x=>!x.drop).every(x=>x.done));
@@ -583,10 +583,10 @@ function finishWorkout(){
   const exercises=[];
   WORKOUTS[current].forEach(ex=>{
     const d=draft.exercises[ex.id];
-    const sets=d.sets.filter(s=>s.done).map(s=>({weight:s.weight,reps:s.reps,drop:!!s.drop}));
+    const sets=d.sets.filter(s=>s.weight>0&&s.reps>0).map(s=>({weight:s.weight,reps:s.reps,drop:!!s.drop}));
     if(sets.length)exercises.push({id:ex.id,name:ex.name,sets,feel:d.feel,note:d.note});
   });
-  if(!exercises.length){alert('לא סימנת אף סט כהושלם. סמן ✓ ליד הסטים שעשית.');return;}
+  if(!exercises.length){alert('אין נתונים לשמור. הזן משקל וחזרות לפחות בתרגיל אחד.');return;}
   const dateVal=document.getElementById('workoutDate').value;
   const dateObj=dateVal?new Date(dateVal+'T12:00:00'):new Date();
   const record={id:editingId||('w'+Date.now()),type:current,date:dateObj.toISOString(),
