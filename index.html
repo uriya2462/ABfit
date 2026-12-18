@@ -25,13 +25,13 @@ h1{font-size:22px;margin:6px 0 2px}
 .card h3{margin:0 0 4px;font-size:16px}
 .prev{background:rgba(0,0,0,.28);border-radius:10px;padding:8px 10px;font-size:13px;color:#cbd5e1;margin:8px 0;line-height:1.5}
 .suggest{background:rgba(124,58,237,.22);border:1px solid #a78bfa;border-radius:10px;padding:8px 10px;font-size:13px;margin:8px 0;color:#ede9fe}
-.setRow{display:grid;grid-template-columns:44px 1fr 1fr 46px;align-items:center;gap:6px;margin:8px 0}
-.setHead{display:grid;grid-template-columns:44px 1fr 1fr 46px;gap:6px;font-size:11px;color:#9aa3af;text-align:center;margin-top:10px}
+.setRow{display:grid;grid-template-columns:38px 1fr 1fr 42px;align-items:center;gap:6px;margin:8px 0}
+.setHead{display:grid;grid-template-columns:38px 1fr 1fr 42px;gap:6px;font-size:11px;color:#9aa3af;text-align:center;margin-top:10px}
 .setLabel{font-size:13px;color:#9aa3af;text-align:center}
 .ctrl{display:flex;align-items:center;gap:2px;background:rgba(0,0,0,.30);border-radius:12px;padding:3px;flex:1}
-.ctrl button{width:30px;height:42px;border-radius:9px;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:18px;flex-shrink:0}
+.ctrl button{width:26px;height:42px;border-radius:9px;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:18px;flex-shrink:0}
 .ctrl input{width:100%;min-width:30px;text-align:center;background:transparent;border:0;color:#fff;font-size:17px;font-weight:700;padding:0}
-.doneBtn{width:46px;height:46px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:rgba(0,0,0,.30);color:#9aa3af;font-size:20px;flex-shrink:0}
+.doneBtn{width:42px;height:46px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:rgba(0,0,0,.30);color:#9aa3af;font-size:20px;flex-shrink:0}
 .doneBtn.on{background:#7c3aed;border-color:#a78bfa;color:#fff}
 .dropBtn{width:100%;padding:9px;border-radius:10px;border:1px dashed rgba(255,255,255,.35);background:transparent;color:#9aa3af;font-size:13px;margin-top:4px}
 .noteRow{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
@@ -74,10 +74,10 @@ canvas{width:100%;height:160px;background:rgba(255,255,255,.08);border:1px solid
 .progressTop div{height:100%;background:linear-gradient(90deg,#7c3aed,#c4b5fd);width:0;transition:width .3s}
 
 .heroGlow{position:fixed;top:0;left:0;right:0;height:240px;pointer-events:none;z-index:-1;background:radial-gradient(circle at 20% 0%,rgba(124,58,237,.45),transparent 55%),radial-gradient(circle at 85% 10%,rgba(37,99,235,.28),transparent 50%),linear-gradient(rgba(0,0,0,.18),transparent)}
-.carouselWrap{direction:rtl;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 7% 18px;scroll-padding-inline:7%;scrollbar-width:none;perspective:1100px}
+.carouselWrap{direction:rtl;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 28px 18px;scrollbar-width:none;perspective:1100px}
 .carouselWrap::-webkit-scrollbar{display:none}
 .carouselWrap.noSwipe{overflow-x:hidden}
-.slide{direction:rtl;flex:0 0 86%;scroll-snap-align:center;perspective:1200px}
+.slide{direction:rtl;flex:0 0 calc(100% - 56px);scroll-snap-align:center;perspective:1200px}
 .door{transform-style:preserve-3d;will-change:transform}
 .card h3{text-align:center;font-size:19px}
 .targetLine{text-align:center;color:#c4b5fd;font-weight:800;margin:6px 0 10px}
