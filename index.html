@@ -20,7 +20,7 @@ h1{font-size:22px;margin:6px 0 2px}
 .tabs button.active{background:linear-gradient(135deg,#7c3aed,#4c1d95);border-color:rgba(255,255,255,.35)}
 .tabs small{font-weight:400;font-size:12px;color:#cbd5e1}
 .group{margin:0 0 8px;font-size:14px;font-weight:800;color:#c4b5fd}
-.card{background:rgba(255,255,255,.09);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:20px;padding:16px;border:1px solid rgba(255,255,255,.25);box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.card{background:linear-gradient(150deg,rgba(255,255,255,.16),rgba(255,255,255,.05) 55%,rgba(124,58,237,.14));backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);border-radius:22px;padding:16px;border:1px solid rgba(255,255,255,.32);box-shadow:0 18px 40px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.35)}
 .card.doneCard{border-color:#a78bfa;box-shadow:0 0 0 1px #a78bfa,0 14px 34px rgba(124,58,237,.35)}
 .card h3{margin:0 0 4px;font-size:16px}
 .prev{background:rgba(0,0,0,.28);border-radius:10px;padding:8px 10px;font-size:13px;color:#cbd5e1;margin:8px 0;line-height:1.5}
@@ -92,16 +92,34 @@ canvas{width:100%;height:160px;background:rgba(255,255,255,.08);border:1px solid
 .timerRing{position:relative;width:76px;height:76px;flex:0 0 76px}
 .timerRing svg{transform:rotate(-90deg)}
 .timerRing b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px}
+
+.homeCard{cursor:pointer;margin-bottom:14px}
+.homeCard h2{margin:4px 0;font-size:30px;text-align:center}
+.homeSub{text-align:center;color:#ddd6fe;margin-bottom:12px}
+.chips{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.chip{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:8px 10px;font-size:12px;text-align:center}
+.chip b{display:block;font-size:13px}
+.startBtn{width:100%;padding:16px;border:0;border-radius:15px;background:linear-gradient(135deg,#8b5cf6,#6d28d9);color:#fff;font-size:18px;font-weight:900;box-shadow:0 12px 28px rgba(124,58,237,.5)}
+.todayBadge{display:inline-block;background:rgba(124,58,237,.35);border:1px solid rgba(196,181,253,.7);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:800}
+.weekLine{text-align:center;color:#cbd5e1;font-size:14px;margin:14px 0}
+.logo{font-size:30px;font-weight:900;letter-spacing:.5px}
+.logo span{color:#a78bfa;font-style:italic}
+.iconCircle{width:58px;height:58px;border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.35),rgba(124,58,237,.35));border:1px solid rgba(255,255,255,.4);font-size:26px}
 </style>
 </head>
 <body>
 <div class="heroGlow"></div>
-<h1>💪 ABfit</h1>
+<h1 class="logo">AB<span>fit</span></h1>
 <div class="sub" id="dateStr"></div>
 
-<section id="screen-workout" class="screen active">
-  <div id="nextHint" class="nextHint"></div>
+<section id="screen-home" class="screen active">
+  <div id="homeContent"></div>
   <div class="musicCard" id="musicCard"></div>
+  <div class="weekLine" id="weekLine"></div>
+</section>
+
+<section id="screen-workout" class="screen">
+  <div id="nextHint" class="nextHint"></div>
   <div id="editBanner" class="editBanner">✏️ מצב עריכה - אתה עורך אימון קיים <button onclick="cancelEdit()">בטל עריכה</button></div>
   <div class="tabs">
     <button id="btnA" onclick="switchTab('A')">אימון A<br><small>רגליים + גב + יד קדמית + בטן</small></button>
@@ -181,7 +199,7 @@ canvas{width:100%;height:160px;background:rgba(255,255,255,.08);border:1px solid
 </div>
 <button class="finish" id="finishBtn" onclick="finishWorkout()">✅ סיים אימון ושמור</button>
 <nav class="bottomNav">
-  <button id="nav-workout" class="active" onclick="showScreen('workout')">💪 אימון</button>
+  <button id="nav-workout" class="active" onclick="showScreen('home')">💪 אימון</button>
   <button id="nav-history" onclick="showScreen('history')">🕘 היסטוריה</button>
   <button id="nav-progress" onclick="showScreen('progress')">📈 התקדמות</button>
   <button id="nav-backup" onclick="showScreen('backup')">⚙️ הגדרות</button>
@@ -334,11 +352,12 @@ function flipCard(exId){
   if(el)el.classList.toggle('flipped');
 }
 function showScreen(name){
-  ['workout','history','progress','backup'].forEach(s=>{
+  ['home','workout','history','progress','backup'].forEach(s=>{
     document.getElementById('screen-'+s).classList.toggle('active',s===name);
-    document.getElementById('nav-'+s).classList.toggle('active',s===name);
+    const nav=document.getElementById('nav-'+s);if(nav)nav.classList.toggle('active',s===name||(name==='workout'&&s==='home'));
   });
   document.getElementById('finishBtn').style.display=name==='workout'?'block':'none';
+  if(name==='home')renderHome();
   if(name==='history')renderHistory();
   if(name==='progress')drawChart();
   window.scrollTo({top:0});
@@ -390,6 +409,46 @@ function setFeel(exId,txt,btn){
   btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('sel'));
   if(draft.exercises[exId].feel)btn.classList.add('sel');
   saveDraft();
+}
+
+function workoutMeta(type){
+  const groups={};
+  WORKOUTS[type].forEach(e=>{groups[e.group]=(groups[e.group]||0)+1;});
+  return groups;
+}
+function recommendedType(){
+  const day=new Date().getDay();
+  const scheduled={0:'A',1:'B',3:'A',4:'B'}[day];
+  if(scheduled)return{type:scheduled,today:true};
+  const h=sortedHistory();const last=h.length?h[h.length-1].type:null;
+  return{type:last?(last==='A'?'B':'A'):'A',today:false};
+}
+function startWorkout(type){
+  if(type!==current||editingId)switchTab(type);
+  showScreen('workout');
+  const list=document.getElementById('list');if(list)list.scrollLeft=0;
+}
+function renderHome(){
+  const rec=recommendedType();
+  const other=rec.type==='A'?'B':'A';
+  const inProgress=draft&&Object.values(draft.exercises).some(e=>e.sets.some(s=>s.done));
+  const card=(type,big)=>{
+    const groups=workoutMeta(type);
+    const chips=Object.entries(groups).map(([g,n])=>'<div class="chip"><b>'+esc(g)+'</b>'+n+' תרגילים</div>').join('');
+    const sub=Object.keys(groups).map(g=>g.replace(/^\S+\s/,'')).join(' • ');
+    return '<div class="card homeCard" onclick="startWorkout(\''+type+'\')">'
+      +(big?'<div style="text-align:center"><span class="todayBadge">'+(inProgress&&draft.type===type?'▶ ממשיכים מאיפה שעצרת':rec.today?'📅 היום':'האימון הבא')+'</span></div>':'')
+      +'<div class="iconCircle">🏋️</div>'
+      +'<h2>'+(big&&rec.today?'היום: ':'')+'אימון '+type+'</h2>'
+      +'<div class="homeSub">'+esc(sub)+'</div>'
+      +(big?'<div class="chips">'+chips+'</div>':'<div class="homeSub" style="font-size:13px">'+WORKOUTS[type].length+' תרגילים</div>')
+      +'<button class="startBtn">'+(inProgress&&draft.type===type?'המשך אימון':'התחל אימון')+' ‹</button></div>';
+  };
+  document.getElementById('homeContent').innerHTML=card(rec.type,true)+card(other,false);
+  const weekStart=new Date();weekStart.setHours(0,0,0,0);weekStart.setDate(weekStart.getDate()-weekStart.getDay());
+  const count=state.history.filter(w=>new Date(w.date)>=weekStart).length;
+  document.getElementById('weekLine').innerHTML='💪 <b>'+count+' אימונים השבוע</b>'+(count>=4?' • שבוע מלא, כל הכבוד!':' מתוך 4');
+  renderMusic();
 }
 function render(){
   document.getElementById('dateStr').textContent=new Date().toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'});
@@ -697,7 +756,8 @@ if(editingId){
   document.getElementById('finishBtn').classList.add('editing');
 }
 render();
-renderMusic();
+renderHome();
+showScreen('home');
 </script>
 
 <script>
