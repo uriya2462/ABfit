@@ -100,6 +100,7 @@ canvas{width:100%;height:160px;background:rgba(255,255,255,.08);border:1px solid
 .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:10px 0}
 .chip{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.24);border-radius:13px;padding:9px 2px;font-size:12px;text-align:center;color:#ddd6fe}
 .chip b{display:block;font-size:13px}
+.chip img{width:44px;height:44px;border-radius:50%;object-fit:cover;border:1px solid rgba(255,255,255,.35);background:#fff}
 .startBtn{width:100%;padding:16px;border:0;border-radius:15px;background:linear-gradient(135deg,#8b5cf6,#6d28d9);color:#fff;font-size:18px;font-weight:900;box-shadow:0 12px 28px rgba(124,58,237,.5)}
 .todayBadge{display:inline-block;background:rgba(124,58,237,.35);border:1px solid rgba(196,181,253,.7);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:800}
 .weekLine{text-align:center;color:#cbd5e1;font-size:14px;margin:14px 0}
@@ -859,9 +860,13 @@ function groupIcon(g){
   if(g.includes('כתפיים'))return'shoulders';
   return'arm';
 }
+function freezeGif(img){try{const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0);img.src=c.toDataURL();}catch(e){}}
 function workoutChips(id){
   const groups=workoutMeta(id);
-  return Object.entries(groups).map(([g,n])=>'<div class="chip">'+lineIcon(groupIcon(g))+'<b>'+esc(g)+'</b>'+n+'</div>').join('');
+  return Object.entries(groups).map(([g,n])=>{
+    const rep=allBank().find(e=>e.group===g&&e.gif);
+    return '<div class="chip">'+(rep?'<img src="'+rep.gif+'" alt="" loading="lazy" crossorigin="anonymous" onload="freezeGif(this)">':lineIcon(groupIcon(g)))+'<b>'+esc(g)+'</b>'+n+'</div>';
+  }).join('');
 }
 function weightGraph(weights,targetW){
   if(!weights||weights.length<2)return '<span>עוד אין מספיק מדידות לגרף. עדכן משקל בפרופיל מדי פעם.</span>';
