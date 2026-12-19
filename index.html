@@ -847,7 +847,7 @@ function render(){
     const mainDone=d.sets.filter(s=>!s.drop).every(s=>s.done);
     html+='<div class="slide" id="slide-'+ex.id+'"><div class="group">'+ex.group+' • תרגיל '+(exIdx+1)+' מתוך '+WORKOUTS[current].length+'</div>'
       +'<div class="door"><div class="flip" id="flip-'+ex.id+'"><div class="card face front'+(mainDone?' doneCard':'')+'" id="card-'+ex.id+'"><h3>'+esc(ex.name)
-      +'</h3><div class="targetLine"+(ex.sets||3)+' × '+ex.target+'</div>'
+      +'</h3><div class="targetLine">'+(ex.sets||3)+' × '+ex.target+'</div>'
       +(last?'<div class="prev">'+prev+'</div>':'')
       +(last&&completed&&!editingId?'<div class="suggest">⬆️ השלמת '+ex.target+' בכל הסטים - היום עולים ל־<b>'+fmt(sugg)+' ק"ג</b></div>':'');
     html+='<div class="setHead"><span></span><span>משקל (ק"ג)</span><span>חזרות</span><span>בוצע</span></div>';
