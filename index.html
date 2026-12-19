@@ -835,6 +835,19 @@ function workoutChips(id){
   const groups=workoutMeta(id);
   return Object.entries(groups).map(([g,n])=>'<div class="chip">'+lineIcon(groupIcon(g))+'<b>'+esc(g)+'</b>'+n+'</div>').join('');
 }
+function weightGraph(weights,targetW){
+  if(!weights||weights.length<2)return '<span>עוד אין מספיק מדידות לגרף. עדכן משקל בפרופיל מדי פעם.</span>';
+  const vals=weights.map(w=>w.weight);const min=Math.min(...vals,targetW||1e9)-1,max=Math.max(...vals)+1;
+  const pts=vals.map((v,i)=>(i/(vals.length-1)*100)+','+(36-(v-min)/(max-min)*32)).join(' ');
+  return '<svg viewBox="0 0 100 40" style="width:100%;height:52px"><polyline points="'+pts+'" fill="none" stroke="#a78bfa" stroke-width="2.5" stroke-linejoin="round"/></svg>'
+    +'<span>'+fmt(vals[0])+' ← '+fmt(vals[vals.length-1])+' ק״ג</span>';
+}
+function flipWeight(el){
+  const f=el.querySelector('.wFront'),b=el.querySelector('.wBack');
+  const showBack=b.style.display==='none';
+  el.style.transition='transform .35s';el.style.transform='rotateY(90deg)';
+  setTimeout(()=>{f.style.display=showBack?'none':'block';b.style.display=showBack?'block':'none';el.style.transform='rotateY(0deg)';},180);
+}
 function renderHome(){
   const rec=recommendedWorkout();
   const inProgress=draft&&Object.values(draft.exercises).some(e=>e.sets.some(s=>s.done));
@@ -874,17 +887,27 @@ function renderHome(){
     }
   }
   const pctW=(curW&&targetW)?Math.max(4,Math.min(100,Math.round(100*(1-Math.abs(curW-targetW)/Math.max(curW,targetW))))):0;
+  const restDay=!inProgress&&!rec.today;
+  const dayNames=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+  const nextDay=main.days.length?dayNames[Math.min(...main.days.map(d=>(d-new Date().getDay()+7)%7||7).map((v,i)=>main.days[i]))]:'';
+  const hero=restDay
+    ?'<div class="dashCard" style="text-align:center;padding:26px 16px"><div style="font-size:34px">🌙</div>'
+      +'<h3 style="font-size:24px;margin:8px 0 4px">היום יום מנוחה</h3>'
+      +'<p>הגוף בונה שריר במנוחה. נתראה באימון הבא.</p></div>'
+      +'<div class="dashCard"><div class="dashRow"><h3 style="font-size:15px;color:#cbd5e1">האימון הבא: '+esc(main.name)+'</h3>'
+      +'<span class="dashSmall">'+esc(groups.join(' • '))+'</span></div>'
+      +'<button class="bigBtn" style="margin-top:10px" onclick="startWorkout(\''+main.id+'\')">בכל זאת להתאמן היום</button></div>'
+    :'<div class="dashCard"><div class="dashRow"><h3>'+(inProgress?'ממשיכים: ':'האימון של היום: ')+esc(main.name)+'</h3>'
+      +'<span class="dashSmall">'+(inProgress?'באמצע אימון':'היום')+'</span></div>'
+      +'<p>'+esc(groups.join(' • '))+'<br>'+(WORKOUTS[main.id]||[]).length+' תרגילים</p>'
+      +'<button class="startBtn" style="margin-top:12px" onclick="startWorkout(\''+main.id+'\')">'+(inProgress?'המשך אימון':'התחל אימון')+'</button></div>';
   document.getElementById('homeContent').innerHTML=
-    '<div class="greet">שלום'+(profile.name?' '+esc(profile.name):'')+'</div>'
-    +'<div class="dashCard"><div class="dashRow"><h3>'+(inProgress?'ממשיכים: ':'האימון הבא: ')+esc(main.name)+'</h3>'
-    +'<span class="dashSmall">'+(inProgress?'באמצע אימון':rec.today?'היום':'יום מנוחה היום')+'</span></div>'
-    +'<p>'+esc(groups.join(' • '))+'<br>'+(WORKOUTS[main.id]||[]).length+' תרגילים</p>'
-    +'<button class="startBtn" style="margin-top:12px" onclick="startWorkout(\''+main.id+'\')">'+(inProgress?'המשך אימון':'התחל אימון')+'</button></div>'
+    '<div class="greet">שלום'+(profile.name?' '+esc(profile.name):'')+'</div>'+hero
     +'<div class="dashGrid">'
     +'<div class="dashCard dashStat" style="margin:0"><b>'+count+'/'+planned+'</b><span>אימונים השבוע</span>'
     +'<div class="dashBar"><i style="width:'+Math.min(100,Math.round(100*count/planned))+'%"></i></div></div>'
-    +'<div class="dashCard dashStat" style="margin:0"><b>'+(curW?fmt(curW):'—')+'</b><span>ק״ג'+(targetW?' • יעד '+fmt(targetW):' • משקל גוף')+'</span>'
-    +(curW&&targetW?'<div class="dashBar"><i style="width:'+pctW+'%"></i></div>':'')+'</div></div>'
+    +'<div class="dashCard dashStat" style="margin:0;cursor:pointer" onclick="flipWeight(this)"><div class="wFront"><b>'+(curW?fmt(curW):'—')+'</b><span>ק״ג'+(targetW?' • יעד '+fmt(targetW):' • משקל גוף')+' • לחץ לגרף</span>'
+    +(curW&&targetW?'<div class="dashBar"><i style="width:'+pctW+'%"></i></div>':'')+'</div><div class="wBack" style="display:none">'+weightGraph(weights,targetW)+'</div></div></div>'
     +lastHtml+insight;
   document.getElementById('weekLine').innerHTML='';
   renderMusic();
