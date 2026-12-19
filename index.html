@@ -412,17 +412,19 @@ function navPush(){try{history.pushState({abfit:Date.now()},'');}catch(e){}}
 function navConsume(){navSuppressPop=true;try{history.back();}catch(e){navSuppressPop=false;}}
 window.addEventListener('popstate',()=>{
   if(navSuppressPop){navSuppressPop=false;return;}
+  const drawer=document.getElementById('drawerWrap');
+  if(drawer&&drawer.classList.contains('on')){toggleDrawer(false);navPush();return;}
   const bank=document.getElementById('bankOverlay'),ed=document.getElementById('editorOverlay');
   const wel=document.getElementById('welcomeOverlay'),sum=document.getElementById('summaryOverlay');
-  if(sum&&sum.style.display==='flex'){sum.style.display='none';showScreen('home',true);return;}
+  if(sum&&sum.style.display==='flex'){sum.style.display='none';showScreen('home',true);navPush();return;}
   if(bank&&bank.style.display==='block'){
-    if(bankDetailOpen){bankDetailOpen=false;renderBank();return;}
-    if(bankView==='list'&&bankMode!=='replace'){bankView='grid';renderBank();return;}
-    bank.style.display='none';return;
+    if(bankDetailOpen){bankDetailOpen=false;renderBank();navPush();return;}
+    if(bankView==='list'&&bankMode!=='replace'){bankView='grid';renderBank();navPush();return;}
+    bank.style.display='none';navPush();return;
   }
-  if(ed&&ed.style.display==='block'){ed.style.display='none';renderProgram();renderHome();return;}
+  if(ed&&ed.style.display==='block'){ed.style.display='none';renderProgram();renderHome();navPush();return;}
   if(wel&&wel.style.display==='flex'){skipWelcome();return;}
-  if(currentScreen!=='home'){showScreen('home',true);return;}
+  if(currentScreen!=='home'){showScreen('home',true);navPush();return;}
   // at home root: let the next back press exit normally
 });
 function openBank(mode,replaceId,targetId){navPush();bankDetailOpen=false;
