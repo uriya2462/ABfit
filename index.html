@@ -1457,7 +1457,7 @@ function importJSON(input){
       if(data.playlist)localStorage.setItem('abfit_playlist',data.playlist);
       if(data.timer)localStorage.setItem('abfit_timer',JSON.stringify(data.timer));
       applyProfile();renderHome();renderProgram();
-      editingId=null;current=PROGRAM.workouts[0].id;draft=blankDraft(current);
+      editingId=null;current=(PROGRAM.workouts[0]||{}).id||null;draft=blankDraft(current);
       document.getElementById('workoutDate').value=draft.date;saveDraft();render();
       document.getElementById('backupMsg').textContent='יובאו '+history.length+' אימונים בהצלחה.';
     }catch(e){alert('הקובץ לא תקין או לא בפורמט גיבוי מוכר.');}
@@ -1486,10 +1486,14 @@ function exportCSV(){
 function resetAll(){
   if(!confirm('למחוק את כל הנתונים? פעולה זו לא ניתנת לביטול. מומלץ לגבות קודם.'))return;
   if(!confirm('בטוח? כל ההיסטוריה תימחק.'))return;
-  localStorage.removeItem('gym_v5');localStorage.removeItem('gym_v5_draft');localStorage.removeItem('abfit_plan');localStorage.removeItem('abfit_custom');localStorage.removeItem('abfit_program');PROGRAM=defaultProgram();refreshWorkouts();
-  state={version:5,history:[]};editingId=null;current=PROGRAM.workouts[0].id;draft=blankDraft(current);
+  Object.keys(localStorage).filter(k=>k.startsWith('abfit_')||k.startsWith('gym_')).forEach(k=>localStorage.removeItem(k));
+  localStorage.setItem('abfit_fresh_v36','1');
+  PROGRAM=defaultProgram();refreshWorkouts();
+  state={version:5,history:[]};editingId=null;current=null;draft=blankDraft(null);
   document.getElementById('workoutDate').value=draft.date;document.getElementById('bodyWeight').value='';
-  saveDraft();render();document.getElementById('backupMsg').textContent='הנתונים אופסו.';
+  applyProfile();render();renderHome();renderProgram();showScreen('home',true);
+  document.getElementById('welcomeOverlay').style.display='flex';
+  document.getElementById('backupMsg').textContent='הנתונים אופסו.';
 }
 
 function parsePlaylist(url){
