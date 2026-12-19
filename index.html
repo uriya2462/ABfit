@@ -133,7 +133,7 @@ canvas{width:100%;height:160px;background:rgba(255,255,255,.08);border:1px solid
 .timerBar.mini .timerRing{width:72px;height:72px;flex-basis:72px}
 .timerBar.mini .timerRing svg{width:72px;height:72px}
 .finish{display:none!important}
-.bankOverlay{position:fixed;inset:0;background:rgba(8,5,20,.96);backdrop-filter:blur(14px);z-index:55;display:none;overflow:auto;padding:16px 14px 90px}
+.bankOverlay{position:fixed;z-index:55;inset:0;background:rgba(8,5,20,.96);backdrop-filter:blur(14px);display:none;overflow:auto;padding:16px 14px 90px}
 .bankHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .bankHead h2{margin:4px 0;font-size:24px}
 .filterRow{display:flex;gap:7px;overflow-x:auto;padding:10px 0;scrollbar-width:none}
@@ -270,7 +270,7 @@ canvas{width:100%;height:160px;background:rgba(255,255,255,.08);border:1px solid
   <button class="bigBtn" style="margin-top:8px" onclick="saveWelcome();showScreen('program')">אני בונה בעצמי מהבנק</button>
   <button class="bigBtn" style="margin-top:8px" onclick="skipWelcome()">דלג</button>
 </div></div>
-<div class="bankOverlay" id="bankOverlay"></div>
+<div class="bankOverlay" id="bankOverlay" style="z-index:56"></div>
 <div class="bankOverlay" id="editorOverlay"></div>
 <div class="summaryOverlay" id="summaryOverlay"><div class="card summaryBox" id="summaryBox"></div></div>
 <button class="musicFab" id="musicFab" aria-label="פתח את הפלייליסט שלי"></button>
@@ -338,12 +338,30 @@ function refreshWorkouts(){
 }
 refreshWorkouts();
 let bankMode='add',bankReplaceId=null,bankGroup='הכל',bankEquip='הכל',bankQuery='',bankTargetId=null,bankReturn=null;
-function openBank(mode,replaceId,targetId){
+
+let navSuppressPop=false,bankDetailOpen=false,currentScreen='home';
+function navPush(){try{history.pushState({abfit:Date.now()},'');}catch(e){}}
+function navConsume(){navSuppressPop=true;try{history.back();}catch(e){navSuppressPop=false;}}
+window.addEventListener('popstate',()=>{
+  if(navSuppressPop){navSuppressPop=false;return;}
+  const bank=document.getElementById('bankOverlay'),ed=document.getElementById('editorOverlay');
+  const wel=document.getElementById('welcomeOverlay'),sum=document.getElementById('summaryOverlay');
+  if(sum&&sum.style.display==='flex'){sum.style.display='none';showScreen('home',true);return;}
+  if(bank&&bank.style.display==='block'){
+    if(bankDetailOpen){bankDetailOpen=false;renderBank();return;}
+    bank.style.display='none';return;
+  }
+  if(ed&&ed.style.display==='block'){ed.style.display='none';renderProgram();renderHome();return;}
+  if(wel&&wel.style.display==='flex'){skipWelcome();return;}
+  if(currentScreen!=='home'){showScreen('home',true);return;}
+  // at home root: let the next back press exit normally
+});
+function openBank(mode,replaceId,targetId){navPush();bankDetailOpen=false;
   bankMode=mode;bankReplaceId=replaceId||null;bankTargetId=targetId||current;bankQuery='';
   bankGroup=mode==='replace'&&bankById(replaceId)?bankById(replaceId).group:'הכל';bankEquip='הכל';
   document.getElementById('bankOverlay').style.display='block';renderBank();
 }
-function closeBank(){document.getElementById('bankOverlay').style.display='none';}
+function closeBank(){const b=document.getElementById('bankOverlay');if(b.style.display==='block'){b.style.display='none';bankDetailOpen=false;navConsume();}}
 function bankFilter(kind,val){if(kind==='group')bankGroup=val;else bankEquip=val;renderBank();}
 function renderBank(){
   const groups=['הכל',...new Set(allBank().map(e=>e.group))];
@@ -380,11 +398,11 @@ function renderBankList(){
    +'</div></div></div>').join('')
    :'<div class="prev">לא נמצאו תרגילים. נסה חיפוש אחר או צור תרגיל מותאם למטה.</div>';
 }
-function bankDetail(id){
+function bankDetail(id){navPush();bankDetailOpen=true;
   const e=bankById(id);if(!e)return;
   const inPlan=(workoutById(bankTargetId)||{exercises:[]}).exercises.includes(id);
   document.getElementById('bankOverlay').innerHTML=
-   '<div class="bankHead"><h2>'+esc(e.name)+'</h2><button class="backBtn" onclick="renderBank()">חזרה לבנק</button></div>'
+   '<div class="bankHead"><h2>'+esc(e.name)+'</h2><button class="backBtn" onclick="bankDetailOpen=false;navConsume();renderBank()">חזרה לבנק</button></div>'
    +'<div style="color:#cbd5e1;margin-bottom:10px">'+esc(e.group)+' • '+esc(e.equip)+' • 3 × '+e.target+'</div>'
    +'<div class="bankDetail">'+(e.gif?'<img src="'+e.gif+'" alt="'+esc(e.name)+'">':'')+'</div>'
    +'<div class="howBox"><b>נקודת מוצא:</b> '+esc(e.how[0])+'</div>'
@@ -578,7 +596,7 @@ function updateMusicFab(screen){
     fab.style.display='flex';
   }else fab.style.display='none';
 }
-function showScreen(name){
+function showScreen(name,fromPop){if(!fromPop&&name!==currentScreen)navPush();currentScreen=name;
   ['home','workout','program','history','progress','backup'].forEach(s=>{
     document.getElementById('screen-'+s).classList.toggle('active',s===name);
     const nav=document.getElementById('nav-'+s);if(nav)nav.classList.toggle('active',s===name);
@@ -865,8 +883,8 @@ function newWorkout(once){
   const w={id:'w'+Date.now(),name:once?'אימון חד־פעמי':'אימון חדש',days:[],exercises:[]};
   PROGRAM.workouts.push(w);saveProgram();openEditor(w.id);
 }
-function openEditor(id){editingWorkoutId=id;document.getElementById('editorOverlay').style.display='block';renderEditor();}
-function closeEditor(){document.getElementById('editorOverlay').style.display='none';renderProgram();renderHome();}
+function openEditor(id){navPush();editingWorkoutId=id;document.getElementById('editorOverlay').style.display='block';renderEditor();}
+function closeEditor(){const e=document.getElementById('editorOverlay');if(e.style.display==='block'){e.style.display='none';navConsume();}renderProgram();renderHome();}
 function renderEditor(){
   const w=workoutById(editingWorkoutId);if(!w){closeEditor();return;}
   document.getElementById('editorOverlay').innerHTML=
@@ -911,7 +929,7 @@ function deleteWorkoutPlan(){
 }
 let quiz={goal:'מסה',exp:'בינוני',days:4,mins:60,equip:'חדר כושר מלא'};
 function openQuiz(){
-  document.getElementById('bankOverlay').style.display='block';renderQuiz();
+  navPush();bankDetailOpen=false;document.getElementById('bankOverlay').style.display='block';renderQuiz();
 }
 function quizSet(k,v){quiz[k]=v;renderQuiz();}
 function renderQuiz(){
@@ -1237,7 +1255,7 @@ applyProfile();
 document.getElementById('pastDate').value=new Date().toISOString().slice(0,10);
 if(!localStorage.getItem('abfit_profile')&&!localStorage.getItem('abfit_welcome_skipped'))
   document.getElementById('welcomeOverlay').style.display='flex';
-renderHome();
+renderHome();navPush();
 (function(){
   const inProgress=draft&&Object.values(draft.exercises).some(e=>e.sets.some(s=>s.done));
   const last=localStorage.getItem('abfit_last_screen');
