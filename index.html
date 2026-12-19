@@ -354,12 +354,12 @@ function workoutById(id){return PROGRAM.workouts.find(w=>w.id===id);}
 function workoutName(id){const w=workoutById(id);return w?w.name:(id==='A'?'אימון A':id==='B'?'אימון B':'אימון');}
 function refreshWorkouts(){
   WORKOUTS={};
-  PROGRAM.workouts.forEach(w=>{WORKOUTS[w.id]=w.exercises.map(bankById).filter(Boolean);});
+  PROGRAM.workouts.forEach(w=>{WORKOUTS[w.id]=w.exercises.map(id=>{const e=bankById(id);if(!e)return null;const d=(w.dosing||{})[id]||{};return {...e,sets:d.sets||3,target:d.target||e.target};}).filter(Boolean);});
   Object.keys(ALL_EXERCISES).forEach(k=>delete ALL_EXERCISES[k]);
   allBank().forEach(e=>ALL_EXERCISES[e.id]=e);
 }
 refreshWorkouts();
-let bankView='grid',bankSort='pop',bankMode='add',bankReplaceId=null,bankGroup='הכל',bankEquip='הכל',bankQuery='',bankTargetId=null,bankReturn=null;
+let bankView='grid',bankSort='pop',bankEquips=new Set(),bankSelected=new Set(),bankMode='add',bankReplaceId=null,bankGroup='הכל',bankEquip='הכל',bankQuery='',bankTargetId=null,bankReturn=null;
 
 let navSuppressPop=false,bankDetailOpen=false,currentScreen='home';
 function navPush(){try{history.pushState({abfit:Date.now()},'');}catch(e){}}
@@ -381,7 +381,7 @@ window.addEventListener('popstate',()=>{
 });
 function openBank(mode,replaceId,targetId){navPush();bankDetailOpen=false;
   bankMode=mode;bankReplaceId=replaceId||null;bankTargetId=targetId||current;bankQuery='';
-  bankGroup=mode==='replace'&&bankById(replaceId)?bankById(replaceId).group:'הכל';bankEquip='הכל';bankView=mode==='replace'?'list':'grid';
+  bankGroup=mode==='replace'&&bankById(replaceId)?bankById(replaceId).group:'הכל';bankEquip='הכל';bankEquips=new Set();bankSelected=new Set();bankView=mode==='replace'?'list':'grid';
   document.getElementById('bankOverlay').style.display='block';renderBank();
 }
 function closeBank(){const b=document.getElementById('bankOverlay');if(b.style.display==='block'){b.style.display='none';bankDetailOpen=false;navConsume();}}
@@ -403,10 +403,20 @@ function subMuscle(e){
   return SUBMUSCLE[e.group]||e.group;
 }
 function bankItems(){
-  let items=allBank().filter(e=>(bankGroup==='הכל'||e.group===bankGroup)&&(bankEquip==='הכל'||e.equip===bankEquip)
+  let items=allBank().filter(e=>(bankGroup==='הכל'||e.group===bankGroup)&&(!bankEquips.size||bankEquips.has(e.equip))
     &&(!bankQuery||e.name.includes(bankQuery)||e.group.includes(bankQuery)||e.equip.includes(bankQuery)));
   if(bankSort==='name')items=[...items].sort((a,b)=>a.name.localeCompare(b.name,'he'));
   return items;
+}
+function toggleEquip(g){bankEquips.has(g)?bankEquips.delete(g):bankEquips.add(g);renderBankList();}
+function toggleSelect(id){bankSelected.has(id)?bankSelected.delete(id):bankSelected.add(id);renderBankList();}
+function confirmBank(){
+  const w=workoutById(bankTargetId);if(!w||!bankSelected.size)return;
+  bankSelected.forEach(id=>{if(!w.exercises.includes(id))w.exercises.push(id);});
+  saveProgram();
+  if(bankTargetId===current){bankSelected.forEach(id=>ensureDraftExercise(bankById(id)));saveDraft();render();}
+  bankSelected=new Set();closeBank();
+  if(bankReturn==='editor'){bankReturn=null;renderEditor();}else renderHome();
 }
 function bankPickGroup(g){bankGroup=g;bankView='list';navPush();renderBank();}
 function renderBank(){
@@ -442,11 +452,7 @@ function renderBankList(){
   }
   const inPlan=new Set((workoutById(bankTargetId)||{exercises:[]}).exercises);
   const items=bankItems();
-  body.innerHTML='<div class="filterSelects">'
-    +'<select class="'+(bankGroup!=='הכל'?'active':'')+'" onchange="bankGroup=this.value;renderBankList()"><option'+(bankGroup==='הכל'?' selected':'')+'>הכל</option>'
-    +groups.map(g=>'<option'+(g===bankGroup?' selected':'')+'>'+g+'</option>').join('')+'</select>'
-    +'<select class="'+(bankEquip!=='הכל'?'active':'')+'" onchange="bankEquip=this.value;renderBankList()"><option value="הכל"'+(bankEquip==='הכל'?' selected':'')+'>ציוד</option>'
-    +equips.map(g=>'<option'+(g===bankEquip?' selected':'')+'>'+g+'</option>').join('')+'</select></div>'
+  body.innerHTML='<div class="filterRow">'+equips.map(g=>'<button class="filterChip'+(bankEquips.has(g)?' sel':'')+'" onclick="toggleEquip(\''+g+'\')">'+g+'</button>').join('')+'</div>'
     +'<div class="bankCount"><div><b>'+(bankGroup==='הכל'?'כל התרגילים':bankGroup)+'</b><span>נמצאו '+items.length+'</span></div>'
     +'<button class="sortBtn" onclick="bankSort=bankSort===\'pop\'?\'name\':\'pop\';renderBankList()">⇅ '+(bankSort==='pop'?'פופולריות':'שם')+'</button></div>'
     +(items.length?items.map(e=>{
@@ -454,30 +460,46 @@ function renderBankList(){
       return '<div class="bankRow" onclick="bankDetail(\''+e.id+'\')">'
       +(e.gif?'<img src="'+e.gif+'" alt="" loading="lazy">':'<div class="noGif">🏋️</div>')
       +'<div style="flex:1"><h4>'+esc(e.name)+'</h4><small>'+esc(subMuscle(e))+'</small>'
-      +'<small>'+esc(e.equip)+' • 3 × '+e.target+(already?' • כבר באימון':'')+'</small></div>'
+      +'<small>'+esc(e.equip)+(already?' • כבר באימון':'')+'</small></div>'
       +(already?'<button class="addCirc done" onclick="event.stopPropagation()">✓</button>'
-        :'<button class="addCirc" aria-label="הוסף" onclick="event.stopPropagation();chooseBank(\''+e.id+'\')">+</button>')
+        :bankMode==='replace'?'<button class="addCirc" aria-label="החלף" onclick="event.stopPropagation();chooseBank(\''+e.id+'\')">⇄</button>'
+        :'<button class="addCirc'+(bankSelected.has(e.id)?' done':'')+'" aria-label="סמן" onclick="event.stopPropagation();toggleSelect(\''+e.id+'\')">'+(bankSelected.has(e.id)?'✓':'+')+'</button>')
       +'</div>';}).join('')
-    :'<div class="prev">לא נמצאו תרגילים. נסה חיפוש אחר או צור תרגיל מותאם למטה.</div>');
+    :'<div class="prev">לא נמצאו תרגילים. נסה חיפוש אחר או צור תרגיל מותאם למטה.</div>')
+    +(bankMode!=='replace'&&bankSelected.size?'<button class="startBtn" style="position:sticky;bottom:12px;margin-top:14px" onclick="confirmBank()">הוסף '+bankSelected.size+' תרגילים ל'+esc(workoutName(bankTargetId))+'</button>':'');
 }
 function bankDetail(id){navPush();bankDetailOpen=true;
   const e=bankById(id);if(!e)return;
   const inPlan=(workoutById(bankTargetId)||{exercises:[]}).exercises.includes(id);
   document.getElementById('bankOverlay').innerHTML=
    '<div class="bankHead"><h2>'+esc(e.name)+'</h2><button class="backBtn" onclick="bankDetailOpen=false;navConsume();renderBank()">חזרה לבנק</button></div>'
-   +'<div style="color:#cbd5e1;margin-bottom:10px">'+esc(e.group)+' • '+esc(e.equip)+' • 3 × '+e.target+'</div>'
+   +'<div style="color:#cbd5e1;margin-bottom:10px">'+esc(e.group)+' • '+esc(e.equip)+' • '+esc(subMuscle(e))+'</div>'
    +'<div class="bankDetail">'+(e.gif?'<img src="'+e.gif+'" alt="'+esc(e.name)+'">':'')+'</div>'
    +'<div class="howBox"><b>נקודת מוצא:</b> '+esc(e.how[0])+'</div>'
    +'<div class="howBox"><b>ביצוע:</b> '+esc(e.how[1])+'</div>'
    +'<div class="howBox"><b>טעויות נפוצות:</b> '+esc(e.how[2])+'</div>'
-   +(!inPlan||id===bankReplaceId?'<button class="startBtn" onclick="chooseBank(\''+id+'\')">'+(bankMode==='replace'?'החלף לתרגיל הזה':'הוסף ל'+workoutName(bankTargetId))+'</button>':'<div class="prev">התרגיל כבר נמצא באימון הזה</div>');
+   +(bankMode==='replace'
+     ?'<button class="startBtn" onclick="chooseBank(\''+id+'\')">החלף לתרגיל הזה</button>'
+     :'<label style="font-size:13px;color:#cbd5e1">הוסף לאימון</label>'
+      +'<select id="detailWorkout">'+PROGRAM.workouts.map(w=>'<option value="'+w.id+'"'+(w.id===bankTargetId?' selected':'')+'>'+esc(w.name)+'</option>').join('')+'</select>'
+      +'<button class="startBtn" style="margin-top:10px" onclick="addFromDetail(\''+id+'\')">הוסף לאימון</button>');
   document.getElementById('bankOverlay').scrollTop=0;
+}
+function addFromDetail(id){
+  const wid=document.getElementById('detailWorkout').value;
+  const w=workoutById(wid);if(!w)return;
+  if(!w.exercises.includes(id))w.exercises.push(id);
+  saveProgram();
+  if(wid===current){ensureDraftExercise(bankById(id));saveDraft();render();}
+  closeBank();
+  if(bankReturn==='editor'){bankReturn=null;renderEditor();}
+  else{showScreen('program');}
 }
 function ensureDraftExercise(ex){
   if(draft&&!draft.exercises[ex.id]){
     const last=lastExercise(current,ex.id,editingId);
     const w=suggestedWeight(ex,last);
-    draft.exercises[ex.id]={sets:[0,1,2].map(()=>({weight:w,reps:ex.target,done:false,drop:false})),feel:'',note:''};
+    draft.exercises[ex.id]={sets:Array.from({length:ex.sets||3},()=>({weight:w,reps:ex.target,done:false,drop:false})),feel:'',note:''};
   }
 }
 function chooseBank(id){
@@ -543,7 +565,7 @@ function suggestedWeight(ex,last){
   if(!last)return ex.seed;
   const main=last.ex.sets.filter(s=>!s.drop);
   const w=main.length?main[0].weight:ex.seed;
-  const completed=main.length>=3&&main.every(s=>s.reps>=ex.target);
+  const completed=main.length>=(ex.sets||3)&&main.every(s=>s.reps>=ex.target);
   return completed?fmt(w+ex.inc):w;
 }
 function blankDraft(type){
@@ -552,7 +574,7 @@ function blankDraft(type){
     const last=lastExercise(type,ex.id,editingId);
     const w=suggestedWeight(ex,last);
     const lastMain=last?last.ex.sets.filter(s=>!s.drop):[];
-    exercises[ex.id]={sets:[0,1,2].map(i=>({weight:w,reps:lastMain[i]?lastMain[i].reps:ex.target,done:false,drop:false})),feel:'',note:''};
+    exercises[ex.id]={sets:Array.from({length:ex.sets||3},(_,i)=>({weight:w,reps:lastMain[i]?lastMain[i].reps:ex.target,done:false,drop:false})),feel:'',note:''};
   });
   return {type,date:new Date().toISOString().slice(0,10),bodyWeight:'',exercises};
 }
@@ -817,7 +839,7 @@ function render(){
     const best=bestWeight(ex.id);
     const sugg=suggestedWeight(ex,last);
     const lastMain=last?last.ex.sets.filter(s=>!s.drop):[];
-    const completed=lastMain.length>=3&&lastMain.every(s=>s.reps>=ex.target);
+    const completed=lastMain.length>=(ex.sets||3)&&lastMain.every(s=>s.reps>=ex.target);
     let prev=last
       ?'פעם שעברה ('+new Date(last.date).toLocaleDateString('he-IL')+'): <b>'+last.ex.sets.map(s=>(s.drop?'דרופ ':'')+fmt(s.weight)+'×'+s.reps).join(' • ')+'</b>'
         +(last.ex.feel?' • '+esc(last.ex.feel):'')+(last.ex.note?'<br>📝 '+esc(last.ex.note):'')
@@ -825,7 +847,7 @@ function render(){
     const mainDone=d.sets.filter(s=>!s.drop).every(s=>s.done);
     html+='<div class="slide" id="slide-'+ex.id+'"><div class="group">'+ex.group+' • תרגיל '+(exIdx+1)+' מתוך '+WORKOUTS[current].length+'</div>'
       +'<div class="door"><div class="flip" id="flip-'+ex.id+'"><div class="card face front'+(mainDone?' doneCard':'')+'" id="card-'+ex.id+'"><h3>'+esc(ex.name)
-      +'</h3><div class="targetLine">3 × '+ex.target+'</div>'
+      +'</h3><div class="targetLine"+(ex.sets||3)+' × '+ex.target+'</div>'
       +(last?'<div class="prev">'+prev+'</div>':'')
       +(last&&completed&&!editingId?'<div class="suggest">⬆️ השלמת '+ex.target+' בכל הסטים - היום עולים ל־<b>'+fmt(sugg)+' ק"ג</b></div>':'');
     html+='<div class="setHead"><span></span><span>משקל (ק"ג)</span><span>חזרות</span><span>בוצע</span></div>';
@@ -958,13 +980,19 @@ function renderEditor(){
    +'<div style="font-weight:900;margin:10px 0 8px">תרגילים ('+w.exercises.length+')</div>'
    +(w.exercises.length?w.exercises.map((id,i)=>{const e=bankById(id);return e?'<div class="bankItem">'
      +(e.gif?'<img src="'+e.gif+'" alt="" loading="lazy">':'<div class="noGif">🏋️</div>')
-     +'<div style="flex:1"><h4>'+(i+1)+'. '+esc(e.name)+'</h4><small>'+esc(e.group)+' • '+esc(e.equip)+' • 3 × '+e.target+'</small>'
+     +'<div style="flex:1"><h4>'+(i+1)+'. '+esc(e.name)+'</h4><small>'+esc(e.group)+' • '+esc(e.equip)+' • '+esc(subMuscle(e))+'</small>'
      +'<div class="bankActions"><button onclick="editorMove(\''+id+'\',-1)">↑</button><button onclick="editorMove(\''+id+'\',1)">↓</button>'
      +'<button onclick="bankReturn=\'editor\';openBank(\'replace\',\''+id+'\',editingWorkoutId)">החלף</button>'
      +'<button onclick="editorRemove(\''+id+'\')" style="color:#fca5a5">הסר</button></div></div></div>':'';}).join('')
      :'<div class="prev">עוד אין תרגילים. הוסף מהבנק למטה.</div>')
    +'<button class="startBtn" onclick="bankReturn=\'editor\';openBank(\'add\',null,editingWorkoutId)">+ הוסף תרגיל מהבנק</button>'
    +'<button class="bigBtn danger" style="margin-top:10px" onclick="deleteWorkoutPlan()">מחק את האימון מהתוכנית</button>';
+}
+function dose(id,field,delta){
+  const w=workoutById(editingWorkoutId);w.dosing=w.dosing||{};
+  const e=bankById(id);const cur=w.dosing[id]||{sets:3,target:e.target};
+  cur[field]=Math.max(1,Math.min(30,(cur[field]||3)+delta));w.dosing[id]=cur;
+  saveProgram();renderEditor();
 }
 function toggleDay(d){
   const w=workoutById(editingWorkoutId);
