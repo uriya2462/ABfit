@@ -1049,11 +1049,13 @@ function renderProgram(){
      +'<div style="display:flex;gap:8px"><button class="startBtn" style="flex:1" onclick="startWorkout(\''+w.id+'\')">התחל</button>'
      +'<button class="bigBtn" style="flex:1;margin:0" onclick="openEditor(\''+w.id+'\')">ערוך</button></div></div>';
    }).join('')
-   +'<button class="bigBtn" onclick="newWorkout()">+ אימון חדש</button>'
-   +'<button class="bigBtn" onclick="newWorkout(true)">+ אימון חד־פעמי, בלי יום קבוע</button>'
-   +'<button class="bigBtn" onclick="openQuiz()">בנה תוכנית חדשה לפי שאלון</button>';
+   +'<button class="startBtn" onclick="newWorkoutChoice()">+ אימון חדש</button>'
+   +'<div id="newChoice" style="display:none;margin-top:10px">'
+   +'<button class="bigBtn" onclick="newWorkout()">בנייה עצמאית מהבנק</button>'
+   +'<button class="bigBtn" onclick="openQuiz()">תוכנית לפי שאלון</button></div>';
 }
 let editingWorkoutId=null;
+function newWorkoutChoice(){const el=document.getElementById('newChoice');el.style.display=el.style.display==='none'?'block':'none';}
 function newWorkout(once){
   const w={id:'w'+Date.now(),name:once?'אימון חד־פעמי':'אימון חדש',days:[],exercises:[]};
   PROGRAM.workouts.push(w);saveProgram();openEditor(w.id);
@@ -1067,7 +1069,7 @@ function renderEditor(){
    +'<div class="dashCard"><label class="dashSmall">שם האימון</label>'
    +'<input type="text" value="'+esc(w.name)+'" onchange="workoutById(editingWorkoutId).name=this.value;saveProgram()">'
    +'<div style="font-weight:900;margin:14px 0 8px">ימי אימון</div>'
-   +'<div class="filterRow">'+DAY_NAMES.map((d,i)=>'<button class="filterChip'+(w.days.includes(i)?' sel':'')+'" onclick="toggleDay('+i+')">'+d+'</button>').join('')+'</div></div>'
+   +'<div class="filterRow" id="dayRow">'+DAY_NAMES.map((d,i)=>'<button class="filterChip'+(w.days.includes(i)?' sel':'')+'" onclick="toggleDay('+i+')">'+d+'</button>').join('')+'</div></div>'
    +'<div style="font-weight:900;margin:16px 0 10px;font-size:17px">תרגילים ('+w.exercises.length+')</div>'
    +(w.exercises.length?w.exercises.map((id,i)=>{const e=bankById(id);if(!e)return '';
      const d=(w.dosing||{})[id]||{sets:3,target:e.target};
@@ -1093,9 +1095,10 @@ function dose(id,field,delta){
   saveProgram();renderEditor();
 }
 function toggleDay(d){
+  const row=document.getElementById('dayRow');const sl=row?row.scrollLeft:0;
   const w=workoutById(editingWorkoutId);
   w.days=w.days.includes(d)?w.days.filter(x=>x!==d):[...w.days,d].sort();
-  saveProgram();renderEditor();
+  saveProgram();renderEditor();const r2=document.getElementById('dayRow');if(r2)r2.scrollLeft=sl;
 }
 function editorMove(id,dir){
   const w=workoutById(editingWorkoutId),i=w.exercises.indexOf(id),j=i+dir;
