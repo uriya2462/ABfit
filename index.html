@@ -133,6 +133,26 @@ canvas{width:100%;height:160px;background:rgba(255,255,255,.08);border:1px solid
 .timerBar.mini .timerRing{width:72px;height:72px;flex-basis:72px}
 .timerBar.mini .timerRing svg{width:72px;height:72px}
 .finish{display:none!important}
+.bankOverlay{position:fixed;inset:0;background:rgba(8,5,20,.96);backdrop-filter:blur(14px);z-index:55;display:none;overflow:auto;padding:16px 14px 90px}
+.bankHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bankHead h2{margin:4px 0;font-size:24px}
+.filterRow{display:flex;gap:7px;overflow-x:auto;padding:10px 0;scrollbar-width:none}
+.filterRow::-webkit-scrollbar{display:none}
+.filterChip{flex:0 0 auto;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#ddd6fe;border-radius:999px;padding:8px 14px;font-weight:800}
+.filterChip.sel{background:#7c3aed;color:#fff;border-color:#a78bfa}
+.bankItem{display:flex;gap:12px;align-items:center;background:linear-gradient(150deg,rgba(255,255,255,.15),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.28);border-radius:18px;padding:10px;margin-bottom:10px}
+.bankItem img{width:74px;height:74px;object-fit:cover;border-radius:14px;background:#fff;flex:0 0 74px}
+.bankItem .noGif{width:74px;height:74px;border-radius:14px;background:rgba(124,58,237,.3);display:flex;align-items:center;justify-content:center;font-size:28px;flex:0 0 74px}
+.bankItem h4{margin:0 0 3px;font-size:16px}.bankItem small{color:#cbd5e1}
+.bankActions{display:flex;gap:6px;margin-top:8px}
+.bankActions button{border:0;border-radius:9px;padding:8px 11px;font-weight:800;color:#fff;background:#2a2f3a}
+.bankActions button.primary{background:#7c3aed}
+.bankDetail img{width:100%;max-height:340px;object-fit:contain;border-radius:18px;background:#fff}
+.howBox{background:rgba(0,0,0,.28);border-radius:14px;padding:12px;margin:10px 0;line-height:1.65;color:#e2e8f0}
+.howBox b{color:#c4b5fd}
+.backBtns{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+.backBtns button{padding:10px 4px;border-radius:11px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;font-weight:800;font-size:13px}
+
 </style>
 </head>
 <body>
@@ -151,7 +171,7 @@ canvas{width:100%;height:160px;background:rgba(255,255,255,.08);border:1px solid
   <input type="number" id="bodyWeight" style="display:none">
   <div id="nextHint" class="nextHint"></div>
   <div id="editBanner" class="editBanner">✏️ מצב עריכה - אתה עורך אימון קיים <button onclick="cancelEdit()">בטל עריכה</button></div>
-  <div class="workoutHead"><h2 id="workoutTitle">אימון A</h2><span style="display:flex;gap:7px"><button class="backBtn" onclick="finishWorkout()">סיום ✓</button><button class="backBtn" onclick="showScreen('home')">חזרה לבית</button></span></div>
+  <div class="workoutHead"><h2 id="workoutTitle">אימון A</h2><span style="display:flex;gap:7px"><button class="backBtn" onclick="openBank('add')">+ תרגיל</button><button class="backBtn" onclick="finishWorkout()">סיום ✓</button><button class="backBtn" onclick="showScreen('home')">חזרה לבית</button></span></div>
   <div class="progressTop"><div id="progressFill"></div></div>
   <div class="timerBtns">
     <button id="timerBtn1" onclick="startTimer(timerTimes()[0])"></button>
@@ -245,6 +265,7 @@ canvas{width:100%;height:160px;background:rgba(255,255,255,.08);border:1px solid
   <button class="startBtn" style="margin-top:12px" onclick="saveWelcome()">התחל</button>
   <button class="bigBtn" style="margin-top:8px" onclick="skipWelcome()">דלג</button>
 </div></div>
+<div class="bankOverlay" id="bankOverlay"></div>
 <div class="summaryOverlay" id="summaryOverlay"><div class="card summaryBox" id="summaryBox"></div></div>
 <button class="musicFab" id="musicFab" aria-label="פתח את הפלייליסט שלי"></button>
 <nav class="bottomNav" id="bottomNav"><div class="navPill" id="navPill"></div>
@@ -256,7 +277,7 @@ canvas{width:100%;height:160px;background:rgba(255,255,255,.08);border:1px solid
 </nav>
 
 <script>
-const WORKOUTS={
+let WORKOUTS={
 A:[
 {id:'squat',group:'🦵 רגליים',name:'סקוואט',target:12,seed:65,inc:2.5,note:'כולל מוט 20 ק"ג'},
 {id:'rdl',group:'🦵 רגליים',name:'דדליפט רומני',target:12,seed:55,inc:2.5,note:'כולל מוט 20 ק"ג'},
@@ -281,7 +302,124 @@ B:[
 {id:'crunch',group:'🔥 בטן',name:'כפיפות בטן במכונה',target:15,seed:40,inc:2.5},
 {id:'twist',group:'🔥 בטן',name:'ראשן טוויסט',target:15,seed:10,inc:2.5},
 ]};
+let WORKOUTS_PLACEHOLDER=0;
 const ALL_EXERCISES={}; Object.values(WORKOUTS).flat().forEach(e=>ALL_EXERCISES[e.id]=e);
+const BANK=[{"id": "squat", "name": "סקוואט", "group": "רגליים", "equip": "מוט", "target": 12, "seed": 65, "inc": 2.5, "gif": "https://static.exercisedb.dev/media/qXTaZnJ.gif", "how": ["המוט על הגב העליון, לא על הצוואר. רגליים ברוחב כתפיים, בהונות מעט החוצה, חזה פתוח ובטן מכווצת.", "שאף, שלח ישבן אחורה וכופף ברכיים כאילו אתה יושב. רד עד ירכיים מקבילות, ברכיים עוקבות אחרי הבהונות, ודחוף מהעקבים למעלה עם נשיפה.", "עקבים מתרוממים, גב מתעגל, ברכיים קורסות פנימה או ירידה מהירה בלי שליטה."]}, {"id": "rdl", "name": "דדליפט רומני", "group": "רגליים", "equip": "מוט", "target": 12, "seed": 55, "inc": 2.5, "gif": "https://static.exercisedb.dev/media/wQ2c4XD.gif", "how": ["מוט צמוד לרגליים, ברכיים כפופות מעט, גב ישר וחזה פתוח.", "שלח ישבן אחורה והחלק את המוט לאורך הרגליים עד מתיחה בירך האחורית, ואז דחוף את האגן קדימה לעמידה.", "עיגול גב, כיפוף ברכיים מוגזם או הרחקת המוט מהגוף."]}, {"id": "bulgarian", "name": "לאנג' בולגרי", "group": "רגליים", "equip": "דאמבלים", "target": 12, "seed": 8, "inc": 1, "gif": "https://static.exercisedb.dev/media/QjE2DcA.gif", "how": ["רגל קדמית יציבה על הרצפה, גב כף הרגל האחורית על ספסל, גו זקוף.", "רד ישר למטה עד שהירך הקדמית מקבילה בערך, ודחוף מהעקב הקדמי למעלה. כל החזרות לרגל אחת ואז החלף.", "נטייה קדימה מוגזמת, ברך קורסת פנימה או דחיפה מהרגל האחורית."]}, {"id": "legPress", "name": "לחיצת רגליים", "group": "רגליים", "equip": "מכונה", "target": 12, "seed": 80, "inc": 5, "gif": "https://static.exercisedb.dev/media/10Z2DXU.gif", "how": ["עמידה יציבה, בטן מכווצת וברכיים בקו הבהונות.", "בצע את התנועה בשליטה מלאה, נשוף במאמץ ורד/חזור לאט.", "ברכיים קורסות פנימה, עקבים מתרוממים או תנופה."]}, {"id": "legExt", "name": "פשיטת ברכיים", "group": "רגליים", "equip": "מכונה", "target": 12, "seed": 35, "inc": 2.5, "gif": "https://static.exercisedb.dev/media/my33uHU.gif", "how": ["עמידה יציבה, בטן מכווצת וברכיים בקו הבהונות.", "בצע את התנועה בשליטה מלאה, נשוף במאמץ ורד/חזור לאט.", "ברכיים קורסות פנימה, עקבים מתרוממים או תנופה."]}, {"id": "legCurl", "name": "כפיפת ברכיים", "group": "רגליים", "equip": "מכונה", "target": 12, "seed": 35, "inc": 2.5, "gif": "https://static.exercisedb.dev/media/17lJ1kr.gif", "how": ["עמידה יציבה, בטן מכווצת וברכיים בקו הבהונות.", "בצע את התנועה בשליטה מלאה, נשוף במאמץ ורד/חזור לאט.", "ברכיים קורסות פנימה, עקבים מתרוממים או תנופה."]}, {"id": "hipThrust", "name": "היפ טראסט", "group": "רגליים", "equip": "מוט", "target": 12, "seed": 60, "inc": 2.5, "gif": "https://static.exercisedb.dev/media/qg2PGl6.gif", "how": ["עמידה יציבה, בטן מכווצת וברכיים בקו הבהונות.", "בצע את התנועה בשליטה מלאה, נשוף במאמץ ורד/חזור לאט.", "ברכיים קורסות פנימה, עקבים מתרוממים או תנופה."]}, {"id": "gobletSquat", "name": "סקוואט גביע", "group": "רגליים", "equip": "דאמבל", "target": 12, "seed": 16, "inc": 2, "gif": "https://static.exercisedb.dev/media/yn8yg1r.gif", "how": ["עמידה יציבה, בטן מכווצת וברכיים בקו הבהונות.", "בצע את התנועה בשליטה מלאה, נשוף במאמץ ורד/חזור לאט.", "ברכיים קורסות פנימה, עקבים מתרוממים או תנופה."]}, {"id": "walkingLunge", "name": "לאנג'ים בהליכה", "group": "רגליים", "equip": "דאמבלים", "target": 12, "seed": 10, "inc": 1, "gif": "https://static.exercisedb.dev/media/RRWFUcw.gif", "how": ["עמידה יציבה, בטן מכווצת וברכיים בקו הבהונות.", "בצע את התנועה בשליטה מלאה, נשוף במאמץ ורד/חזור לאט.", "ברכיים קורסות פנימה, עקבים מתרוממים או תנופה."]}, {"id": "calfRaise", "name": "הרמת עקבים בעמידה", "group": "רגליים", "equip": "מכונה", "target": 15, "seed": 40, "inc": 2.5, "gif": "https://static.exercisedb.dev/media/yl2IYyy.gif", "how": ["עמידה יציבה, בטן מכווצת וברכיים בקו הבהונות.", "בצע את התנועה בשליטה מלאה, נשוף במאמץ ורד/חזור לאט.", "ברכיים קורסות פנימה, עקבים מתרוממים או תנופה."]}, {"id": "lat", "name": "לאט פולדאון", "group": "גב", "equip": "כבלים", "target": 12, "seed": 50, "inc": 2.5, "gif": "https://static.exercisedb.dev/media/LEprlgG.gif", "how": ["אחיזה רחבה מעט מהכתפיים, חזה מורם, כתפיים למטה.", "משוך את המוט לחזה העליון כשהמרפקים יורדים לצדי הגוף, כווץ שכמות, והחזר לאט עד מתיחה מלאה.", "משיכה עם הגב התחתון, תנופה או עצירה לפני מתיחה."]}, {"id": "row", "name": "חתירה צרה", "group": "גב", "equip": "כבלים", "target": 12, "seed": 42.5, "inc": 2.5, "gif": "https://static.exercisedb.dev/media/fUBheHs.gif", "how": ["גו זקוף, חזה פתוח, ידיות באחיזה צרה, ברכיים כפופות מעט.", "משוך לבטן התחתונה כשהמרפקים צמודים לגוף, כווץ שכמות והחזר בשליטה.", "התנדנדות של הגו או הרמת כתפיים לאוזניים."]}, {"id": "shoulderExt", "name": "שולדר אקסטנשן", "group": "גב", "equip": "כבלים", "target": 12, "seed": 20, "inc": 2.5, "gif": "https://static.exercisedb.dev/media/x69MAlq.gif", "how": ["גו כפוף מעט, ידיים ישרות לפנים באחיזת המוט/חבל.", "משוך בקשת רחבה מטה אל הירכיים בלי לכופף מרפקים, והחזר לאט למעלה.", "כיפוף מרפקים שהופך את זה לפשיטת יד אחורית, או תנופה מהגב."]}, {"id": "pullUp", "name": "מתח", "group": "גב", "equip": "משקל גוף", "target": 8, "seed": 0, "inc": 2.5, "gif": "https://static.exercisedb.dev/media/lBDjFxJ.gif", "how": ["חזה פתוח, כתפיים למטה ושכמות מוכנות לכיווץ.", "משוך עם המרפקים, כווץ שכמות בסוף התנועה והחזר לאט עד מתיחה.", "תנופה מהגב התחתון או משיכה בעיקר עם הידיים."]}, {"id": "barbellRow", "name": "חתירה עם מוט", "group": "גב", "equip": "מוט", "target": 12, "seed": 40, "inc": 2.5, "gif": "https://static.exercisedb.dev/media/eZyBC3j.gif", "how": ["חזה פתוח, כתפיים למטה ושכמות מוכנות לכיווץ.", "משוך עם המרפקים, כווץ שכמות בסוף התנועה והחזר לאט עד מתיחה.", "תנופה מהגב התחתון או משיכה בעיקר עם הידיים."]}, {"id": "dbRow", "name": "חתירה עם דאמבל", "group": "גב", "equip": "דאמבל", "target": 12, "seed": 20, "inc": 2, "gif": "https://static.exercisedb.dev/media/7vG5o25.gif", "how": ["חזה פתוח, כתפיים למטה ושכמות מוכנות לכיווץ.", "משוך עם המרפקים, כווץ שכמות בסוף התנועה והחזר לאט עד מתיחה.", "תנופה מהגב התחתון או משיכה בעיקר עם הידיים."]}, {"id": "deadlift", "name": "דדליפט", "group": "גב", "equip": "מוט", "target": 8, "seed": 80, "inc": 2.5, "gif": "https://static.exercisedb.dev/media/ila4NZS.gif", "how": ["חזה פתוח, כתפיים למטה ושכמות מוכנות לכיווץ.", "משוך עם המרפקים, כווץ שכמות בסוף התנועה והחזר לאט עד מתיחה.", "תנופה מהגב התחתון או משיכה בעיקר עם הידיים."]}, {"id": "facePull", "name": "פייס פול", "group": "גב", "equip": "כבלים", "target": 15, "seed": 15, "inc": 1.25, "gif": "https://static.exercisedb.dev/media/wqNPGCg.gif", "how": ["חזה פתוח, כתפיים למטה ושכמות מוכנות לכיווץ.", "משוך עם המרפקים, כווץ שכמות בסוף התנועה והחזר לאט עד מתיחה.", "תנופה מהגב התחתון או משיכה בעיקר עם הידיים."]}, {"id": "chestSupportedRow", "name": "חתירה עם תמיכת חזה", "group": "גב", "equip": "מכונה", "target": 12, "seed": 40, "inc": 2.5, "gif": "https://static.exercisedb.dev/media/7I6LNUG.gif", "how": ["חזה פתוח, כתפיים למטה ושכמות מוכנות לכיווץ.", "משוך עם המרפקים, כווץ שכמות בסוף התנועה והחזר לאט עד מתיחה.", "תנופה מהגב התחתון או משיכה בעיקר עם הידיים."]}, {"id": "chestPress", "name": "דחיקת חזה עם דאמבלים", "group": "חזה", "equip": "דאמבלים", "target": 12, "seed": 26, "inc": 1, "gif": "https://static.exercisedb.dev/media/SpYC0Kp.gif", "how": ["שוכב על ספסל, דאמבלים לצדי החזה, שכמות מכווצות ורגליים יציבות.", "דחוף למעלה ומעט פנימה עד כמעט נגיעה, והורד לאט עד מתיחה בחזה.", "הקשתת גב מוגזמת, מרפקים פתוחים מדי או הורדה מהירה."]}, {"id": "inclinePress", "name": "דחיקת חזה בשיפוע עליון", "group": "חזה", "equip": "דאמבלים", "target": 12, "seed": 18, "inc": 1, "gif": "https://static.exercisedb.dev/media/ns0SIbU.gif", "how": ["ספסל בשיפוע עליון מתון, דאמבלים לצדי החזה העליון.", "דחוף למעלה בקו החזה העליון והורד בשליטה עד מתיחה.", "שיפוע תלול מדי שהופך את זה לכתפיים, או מרפקים נמוכים מדי."]}, {"id": "cableFly", "name": "פרפר בכבלים", "group": "חזה", "equip": "כבלים", "target": 12, "seed": 7.5, "inc": 1.25, "gif": "https://static.exercisedb.dev/media/Pr9Rhf4.gif", "how": ["עמידה באמצע, ידיות בגובה כתפיים, מרפקים כפופים מעט וקבועים.", "סגור את הידיים בקשת רחבה לפני החזה, כווץ, ופתח לאט עד מתיחה.", "כיפוף ויישור מרפקים כמו דחיקה, או צעד גדול מדי קדימה."]}, {"id": "barbellBench", "name": "בנץ׳ פרס עם מוט", "group": "חזה", "equip": "מוט", "target": 12, "seed": 50, "inc": 2.5, "gif": "https://static.exercisedb.dev/media/EIeI8Vf.gif", "how": ["שכמות מכווצות, חזה פתוח ורגליים יציבות.", "דחוף/סגור בשליטה, כווץ חזה בסוף והורד לאט עד מתיחה.", "מרפקים פתוחים מדי, הקשתת גב או הורדה מהירה."]}, {"id": "inclineBarbell", "name": "בנץ׳ בשיפוע עליון עם מוט", "group": "חזה", "equip": "מוט", "target": 12, "seed": 40, "inc": 2.5, "gif": "https://static.exercisedb.dev/media/3TZduzM.gif", "how": ["שכמות מכווצות, חזה פתוח ורגליים יציבות.", "דחוף/סגור בשליטה, כווץ חזה בסוף והורד לאט עד מתיחה.", "מרפקים פתוחים מדי, הקשתת גב או הורדה מהירה."]}, {"id": "machineChestPress", "name": "דחיקת חזה במכונה", "group": "חזה", "equip": "מכונה", "target": 12, "seed": 40, "inc": 2.5, "gif": "https://static.exercisedb.dev/media/wDN97Ca.gif", "how": ["שכמות מכווצות, חזה פתוח ורגליים יציבות.", "דחוף/סגור בשליטה, כווץ חזה בסוף והורד לאט עד מתיחה.", "מרפקים פתוחים מדי, הקשתת גב או הורדה מהירה."]}, {"id": "pecDeck", "name": "פרפר במכונה", "group": "חזה", "equip": "מכונה", "target": 12, "seed": 35, "inc": 2.5, "gif": "https://static.exercisedb.dev/media/v3xmPAR.gif", "how": ["שכמות מכווצות, חזה פתוח ורגליים יציבות.", "דחוף/סגור בשליטה, כווץ חזה בסוף והורד לאט עד מתיחה.", "מרפקים פתוחים מדי, הקשתת גב או הורדה מהירה."]}, {"id": "pushUp", "name": "שכיבות סמיכה", "group": "חזה", "equip": "משקל גוף", "target": 15, "seed": 0, "inc": 2.5, "gif": "https://static.exercisedb.dev/media/I4hDWkc.gif", "how": ["שכמות מכווצות, חזה פתוח ורגליים יציבות.", "דחוף/סגור בשליטה, כווץ חזה בסוף והורד לאט עד מתיחה.", "מרפקים פתוחים מדי, הקשתת גב או הורדה מהירה."]}, {"id": "dips", "name": "מקבילים", "group": "חזה", "equip": "משקל גוף", "target": 10, "seed": 0, "inc": 2.5, "gif": "https://static.exercisedb.dev/media/9WTm7dq.gif", "how": ["שכמות מכווצות, חזה פתוח ורגליים יציבות.", "דחוף/סגור בשליטה, כווץ חזה בסוף והורד לאט עד מתיחה.", "מרפקים פתוחים מדי, הקשתת גב או הורדה מהירה."]}, {"id": "shoulderPress", "name": "לחיצת כתפיים עם דאמבלים", "group": "כתפיים", "equip": "דאמבלים", "target": 12, "seed": 16, "inc": 1, "gif": "https://static.exercisedb.dev/media/znQUdHY.gif", "how": ["יושב זקוף, דאמבלים בגובה האוזניים, בטן מכווצת.", "דחוף ישר למעלה עד כמעט יישור, והורד לאט לגובה האוזניים.", "הקשתת גב תחתון או הורדה נמוך מדי בכל חזרה."]}, {"id": "lateralRaise", "name": "הרחקת כתפיים לצדדים", "group": "כתפיים", "equip": "דאמבלים", "target": 12, "seed": 8, "inc": 1, "gif": "https://static.exercisedb.dev/media/DsgkuIt.gif", "how": ["עמידה זקופה, דאמבלים לצדי הגוף, מרפקים כפופים מעט.", "הרם לצדדים עד גובה כתפיים כשהמרפק מוביל, והורד לאט.", "משקל כבד שגורם לתנופה, או הרמה מעל גובה כתפיים עם טרפז."]}, {"id": "frontRaise", "name": "הרמת כתפיים קדימה בכבלים", "group": "כתפיים", "equip": "כבלים", "target": 12, "seed": 7.5, "inc": 1.25, "gif": "https://static.exercisedb.dev/media/u2X71Np.gif", "how": ["גב אל הכבל, ידית ביד אחת או שתיים, גו יציב.", "הרם יד ישרה קדימה עד גובה כתפיים והורד בשליטה.", "נדנוד הגו או כיפוף מרפק גדול."]}, {"id": "cableLateral", "name": "הרחקת כתפיים בכבל", "group": "כתפיים", "equip": "כבלים", "target": 12, "seed": 5, "inc": 1.25, "gif": "https://static.exercisedb.dev/media/goJ6ezq.gif", "how": ["גו זקוף ובטן מכווצת, כתפיים למטה.", "הרם/דחוף עד גובה כתפיים או מעל הראש לפי התרגיל, והורד לאט.", "תנופה, הרמת טרפז או הקשתת גב."]}, {"id": "rearDeltFly", "name": "פרפר הפוך לדלתא אחורית", "group": "כתפיים", "equip": "מכונה", "target": 15, "seed": 25, "inc": 2.5, "gif": "https://static.exercisedb.dev/media/myfUsKf.gif", "how": ["גו זקוף ובטן מכווצת, כתפיים למטה.", "הרם/דחוף עד גובה כתפיים או מעל הראש לפי התרגיל, והורד לאט.", "תנופה, הרמת טרפז או הקשתת גב."]}, {"id": "barbellOhp", "name": "לחיצת כתפיים עם מוט", "group": "כתפיים", "equip": "מוט", "target": 10, "seed": 30, "inc": 2.5, "gif": "https://static.exercisedb.dev/media/Kyd9Rz5.gif", "how": ["גו זקוף ובטן מכווצת, כתפיים למטה.", "הרם/דחוף עד גובה כתפיים או מעל הראש לפי התרגיל, והורד לאט.", "תנופה, הרמת טרפז או הקשתת גב."]}, {"id": "arnoldPress", "name": "לחיצת ארנולד", "group": "כתפיים", "equip": "דאמבלים", "target": 12, "seed": 14, "inc": 1, "gif": "https://static.exercisedb.dev/media/Xy4jlWA.gif", "how": ["גו זקוף ובטן מכווצת, כתפיים למטה.", "הרם/דחוף עד גובה כתפיים או מעל הראש לפי התרגיל, והורד לאט.", "תנופה, הרמת טרפז או הקשתת גב."]}, {"id": "uprightRow", "name": "חתירה זקופה", "group": "כתפיים", "equip": "מוט", "target": 12, "seed": 25, "inc": 2.5, "gif": "https://static.exercisedb.dev/media/UDlhcO8.gif", "how": ["גו זקוף ובטן מכווצת, כתפיים למטה.", "הרם/דחוף עד גובה כתפיים או מעל הראש לפי התרגיל, והורד לאט.", "תנופה, הרמת טרפז או הקשתת גב."]}, {"id": "curl", "name": "כפיפת מרפקים בישיבה", "group": "יד קדמית", "equip": "דאמבלים", "target": 12, "seed": 8, "inc": 1, "gif": "https://static.exercisedb.dev/media/TiaZTxx.gif", "how": ["יושב זקוף, מרפקים צמודים לגוף, כפות ידיים לפנים.", "כופף מרפקים והרם את הדאמבלים בלי להזיז כתפיים, כווץ למעלה והורד לאט עד יישור כמעט מלא.", "נדנוד הגו או הרמת מרפקים קדימה."]}, {"id": "hammer", "name": "פטישים בכבלים", "group": "יד קדמית", "equip": "כבלים", "target": 12, "seed": 20, "inc": 2.5, "gif": "https://static.exercisedb.dev/media/HPlPoQA.gif", "how": ["אחיזת חבל בשתי ידיים, מרפקים צמודים לגוף, כפות ידיים זו מול זו.", "כופף מרפקים והרם את החבל לגובה החזה, כווץ והורד בשליטה.", "תנופה מהגב או פתיחת מרפקים לצדדים."]}, {"id": "barbellCurl", "name": "כפיפת מרפקים עם מוט", "group": "יד קדמית", "equip": "מוט", "target": 12, "seed": 25, "inc": 2.5, "gif": "https://static.exercisedb.dev/media/25GPyDY.gif", "how": ["מרפקים צמודים לגוף וגו יציב.", "כופף מרפקים, כווץ למעלה והורד לאט עד יישור כמעט מלא.", "נדנוד הגו או הזזת מרפקים."]}, {"id": "inclineCurl", "name": "כפיפת מרפקים בשיפוע", "group": "יד קדמית", "equip": "דאמבלים", "target": 12, "seed": 8, "inc": 1, "gif": "https://static.exercisedb.dev/media/RaflbWD.gif", "how": ["מרפקים צמודים לגוף וגו יציב.", "כופף מרפקים, כווץ למעלה והורד לאט עד יישור כמעט מלא.", "נדנוד הגו או הזזת מרפקים."]}, {"id": "preacherCurl", "name": "כפיפת מרפקים בכיסא כומר", "group": "יד קדמית", "equip": "מכונה", "target": 12, "seed": 20, "inc": 2.5, "gif": "https://static.exercisedb.dev/media/P2lNrGL.gif", "how": ["מרפקים צמודים לגוף וגו יציב.", "כופף מרפקים, כווץ למעלה והורד לאט עד יישור כמעט מלא.", "נדנוד הגו או הזזת מרפקים."]}, {"id": "cableCurl", "name": "כפיפת מרפקים בכבל", "group": "יד קדמית", "equip": "כבלים", "target": 12, "seed": 20, "inc": 1.25, "gif": "https://static.exercisedb.dev/media/G08RZcQ.gif", "how": ["מרפקים צמודים לגוף וגו יציב.", "כופף מרפקים, כווץ למעלה והורד לאט עד יישור כמעט מלא.", "נדנוד הגו או הזזת מרפקים."]}, {"id": "hammerDb", "name": "פטישים עם דאמבלים", "group": "יד קדמית", "equip": "דאמבלים", "target": 12, "seed": 10, "inc": 1, "gif": "https://static.exercisedb.dev/media/2NpxjC1.gif", "how": ["מרפקים צמודים לגוף וגו יציב.", "כופף מרפקים, כווץ למעלה והורד לאט עד יישור כמעט מלא.", "נדנוד הגו או הזזת מרפקים."]}, {"id": "tricepsPushdown", "name": "פשיטת מרפקים - שק ביצים", "group": "יד אחורית", "equip": "כבלים", "target": 12, "seed": 22, "inc": 2, "gif": "https://static.exercisedb.dev/media/3ZflifB.gif", "how": ["מרפקים צמודים לגוף, אחיזת חבל, גו זקוף עם נטייה קלה.", "פשוט מרפקים מטה עד יישור מלא ופתח מעט את החבל בתחתית, וחזור לאט.", "הזזת מרפקים קדימה או שימוש במשקל הגוף."]}, {"id": "cableTricepsOverhead", "name": "משיכת כבל מעל הראש", "group": "יד אחורית", "equip": "כבלים", "target": 12, "seed": 5, "inc": 1.25, "gif": "https://static.exercisedb.dev/media/2IxROQ1.gif", "how": ["מרפקים קבועים וצמודים ככל האפשר לגוף או לראש.", "פשוט מרפקים עד יישור מלא, כווץ וחזור לאט.", "הזזת מרפקים או שימוש בכתפיים."]}, {"id": "cableTricepsKickback", "name": "קיק-בק בכבל", "group": "יד אחורית", "equip": "כבלים", "target": 12, "seed": 5, "inc": 1.25, "gif": "https://static.exercisedb.dev/media/HEJ6DIX.gif", "how": ["מרפקים קבועים וצמודים ככל האפשר לגוף או לראש.", "פשוט מרפקים עד יישור מלא, כווץ וחזור לאט.", "הזזת מרפקים או שימוש בכתפיים."]}, {"id": "skullCrusher", "name": "לחיצה צרפתית", "group": "יד אחורית", "equip": "מוט", "target": 12, "seed": 20, "inc": 2.5, "gif": "https://static.exercisedb.dev/media/iZop9xO.gif", "how": ["מרפקים קבועים וצמודים ככל האפשר לגוף או לראש.", "פשוט מרפקים עד יישור מלא, כווץ וחזור לאט.", "הזזת מרפקים או שימוש בכתפיים."]}, {"id": "dbOverheadExt", "name": "פשיטת מרפקים מעל הראש עם דאמבל", "group": "יד אחורית", "equip": "דאמבל", "target": 12, "seed": 14, "inc": 1, "gif": "https://static.exercisedb.dev/media/kont8Ut.gif", "how": ["מרפקים קבועים וצמודים ככל האפשר לגוף או לראש.", "פשוט מרפקים עד יישור מלא, כווץ וחזור לאט.", "הזזת מרפקים או שימוש בכתפיים."]}, {"id": "closeGripBench", "name": "בנץ׳ באחיזה צרה", "group": "יד אחורית", "equip": "מוט", "target": 12, "seed": 40, "inc": 2.5, "gif": "https://static.exercisedb.dev/media/J6Dx1Mu.gif", "how": ["מרפקים קבועים וצמודים ככל האפשר לגוף או לראש.", "פשוט מרפקים עד יישור מלא, כווץ וחזור לאט.", "הזזת מרפקים או שימוש בכתפיים."]}, {"id": "benchDip", "name": "מקבילים על ספסל", "group": "יד אחורית", "equip": "משקל גוף", "target": 12, "seed": 0, "inc": 2.5, "gif": "https://static.exercisedb.dev/media/Wgbn9qo.gif", "how": ["מרפקים קבועים וצמודים ככל האפשר לגוף או לראש.", "פשוט מרפקים עד יישור מלא, כווץ וחזור לאט.", "הזזת מרפקים או שימוש בכתפיים."]}, {"id": "crunch", "name": "כפיפות בטן במכונה", "group": "בטן", "equip": "מכונה", "target": 15, "seed": 40, "inc": 2.5, "gif": "https://static.exercisedb.dev/media/Wgaz7pm.gif", "how": ["יושב במכונה, גב תחתון צמוד, ידיות ליד החזה/כתפיים.", "גלגל את הגו קדימה מהבטן, כווץ, וחזור לאט בלי לשחרר מתח.", "משיכה מהצוואר או תנועה מהירכיים במקום מהבטן."]}, {"id": "twist", "name": "ראשן טוויסט", "group": "בטן", "equip": "משקל חופשי", "target": 15, "seed": 10, "inc": 2.5, "gif": "https://static.exercisedb.dev/media/XVDdcoj.gif", "how": ["יושב, גו נטוי מעט אחורה, משקל לפני החזה, רגליים יציבות.", "סובב את הגו מצד לצד בשליטה כשהבטן מכווצת.", "סיבוב מהיר בלי שליטה או עיגול גב מוגזם."]}, {"id": "cableCrunch", "name": "כפיפות בטן בכבל", "group": "בטן", "equip": "כבלים", "target": 15, "seed": 25, "inc": 2.5, "gif": "https://static.exercisedb.dev/media/WW95auq.gif", "how": ["גב תחתון בשליטה ובטן מכווצת מההתחלה.", "זוז מהבטן, נשוף בכיווץ וחזור לאט בלי לשחרר.", "משיכה מהצוואר, תנופה או עצירת נשימה."]}, {"id": "hangingLegRaise", "name": "הרמת רגליים בתלייה", "group": "בטן", "equip": "משקל גוף", "target": 12, "seed": 0, "inc": 2.5, "gif": "https://static.exercisedb.dev/media/I3tsCnC.gif", "how": ["גב תחתון בשליטה ובטן מכווצת מההתחלה.", "זוז מהבטן, נשוף בכיווץ וחזור לאט בלי לשחרר.", "משיכה מהצוואר, תנופה או עצירת נשימה."]}, {"id": "plank", "name": "פלאנק", "group": "בטן", "equip": "משקל גוף", "target": 15, "seed": 0, "inc": 2.5, "gif": "https://static.exercisedb.dev/media/CosupLu.gif", "how": ["גב תחתון בשליטה ובטן מכווצת מההתחלה.", "זוז מהבטן, נשוף בכיווץ וחזור לאט בלי לשחרר.", "משיכה מהצוואר, תנופה או עצירת נשימה."]}, {"id": "abWheel", "name": "גלגל בטן", "group": "בטן", "equip": "משקל גוף", "target": 12, "seed": 0, "inc": 2.5, "gif": "https://static.exercisedb.dev/media/NAgVB3t.gif", "how": ["גב תחתון בשליטה ובטן מכווצת מההתחלה.", "זוז מהבטן, נשוף בכיווץ וחזור לאט בלי לשחרר.", "משיכה מהצוואר, תנופה או עצירת נשימה."]}, {"id": "declineCrunch", "name": "כפיפות בטן בשיפוע שלילי", "group": "בטן", "equip": "משקל גוף", "target": 15, "seed": 0, "inc": 2.5, "gif": "https://static.exercisedb.dev/media/9Ap7miY.gif", "how": ["גב תחתון בשליטה ובטן מכווצת מההתחלה.", "זוז מהבטן, נשוף בכיווץ וחזור לאט בלי לשחרר.", "משיכה מהצוואר, תנופה או עצירת נשימה."]}, {"id": "cableTriceps", "name": "משיכת כבל", "group": "יד אחורית", "equip": "כבלים", "target": 12, "seed": 5, "inc": 1.25, "gif": "https://static.exercisedb.dev/media/2IxROQ1.gif", "how": ["מרפקים קבועים וצמודים ככל האפשר לגוף או לראש.", "פשוט מרפקים עד יישור מלא, כווץ וחזור לאט.", "הזזת מרפקים או שימוש בכתפיים."]}];
+function customExercises(){try{return JSON.parse(localStorage.getItem('abfit_custom'))||[];}catch(e){return[];}}
+function allBank(){return [...BANK,...customExercises()];}
+function bankById(id){return allBank().find(e=>e.id===id);}
+function loadPlan(){
+  try{const p=JSON.parse(localStorage.getItem('abfit_plan'));
+    if(p&&Array.isArray(p.A)&&Array.isArray(p.B)&&p.A.length&&p.B.length)return p;}catch(e){}
+  return {A:WORKOUTS.A.map(e=>e.id),B:WORKOUTS.B.map(e=>e.id)};
+}
+let PLAN=loadPlan();
+function savePlan(){localStorage.setItem('abfit_plan',JSON.stringify(PLAN));refreshWorkouts();}
+function refreshWorkouts(){
+  WORKOUTS={A:PLAN.A.map(bankById).filter(Boolean),B:PLAN.B.map(bankById).filter(Boolean)};
+  Object.keys(ALL_EXERCISES).forEach(k=>delete ALL_EXERCISES[k]);
+  allBank().forEach(e=>ALL_EXERCISES[e.id]=e);
+}
+refreshWorkouts();
+let bankMode='add',bankReplaceId=null,bankGroup='הכל',bankEquip='הכל',bankQuery='';
+function openBank(mode,replaceId){
+  bankMode=mode;bankReplaceId=replaceId||null;bankQuery='';
+  bankGroup=mode==='replace'&&bankById(replaceId)?bankById(replaceId).group:'הכל';bankEquip='הכל';
+  document.getElementById('bankOverlay').style.display='block';renderBank();
+}
+function closeBank(){document.getElementById('bankOverlay').style.display='none';}
+function bankFilter(kind,val){if(kind==='group')bankGroup=val;else bankEquip=val;renderBank();}
+function renderBank(){
+  const groups=['הכל',...new Set(allBank().map(e=>e.group))];
+  const equips=['הכל',...new Set(allBank().map(e=>e.equip))];
+  const inPlan=new Set(PLAN[current]);
+  const items=allBank().filter(e=>(bankGroup==='הכל'||e.group===bankGroup)&&(bankEquip==='הכל'||e.equip===bankEquip)
+    &&(!bankQuery||e.name.includes(bankQuery)||e.group.includes(bankQuery)||e.equip.includes(bankQuery)));
+  const title=bankMode==='replace'?'החלפת תרגיל':'בנק התרגילים';
+  const actionLabel=bankMode==='replace'?'החלף':'הוסף לאימון '+current;
+  document.getElementById('bankOverlay').innerHTML=
+   '<div class="bankHead"><h2>'+title+'</h2><button class="backBtn" onclick="closeBank()">סגור ✕</button></div>'
+   +(bankMode==='replace'?'<div style="color:#cbd5e1">במקום: <b>'+esc(bankById(bankReplaceId)?.name||'')+'</b> • ההיסטוריה שלו נשמרת</div>':'<div style="color:#cbd5e1">בחר תרגיל להוספה לאימון '+current+'</div>')
+   +'<input type="text" placeholder="חיפוש תרגיל..." value="'+esc(bankQuery)+'" oninput="bankQuery=this.value;renderBankList()">'
+   +'<div class="filterRow">'+groups.map(g=>'<button class="filterChip'+(g===bankGroup?' sel':'')+'" onclick="bankFilter(\'group\',\''+g+'\')">'+g+'</button>').join('')+'</div>'
+   +'<div class="filterRow">'+equips.map(g=>'<button class="filterChip'+(g===bankEquip?' sel':'')+'" onclick="bankFilter(\'equip\',\''+g+'\')">'+g+'</button>').join('')+'</div>'
+   +'<div id="bankList"></div>'
+   +'<div class="card" style="margin-top:16px"><h3 style="text-align:right">תרגיל מותאם אישית</h3>'
+   +'<input type="text" id="customName" placeholder="שם התרגיל">'
+   +'<select id="customGroup">'+[...new Set(allBank().map(e=>e.group))].map(g=>'<option>'+g+'</option>').join('')+'</select>'
+   +'<select id="customEquip">'+[...new Set(allBank().map(e=>e.equip))].map(g=>'<option>'+g+'</option>').join('')+'</select>'
+   +'<button class="startBtn" style="margin-top:10px" onclick="addCustom()">צור והוסף</button></div>';
+  renderBankList();
+}
+function renderBankList(){
+  const inPlan=new Set(PLAN[current]);
+  const items=allBank().filter(e=>(bankGroup==='הכל'||e.group===bankGroup)&&(bankEquip==='הכל'||e.equip===bankEquip)
+    &&(!bankQuery||e.name.includes(bankQuery)||e.group.includes(bankQuery)||e.equip.includes(bankQuery)));
+  const actionLabel=bankMode==='replace'?'החלף':'הוסף';
+  document.getElementById('bankList').innerHTML=items.length?items.map(e=>
+   '<div class="bankItem">'+(e.gif?'<img src="'+e.gif+'" alt="" loading="lazy">':'<div class="noGif">🏋️</div>')
+   +'<div style="flex:1"><h4>'+esc(e.name)+'</h4><small>'+esc(e.group)+' • '+esc(e.equip)+' • 3 × '+e.target+(inPlan.has(e.id)?' • כבר באימון':'')+'</small>'
+   +'<div class="bankActions"><button onclick="bankDetail(\''+e.id+'\')">איך מבצעים</button>'
+   +(inPlan.has(e.id)&&e.id!==bankReplaceId?'':'<button class="primary" onclick="chooseBank(\''+e.id+'\')">'+actionLabel+'</button>')
+   +'</div></div></div>').join('')
+   :'<div class="prev">לא נמצאו תרגילים. נסה חיפוש אחר או צור תרגיל מותאם למטה.</div>';
+}
+function bankDetail(id){
+  const e=bankById(id);if(!e)return;
+  const inPlan=PLAN[current].includes(id);
+  document.getElementById('bankOverlay').innerHTML=
+   '<div class="bankHead"><h2>'+esc(e.name)+'</h2><button class="backBtn" onclick="renderBank()">חזרה לבנק</button></div>'
+   +'<div style="color:#cbd5e1;margin-bottom:10px">'+esc(e.group)+' • '+esc(e.equip)+' • 3 × '+e.target+'</div>'
+   +'<div class="bankDetail">'+(e.gif?'<img src="'+e.gif+'" alt="'+esc(e.name)+'">':'')+'</div>'
+   +'<div class="howBox"><b>נקודת מוצא:</b> '+esc(e.how[0])+'</div>'
+   +'<div class="howBox"><b>ביצוע:</b> '+esc(e.how[1])+'</div>'
+   +'<div class="howBox"><b>טעויות נפוצות:</b> '+esc(e.how[2])+'</div>'
+   +(!inPlan||id===bankReplaceId?'<button class="startBtn" onclick="chooseBank(\''+id+'\')">'+(bankMode==='replace'?'החלף לתרגיל הזה':'הוסף לאימון '+current)+'</button>':'<div class="prev">התרגיל כבר נמצא באימון '+current+'</div>');
+  document.getElementById('bankOverlay').scrollTop=0;
+}
+function ensureDraftExercise(ex){
+  if(draft&&!draft.exercises[ex.id]){
+    const last=lastExercise(current,ex.id,editingId);
+    const w=suggestedWeight(ex,last);
+    draft.exercises[ex.id]={sets:[0,1,2].map(()=>({weight:w,reps:ex.target,done:false,drop:false})),feel:'',note:''};
+  }
+}
+function chooseBank(id){
+  const ex=bankById(id);if(!ex)return;
+  if(bankMode==='replace'&&bankReplaceId){
+    const i=PLAN[current].indexOf(bankReplaceId);
+    if(i>=0)PLAN[current][i]=id;else PLAN[current].push(id);
+    if(draft&&id!==bankReplaceId)delete draft.exercises[bankReplaceId];
+  }else{
+    if(!PLAN[current].includes(id))PLAN[current].push(id);
+  }
+  savePlan();ensureDraftExercise(ex);saveDraft();closeBank();render();renderHome();
+  setTimeout(()=>jumpTo(id),80);
+}
+function removeExercise(id){
+  if(PLAN[current].length<=1){alert('חייב להישאר לפחות תרגיל אחד באימון.');return;}
+  if(!confirm('להסיר את '+bankById(id).name+' מאימון '+current+'? ההיסטוריה שלו תישמר.'))return;
+  PLAN[current]=PLAN[current].filter(x=>x!==id);
+  if(draft)delete draft.exercises[id];
+  savePlan();saveDraft();render();renderHome();
+}
+function moveExercise(id,dir){
+  const i=PLAN[current].indexOf(id),j=i+dir;
+  if(i<0||j<0||j>=PLAN[current].length)return;
+  [PLAN[current][i],PLAN[current][j]]=[PLAN[current][j],PLAN[current][i]];
+  savePlan();render();setTimeout(()=>jumpTo(id),80);
+}
+function addCustom(){
+  const name=document.getElementById('customName').value.trim();
+  if(!name){alert('כתוב שם לתרגיל.');return;}
+  const group=document.getElementById('customGroup').value,equip=document.getElementById('customEquip').value;
+  const ex={id:'custom'+Date.now(),name,group,equip,target:12,seed:10,inc:1.25,gif:'',
+    how:['עמידה/ישיבה יציבה ובטן מכווצת.','בצע בשליטה מלאה, נשוף במאמץ וחזור לאט.','תנופה, טווח חלקי או כאב במפרק.']};
+  const list=customExercises();list.push(ex);
+  localStorage.setItem('abfit_custom',JSON.stringify(list));
+  refreshWorkouts();chooseBank(ex.id);
+}
+
 let state=loadState();
 let current='A', editingId=null, draft=null;
 let timerInt=null,timerLeft=0,timerTotal=0,advanceTimer=null;
@@ -540,7 +678,7 @@ function renderHome(){
   const inProgress=draft&&Object.values(draft.exercises).some(e=>e.sets.some(s=>s.done));
   const card=(type,big)=>{
     const groups=workoutMeta(type);
-    const chips=Object.entries(groups).map(([g,n])=>'<div class="chip">'+lineIcon(groupIcon(g))+'<b>'+esc(g.replace(/^\S+\s/,''))+'</b>'+n+'</div>').join('');
+    const chips=Object.entries(groups).map(([g,n])=>'<div class="chip">'+lineIcon(groupIcon(g))+'<b>'+esc(g)+'</b>'+n+'</div>').join('');
     return '<div class="card homeCard" onclick="startWorkout(\''+type+'\')">'
       +(big?'<div style="text-align:center"><span class="todayBadge">'+(inProgress&&draft.type===type?'ממשיכים מאיפה שעצרת':rec.today?'היום':'האימון הבא')+'</span></div>':'')
       +'<div class="iconCircle">'+lineIcon('dumbbell')+'</div>'
@@ -565,6 +703,7 @@ function render(){
     :'👉 היום יום מנוחה לפי התוכנית'+(lastType?' • פעם שעברה: אימון '+lastType+' • הבא: '+(lastType==='A'?'B':'A'):'');
   let html='';
   WORKOUTS[current].forEach((ex,exIdx)=>{
+    ensureDraftExercise(ex);
     const d=draft.exercises[ex.id];
     const last=lastExercise(current,ex.id,editingId);
     const best=bestWeight(ex.id);
@@ -602,6 +741,7 @@ function render(){
       +'<div class="noteRow">'
       +['קל 😎','סבבה 👍','קשה 🥵','להעלות ⬆️'].map(f=>'<button class="'+(d.feel===f?'sel':'')+'" onclick="setFeel(\''+ex.id+'\',\''+f+'\',this)">'+f+'</button>').join('')
       +'</div>'
+      +'<div class="backBtns"><button onclick="openBank(\'detail\');bankDetail(\''+ex.id+'\')">איך מבצעים</button><button onclick="openBank(\'replace\',\''+ex.id+'\')">החלף תרגיל</button><button onclick="moveExercise(\''+ex.id+'\',-1)">הקדם ↑</button><button onclick="moveExercise(\''+ex.id+'\',1)">אחר ↓</button><button onclick="removeExercise(\''+ex.id+'\')" style="color:#fca5a5">הסר מהאימון</button><button onclick="openBank(\'add\')">+ הוסף תרגיל</button></div>'
       +'<input type="text" placeholder="הערה חופשית... (אופציונלי)" value="'+esc(d.note)+'" oninput="draft.exercises[\''+ex.id+'\'].note=this.value;saveDraft()">'
       +'<button class="moreBtn" onclick="flipCard(\''+ex.id+'\')">חזרה</button>'
       +'</div></div></div></div>';
@@ -866,7 +1006,7 @@ function exportCSV(){
 function resetAll(){
   if(!confirm('למחוק את כל הנתונים? פעולה זו לא ניתנת לביטול. מומלץ לגבות קודם.'))return;
   if(!confirm('בטוח? כל ההיסטוריה תימחק.'))return;
-  localStorage.removeItem('gym_v5');localStorage.removeItem('gym_v5_draft');
+  localStorage.removeItem('gym_v5');localStorage.removeItem('gym_v5_draft');localStorage.removeItem('abfit_plan');localStorage.removeItem('abfit_custom');
   state={version:5,history:[]};editingId=null;current='A';draft=blankDraft('A');
   document.getElementById('workoutDate').value=draft.date;document.getElementById('bodyWeight').value='';
   saveDraft();render();document.getElementById('backupMsg').textContent='הנתונים אופסו.';
