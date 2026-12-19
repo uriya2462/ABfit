@@ -1036,19 +1036,22 @@ function launchConfetti(){
 
 function renderProgram(){
   const el=document.getElementById('programContent');
-  el.innerHTML='<div class="bankHead"><h2>'+esc(PROGRAM.name)+'</h2><button class="backBtn" onclick="newWorkout()">+ אימון חדש</button></div>'
-   +'<div style="color:#cbd5e1;margin-bottom:12px">בנה אימונים, תן שם, בחר ימים והוסף תרגילים מהבנק.</div>'
-   +PROGRAM.workouts.map(w=>'<div class="card" style="margin-bottom:12px">'
-     +'<div class="row" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div>'
-     +'<div class="day" style="color:#c4b5fd;font-weight:900;font-size:13px">'+(w.days.length?w.days.map(d=>DAY_NAMES[d]).join(' • '):'בלי יום קבוע')+'</div>'
-     +'<div style="font-size:20px;font-weight:900">'+esc(w.name)+'</div>'
-     +'<div style="color:#cbd5e1;font-size:13px">'+w.exercises.length+' תרגילים</div></div>'
-     +'<span style="display:flex;gap:6px"><button class="backBtn" onclick="startWorkout(\''+w.id+'\')">התחל</button>'
-     +'<button class="backBtn" onclick="openEditor(\''+w.id+'\')">ערוך</button></span></div>'
-     +'<div class="chips">'+workoutChips(w.id)+'</div></div>').join('')
+  const today=new Date().getDay();
+  el.innerHTML='<div class="greet">'+esc(PROGRAM.name)+'</div>'
+   +PROGRAM.workouts.map(w=>{
+     const isToday=w.days.includes(today);
+     return '<div class="dashCard"'+(isToday?' style="border-color:rgba(167,139,250,.65)"':'')+'>'
+     +'<div class="dashRow"><h3 style="font-size:20px">'+esc(w.name)+'</h3>'
+     +'<span class="dashSmall"'+(isToday?' style="color:#c4b5fd;font-weight:900"':'')+'>'
+     +(w.days.length?w.days.map(d=>DAY_NAMES[d]).join(' • '):'בלי יום קבוע')+(isToday?' • היום':'')+'</span></div>'
+     +'<p>'+w.exercises.length+' תרגילים</p>'
+     +'<div class="chips">'+workoutChips(w.id)+'</div>'
+     +'<div style="display:flex;gap:8px"><button class="startBtn" style="flex:1" onclick="startWorkout(\''+w.id+'\')">התחל</button>'
+     +'<button class="bigBtn" style="flex:1;margin:0" onclick="openEditor(\''+w.id+'\')">ערוך</button></div></div>';
+   }).join('')
+   +'<button class="bigBtn" onclick="newWorkout()">+ אימון חדש</button>'
    +'<button class="bigBtn" onclick="newWorkout(true)">+ אימון חד־פעמי, בלי יום קבוע</button>'
-   +'<button class="bigBtn" onclick="openQuiz()">בנה תוכנית חדשה לפי שאלון</button>'
-   +'<button class="bigBtn" onclick="showScreen(\'progress\')">התקדמות וגרפים</button>';
+   +'<button class="bigBtn" onclick="openQuiz()">בנה תוכנית חדשה לפי שאלון</button>';
 }
 let editingWorkoutId=null;
 function newWorkout(once){
@@ -1060,19 +1063,26 @@ function closeEditor(){const e=document.getElementById('editorOverlay');if(e.sty
 function renderEditor(){
   const w=workoutById(editingWorkoutId);if(!w){closeEditor();return;}
   document.getElementById('editorOverlay').innerHTML=
-   '<div class="bankHead"><h2>עריכת אימון</h2><button class="backBtn" onclick="closeEditor()">סיום ✓</button></div>'
-   +'<label style="font-size:13px;color:#cbd5e1">שם האימון</label>'
+   '<div class="bankHead"><button class="backBtn" onclick="closeEditor()">→ חזרה</button><h2>עריכת אימון</h2><span style="width:74px"></span></div>'
+   +'<div class="dashCard"><label class="dashSmall">שם האימון</label>'
    +'<input type="text" value="'+esc(w.name)+'" onchange="workoutById(editingWorkoutId).name=this.value;saveProgram()">'
    +'<div style="font-weight:900;margin:14px 0 8px">ימי אימון</div>'
-   +'<div class="filterRow">'+DAY_NAMES.map((d,i)=>'<button class="filterChip'+(w.days.includes(i)?' sel':'')+'" onclick="toggleDay('+i+')">'+d+'</button>').join('')+'</div>'
-   +'<div style="font-weight:900;margin:10px 0 8px">תרגילים ('+w.exercises.length+')</div>'
-   +(w.exercises.length?w.exercises.map((id,i)=>{const e=bankById(id);return e?'<div class="bankItem">'
-     +(e.gif?'<img src="'+e.gif+'" alt="" loading="lazy">':'<div class="noGif">🏋️</div>')
-     +'<div style="flex:1"><h4>'+(i+1)+'. '+esc(e.name)+'</h4><small>'+esc(e.group)+' • '+esc(e.equip)+' • '+esc(subMuscle(e))+'</small>'
-     +'<div class="bankActions"><button onclick="editorMove(\''+id+'\',-1)">↑</button><button onclick="editorMove(\''+id+'\',1)">↓</button>'
+   +'<div class="filterRow">'+DAY_NAMES.map((d,i)=>'<button class="filterChip'+(w.days.includes(i)?' sel':'')+'" onclick="toggleDay('+i+')">'+d+'</button>').join('')+'</div></div>'
+   +'<div style="font-weight:900;margin:16px 0 10px;font-size:17px">תרגילים ('+w.exercises.length+')</div>'
+   +(w.exercises.length?w.exercises.map((id,i)=>{const e=bankById(id);if(!e)return '';
+     const d=(w.dosing||{})[id]||{sets:3,target:e.target};
+     return '<div class="dashCard" style="padding:12px"><div style="display:flex;gap:12px;align-items:center">'
+     +(e.gif?'<img src="'+e.gif+'" alt="" loading="lazy" style="width:62px;height:62px;border-radius:14px;object-fit:cover;background:#fff">':'<div class="noGif">🏋️</div>')
+     +'<div style="flex:1"><h3 style="font-size:16px">'+(i+1)+'. '+esc(e.name)+'</h3>'
+     +'<p class="dashSmall">'+esc(e.group)+' • '+esc(e.equip)+'</p>'
+     +'<div style="display:flex;gap:16px;margin-top:8px;font-size:13px;color:#cbd5e1;align-items:center">'
+     +'<span>סטים <button class="smallBtn viewBtn" onclick="dose(\''+id+'\',\'sets\',-1)">−</button> <b style="color:#fff">'+d.sets+'</b> <button class="smallBtn viewBtn" onclick="dose(\''+id+'\',\'sets\',1)">+</button></span>'
+     +'<span>חזרות <button class="smallBtn viewBtn" onclick="dose(\''+id+'\',\'target\',-1)">−</button> <b style="color:#fff">'+d.target+'</b> <button class="smallBtn viewBtn" onclick="dose(\''+id+'\',\'target\',1)">+</button></span>'
+     +'</div></div></div>'
+     +'<div class="bankActions" style="margin-top:10px"><button onclick="editorMove(\''+id+'\',-1)">↑ הקדם</button><button onclick="editorMove(\''+id+'\',1)">↓ אחר</button>'
      +'<button onclick="bankReturn=\'editor\';openBank(\'replace\',\''+id+'\',editingWorkoutId)">החלף</button>'
-     +'<button onclick="editorRemove(\''+id+'\')" style="color:#fca5a5">הסר</button></div></div></div>':'';}).join('')
-     :'<div class="prev">עוד אין תרגילים. הוסף מהבנק למטה.</div>')
+     +'<button onclick="editorRemove(\''+id+'\')" style="color:#fca5a5">הסר</button></div></div>';}).join('')
+     :'<div class="dashCard"><p>עוד אין תרגילים. הוסף מהבנק למטה.</p></div>')
    +'<button class="startBtn" onclick="bankReturn=\'editor\';openBank(\'add\',null,editingWorkoutId)">+ הוסף תרגיל מהבנק</button>'
    +'<button class="bigBtn danger" style="margin-top:10px" onclick="deleteWorkoutPlan()">מחק את האימון מהתוכנית</button>';
 }
