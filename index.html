@@ -201,6 +201,10 @@ canvas{width:100%;height:160px;background:rgba(255,255,255,.08);border:1px solid
   <div id="historyList"></div>
 </section>
 
+<section id="screen-program" class="screen">
+  <div id="programContent"></div>
+</section>
+
 <section id="screen-progress" class="screen">
   <select id="chartSelect" onchange="drawChart()"></select>
   <div style="height:12px"></div>
@@ -262,17 +266,19 @@ canvas{width:100%;height:160px;background:rgba(255,255,255,.08);border:1px solid
   <input type="number" class="wide" id="welcomeAge" placeholder="גיל" inputmode="numeric">
   <input type="number" class="wide" id="welcomeWeight" placeholder="משקל נוכחי (ק״ג)" inputmode="decimal" step="0.1">
   <input type="number" class="wide" id="welcomeTarget" placeholder="משקל יעד (ק״ג)" inputmode="decimal" step="0.1">
-  <button class="startBtn" style="margin-top:12px" onclick="saveWelcome()">התחל</button>
+  <button class="startBtn" style="margin-top:12px" onclick="saveWelcome();openQuiz()">בנה לי תוכנית לפי שאלון</button>
+  <button class="bigBtn" style="margin-top:8px" onclick="saveWelcome();showScreen('program')">אני בונה בעצמי מהבנק</button>
   <button class="bigBtn" style="margin-top:8px" onclick="skipWelcome()">דלג</button>
 </div></div>
 <div class="bankOverlay" id="bankOverlay"></div>
+<div class="bankOverlay" id="editorOverlay"></div>
 <div class="summaryOverlay" id="summaryOverlay"><div class="card summaryBox" id="summaryBox"></div></div>
 <button class="musicFab" id="musicFab" aria-label="פתח את הפלייליסט שלי"></button>
 <nav class="bottomNav" id="bottomNav"><div class="navPill" id="navPill"></div>
   <button id="nav-home" onclick="showScreen('home')" aria-label="בית" style="font-size:19px">⌂</button>
   <button id="nav-workout" onclick="showScreen('workout')">אימון</button>
   <button id="nav-history" onclick="showScreen('history')">היסטוריה</button>
-  <button id="nav-progress" onclick="showScreen('progress')">התקדמות</button>
+  <button id="nav-program" onclick="showScreen('program')">תוכנית</button>
   <button id="nav-backup" onclick="showScreen('backup')" aria-label="הגדרות" style="font-size:19px">⚙</button>
 </nav>
 
@@ -308,22 +314,32 @@ const BANK=[{"id": "squat", "name": "סקוואט", "group": "רגליים", "eq
 function customExercises(){try{return JSON.parse(localStorage.getItem('abfit_custom'))||[];}catch(e){return[];}}
 function allBank(){return [...BANK,...customExercises()];}
 function bankById(id){return allBank().find(e=>e.id===id);}
-function loadPlan(){
-  try{const p=JSON.parse(localStorage.getItem('abfit_plan'));
-    if(p&&Array.isArray(p.A)&&Array.isArray(p.B)&&p.A.length&&p.B.length)return p;}catch(e){}
-  return {A:WORKOUTS.A.map(e=>e.id),B:WORKOUTS.B.map(e=>e.id)};
+const DAY_NAMES=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+function defaultProgram(){
+  let plan=null;try{plan=JSON.parse(localStorage.getItem('abfit_plan'));}catch(e){}
+  return {name:'התוכנית שלי',workouts:[
+    {id:'wA',name:'אימון A',days:[0,3],exercises:(plan&&plan.A)||WORKOUTS.A.map(e=>e.id)},
+    {id:'wB',name:'אימון B',days:[1,4],exercises:(plan&&plan.B)||WORKOUTS.B.map(e=>e.id)}]};
 }
-let PLAN=loadPlan();
-function savePlan(){localStorage.setItem('abfit_plan',JSON.stringify(PLAN));refreshWorkouts();}
+function loadProgram(){
+  try{const pr=JSON.parse(localStorage.getItem('abfit_program'));
+    if(pr&&Array.isArray(pr.workouts)&&pr.workouts.length)return pr;}catch(e){}
+  return defaultProgram();
+}
+let PROGRAM=loadProgram();
+function saveProgram(){localStorage.setItem('abfit_program',JSON.stringify(PROGRAM));refreshWorkouts();}
+function workoutById(id){return PROGRAM.workouts.find(w=>w.id===id);}
+function workoutName(id){const w=workoutById(id);return w?w.name:(id==='A'?'אימון A':id==='B'?'אימון B':'אימון');}
 function refreshWorkouts(){
-  WORKOUTS={A:PLAN.A.map(bankById).filter(Boolean),B:PLAN.B.map(bankById).filter(Boolean)};
+  WORKOUTS={};
+  PROGRAM.workouts.forEach(w=>{WORKOUTS[w.id]=w.exercises.map(bankById).filter(Boolean);});
   Object.keys(ALL_EXERCISES).forEach(k=>delete ALL_EXERCISES[k]);
   allBank().forEach(e=>ALL_EXERCISES[e.id]=e);
 }
 refreshWorkouts();
-let bankMode='add',bankReplaceId=null,bankGroup='הכל',bankEquip='הכל',bankQuery='';
-function openBank(mode,replaceId){
-  bankMode=mode;bankReplaceId=replaceId||null;bankQuery='';
+let bankMode='add',bankReplaceId=null,bankGroup='הכל',bankEquip='הכל',bankQuery='',bankTargetId=null,bankReturn=null;
+function openBank(mode,replaceId,targetId){
+  bankMode=mode;bankReplaceId=replaceId||null;bankTargetId=targetId||current;bankQuery='';
   bankGroup=mode==='replace'&&bankById(replaceId)?bankById(replaceId).group:'הכל';bankEquip='הכל';
   document.getElementById('bankOverlay').style.display='block';renderBank();
 }
@@ -332,14 +348,14 @@ function bankFilter(kind,val){if(kind==='group')bankGroup=val;else bankEquip=val
 function renderBank(){
   const groups=['הכל',...new Set(allBank().map(e=>e.group))];
   const equips=['הכל',...new Set(allBank().map(e=>e.equip))];
-  const inPlan=new Set(PLAN[current]);
+  const inPlan=new Set((workoutById(bankTargetId)||{exercises:[]}).exercises);
   const items=allBank().filter(e=>(bankGroup==='הכל'||e.group===bankGroup)&&(bankEquip==='הכל'||e.equip===bankEquip)
     &&(!bankQuery||e.name.includes(bankQuery)||e.group.includes(bankQuery)||e.equip.includes(bankQuery)));
   const title=bankMode==='replace'?'החלפת תרגיל':'בנק התרגילים';
-  const actionLabel=bankMode==='replace'?'החלף':'הוסף לאימון '+current;
+  const actionLabel=bankMode==='replace'?'החלף':'הוסף ל'+workoutName(bankTargetId);
   document.getElementById('bankOverlay').innerHTML=
    '<div class="bankHead"><h2>'+title+'</h2><button class="backBtn" onclick="closeBank()">סגור ✕</button></div>'
-   +(bankMode==='replace'?'<div style="color:#cbd5e1">במקום: <b>'+esc(bankById(bankReplaceId)?.name||'')+'</b> • ההיסטוריה שלו נשמרת</div>':'<div style="color:#cbd5e1">בחר תרגיל להוספה לאימון '+current+'</div>')
+   +(bankMode==='replace'?'<div style="color:#cbd5e1">במקום: <b>'+esc(bankById(bankReplaceId)?.name||'')+'</b> • ההיסטוריה שלו נשמרת</div>':'<div style="color:#cbd5e1">בחר תרגיל להוספה ל'+workoutName(bankTargetId)+'</div>')
    +'<input type="text" placeholder="חיפוש תרגיל..." value="'+esc(bankQuery)+'" oninput="bankQuery=this.value;renderBankList()">'
    +'<div class="filterRow">'+groups.map(g=>'<button class="filterChip'+(g===bankGroup?' sel':'')+'" onclick="bankFilter(\'group\',\''+g+'\')">'+g+'</button>').join('')+'</div>'
    +'<div class="filterRow">'+equips.map(g=>'<button class="filterChip'+(g===bankEquip?' sel':'')+'" onclick="bankFilter(\'equip\',\''+g+'\')">'+g+'</button>').join('')+'</div>'
@@ -352,7 +368,7 @@ function renderBank(){
   renderBankList();
 }
 function renderBankList(){
-  const inPlan=new Set(PLAN[current]);
+  const inPlan=new Set((workoutById(bankTargetId)||{exercises:[]}).exercises);
   const items=allBank().filter(e=>(bankGroup==='הכל'||e.group===bankGroup)&&(bankEquip==='הכל'||e.equip===bankEquip)
     &&(!bankQuery||e.name.includes(bankQuery)||e.group.includes(bankQuery)||e.equip.includes(bankQuery)));
   const actionLabel=bankMode==='replace'?'החלף':'הוסף';
@@ -366,7 +382,7 @@ function renderBankList(){
 }
 function bankDetail(id){
   const e=bankById(id);if(!e)return;
-  const inPlan=PLAN[current].includes(id);
+  const inPlan=(workoutById(bankTargetId)||{exercises:[]}).exercises.includes(id);
   document.getElementById('bankOverlay').innerHTML=
    '<div class="bankHead"><h2>'+esc(e.name)+'</h2><button class="backBtn" onclick="renderBank()">חזרה לבנק</button></div>'
    +'<div style="color:#cbd5e1;margin-bottom:10px">'+esc(e.group)+' • '+esc(e.equip)+' • 3 × '+e.target+'</div>'
@@ -374,7 +390,7 @@ function bankDetail(id){
    +'<div class="howBox"><b>נקודת מוצא:</b> '+esc(e.how[0])+'</div>'
    +'<div class="howBox"><b>ביצוע:</b> '+esc(e.how[1])+'</div>'
    +'<div class="howBox"><b>טעויות נפוצות:</b> '+esc(e.how[2])+'</div>'
-   +(!inPlan||id===bankReplaceId?'<button class="startBtn" onclick="chooseBank(\''+id+'\')">'+(bankMode==='replace'?'החלף לתרגיל הזה':'הוסף לאימון '+current)+'</button>':'<div class="prev">התרגיל כבר נמצא באימון '+current+'</div>');
+   +(!inPlan||id===bankReplaceId?'<button class="startBtn" onclick="chooseBank(\''+id+'\')">'+(bankMode==='replace'?'החלף לתרגיל הזה':'הוסף ל'+workoutName(bankTargetId))+'</button>':'<div class="prev">התרגיל כבר נמצא באימון הזה</div>');
   document.getElementById('bankOverlay').scrollTop=0;
 }
 function ensureDraftExercise(ex){
@@ -386,28 +402,32 @@ function ensureDraftExercise(ex){
 }
 function chooseBank(id){
   const ex=bankById(id);if(!ex)return;
+  const w=workoutById(bankTargetId);if(!w)return;
   if(bankMode==='replace'&&bankReplaceId){
-    const i=PLAN[current].indexOf(bankReplaceId);
-    if(i>=0)PLAN[current][i]=id;else PLAN[current].push(id);
-    if(draft&&id!==bankReplaceId)delete draft.exercises[bankReplaceId];
-  }else{
-    if(!PLAN[current].includes(id))PLAN[current].push(id);
-  }
-  savePlan();ensureDraftExercise(ex);saveDraft();closeBank();render();renderHome();
-  setTimeout(()=>jumpTo(id),80);
+    const i=w.exercises.indexOf(bankReplaceId);
+    if(i>=0)w.exercises[i]=id;else w.exercises.push(id);
+    if(bankTargetId===current&&draft&&id!==bankReplaceId)delete draft.exercises[bankReplaceId];
+  }else if(!w.exercises.includes(id))w.exercises.push(id);
+  saveProgram();
+  if(bankTargetId===current){ensureDraftExercise(ex);saveDraft();render();}
+  closeBank();
+  if(bankReturn==='editor'){bankReturn=null;renderEditor();}
+  else{renderHome();setTimeout(()=>jumpTo(id),80);}
 }
 function removeExercise(id){
-  if(PLAN[current].length<=1){alert('חייב להישאר לפחות תרגיל אחד באימון.');return;}
-  if(!confirm('להסיר את '+bankById(id).name+' מאימון '+current+'? ההיסטוריה שלו תישמר.'))return;
-  PLAN[current]=PLAN[current].filter(x=>x!==id);
+  const w=workoutById(current);if(!w)return;
+  if(w.exercises.length<=1){alert('חייב להישאר לפחות תרגיל אחד באימון.');return;}
+  if(!confirm('להסיר את '+bankById(id).name+' מ'+w.name+'? ההיסטוריה שלו תישמר.'))return;
+  w.exercises=w.exercises.filter(x=>x!==id);
   if(draft)delete draft.exercises[id];
-  savePlan();saveDraft();render();renderHome();
+  saveProgram();saveDraft();render();renderHome();
 }
 function moveExercise(id,dir){
-  const i=PLAN[current].indexOf(id),j=i+dir;
-  if(i<0||j<0||j>=PLAN[current].length)return;
-  [PLAN[current][i],PLAN[current][j]]=[PLAN[current][j],PLAN[current][i]];
-  savePlan();render();setTimeout(()=>jumpTo(id),80);
+  const w=workoutById(current);if(!w)return;
+  const i=w.exercises.indexOf(id),j=i+dir;
+  if(i<0||j<0||j>=w.exercises.length)return;
+  [w.exercises[i],w.exercises[j]]=[w.exercises[j],w.exercises[i]];
+  saveProgram();render();setTimeout(()=>jumpTo(id),80);
 }
 function addCustom(){
   const name=document.getElementById('customName').value.trim();
@@ -421,7 +441,7 @@ function addCustom(){
 }
 
 let state=loadState();
-let current='A', editingId=null, draft=null;
+let current='wA', editingId=null, draft=null;
 let timerInt=null,timerLeft=0,timerTotal=0,advanceTimer=null;
 
 function loadState(){
@@ -434,7 +454,7 @@ function fmt(n){return Number.isInteger(n)?n:parseFloat(n.toFixed(2));}
 function sortedHistory(){return [...state.history].sort((a,b)=>new Date(a.date)-new Date(b.date));}
 function lastExercise(type,id,excludeId){
   const h=sortedHistory();
-  for(let i=h.length-1;i>=0;i--){const w=h[i];if(w.id===excludeId)continue;if(w.type!==type)continue;
+  for(let i=h.length-1;i>=0;i--){const w=h[i];if(w.id===excludeId)continue;const wt=w.type==='A'?'wA':w.type==='B'?'wB':w.type;if(wt!==type)continue;
     const ex=w.exercises.find(e=>e.id===id);if(ex)return{ex,date:w.date};}
   return null;
 }
@@ -465,12 +485,12 @@ function saveDraft(){
 }
 function loadDraft(){
   try{const d=JSON.parse(localStorage.getItem('gym_v5_draft'));
-    if(d&&d.draft&&WORKOUTS[d.draft.type]){draft=d.draft;editingId=d.editingId||null;current=draft.type;return;}
+    if(d&&d.draft){if(d.draft.type==='A')d.draft.type='wA';if(d.draft.type==='B')d.draft.type='wB';if(WORKOUTS[d.draft.type]){draft=d.draft;editingId=d.editingId||null;current=draft.type;return;}}
   }catch(e){}
-  draft=blankDraft('A');
+  draft=blankDraft(PROGRAM.workouts[0].id);
 }
 function switchTab(t){
-  if(editingId&&t!==current&&!confirm('אתה עורך אימון '+current+'. לעבור ל-'+t+' ולבטל את העריכה?'))return;
+  if(editingId&&t!==current&&!confirm('אתה עורך את '+workoutName(current)+'. לעבור ל'+workoutName(t)+' ולבטל את העריכה?'))return;
   if(editingId)cancelEdit(true);
   saveDraft();current=t;draft=blankDraft(t);
   document.getElementById('workoutDate').value=draft.date;
@@ -559,7 +579,7 @@ function updateMusicFab(screen){
   }else fab.style.display='none';
 }
 function showScreen(name){
-  ['home','workout','history','progress','backup'].forEach(s=>{
+  ['home','workout','program','history','progress','backup'].forEach(s=>{
     document.getElementById('screen-'+s).classList.toggle('active',s===name);
     const nav=document.getElementById('nav-'+s);if(nav)nav.classList.toggle('active',s===name);
   });
@@ -568,6 +588,7 @@ function showScreen(name){
   localStorage.setItem('abfit_last_day',new Date().toISOString().slice(0,10));
   if(name==='home')renderHome();
   if(name==='history')renderHistory();
+  if(name==='program')renderProgram();
   if(name==='progress')drawChart();
   requestAnimationFrame(positionNavPill);
   updateMusicFab(name);
@@ -640,12 +661,14 @@ function workoutMeta(type){
   WORKOUTS[type].forEach(e=>{groups[e.group]=(groups[e.group]||0)+1;});
   return groups;
 }
-function recommendedType(){
+function recommendedWorkout(){
   const day=new Date().getDay();
-  const scheduled={0:'A',1:'B',3:'A',4:'B'}[day];
-  if(scheduled)return{type:scheduled,today:true};
+  const today=PROGRAM.workouts.find(w=>w.days.includes(day));
+  if(today)return{id:today.id,today:true};
+  for(let i=1;i<=7;i++){const w=PROGRAM.workouts.find(x=>x.days.includes((day+i)%7));if(w)return{id:w.id,today:false};}
   const h=sortedHistory();const last=h.length?h[h.length-1].type:null;
-  return{type:last?(last==='A'?'B':'A'):'A',today:false};
+  const idx=PROGRAM.workouts.findIndex(w=>w.id===last);
+  return{id:PROGRAM.workouts[(idx+1)%PROGRAM.workouts.length].id,today:false};
 }
 function startWorkout(type){
   if(type!==current||editingId)switchTab(type);
@@ -672,35 +695,40 @@ function groupIcon(g){
   if(g.includes('כתפיים'))return'shoulders';
   return'arm';
 }
+function workoutChips(id){
+  const groups=workoutMeta(id);
+  return Object.entries(groups).map(([g,n])=>'<div class="chip">'+lineIcon(groupIcon(g))+'<b>'+esc(g)+'</b>'+n+'</div>').join('');
+}
 function renderHome(){
-  const rec=recommendedType();
-  const other=rec.type==='A'?'B':'A';
+  const rec=recommendedWorkout();
   const inProgress=draft&&Object.values(draft.exercises).some(e=>e.sets.some(s=>s.done));
-  const card=(type,big)=>{
-    const groups=workoutMeta(type);
-    const chips=Object.entries(groups).map(([g,n])=>'<div class="chip">'+lineIcon(groupIcon(g))+'<b>'+esc(g)+'</b>'+n+'</div>').join('');
-    return '<div class="card homeCard" onclick="startWorkout(\''+type+'\')">'
-      +(big?'<div style="text-align:center"><span class="todayBadge">'+(inProgress&&draft.type===type?'ממשיכים מאיפה שעצרת':rec.today?'היום':'האימון הבא')+'</span></div>':'')
+  const mainId=inProgress?draft.type:rec.id;
+  const card=(w,big)=>{
+    return '<div class="card homeCard" onclick="startWorkout(\''+w.id+'\')">'
+      +(big?'<div style="text-align:center"><span class="todayBadge">'+(inProgress?'ממשיכים מאיפה שעצרת':rec.today?'היום':'האימון הבא')+'</span></div>':'')
       +'<div class="iconCircle">'+lineIcon('dumbbell')+'</div>'
-      +'<h2>'+(big&&rec.today?'היום: ':'')+'אימון '+type+'</h2>'
-      +'<div class="chips">'+chips+'</div>'
-      +'<button class="startBtn">'+(inProgress&&draft.type===type?'המשך אימון':'התחל אימון')+'</button></div>';
+      +'<h2>'+esc(w.name)+'</h2>'
+      +'<div class="chips">'+workoutChips(w.id)+'</div>'
+      +'<button class="startBtn">'+(inProgress&&draft.type===w.id?'המשך אימון':'התחל אימון')+'</button></div>';
   };
-  document.getElementById('homeContent').innerHTML=card(rec.type,true)+card(other,false);
+  const main=workoutById(mainId)||PROGRAM.workouts[0];
+  const others=PROGRAM.workouts.filter(w=>w.id!==main.id);
+  document.getElementById('homeContent').innerHTML=card(main,true)
+    +others.map(w=>card(w,false)).join('')
+    +'<button class="bigBtn" onclick="showScreen(\'program\')">התוכנית שלי • עריכה ובנייה</button>';
   const weekStart=new Date();weekStart.setHours(0,0,0,0);weekStart.setDate(weekStart.getDate()-weekStart.getDay());
   const count=state.history.filter(w=>new Date(w.date)>=weekStart).length;
-  document.getElementById('weekLine').innerHTML='<b>'+count+' אימונים השבוע</b>'+(count>=4?' • שבוע מלא, כל הכבוד!':' מתוך 4');
+  const planned=PROGRAM.workouts.reduce((a,w)=>a+w.days.length,0)||4;
+  document.getElementById('weekLine').innerHTML='<b>'+count+' אימונים השבוע</b>'+(count>=planned?' • שבוע מלא, כל הכבוד!':' מתוך '+planned);
   renderMusic();
 }
 function render(){
   document.getElementById('dateStr').textContent=new Date().toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'});
-  document.getElementById('workoutTitle').textContent='אימון '+current;
-  const h=sortedHistory();const lastType=h.length?h[h.length-1].type:null;
-  const day=new Date().getDay();
-  const scheduled={0:'A',1:'B',3:'A',4:'B'}[day];
-  document.getElementById('nextHint').innerHTML=scheduled
-    ?'👉 היום לפי התוכנית: <b>אימון '+scheduled+'</b>'+(lastType?' • פעם שעברה: אימון '+lastType:'')
-    :'👉 היום יום מנוחה לפי התוכנית'+(lastType?' • פעם שעברה: אימון '+lastType+' • הבא: '+(lastType==='A'?'B':'A'):'');
+  document.getElementById('workoutTitle').textContent=workoutName(current);
+  const rec=recommendedWorkout();
+  document.getElementById('nextHint').innerHTML=rec.today
+    ?'👉 היום לפי התוכנית: <b>'+esc(workoutName(rec.id))+'</b>'
+    :'👉 היום יום מנוחה לפי התוכנית • הבא: <b>'+esc(workoutName(rec.id))+'</b>';
   let html='';
   WORKOUTS[current].forEach((ex,exIdx)=>{
     ensureDraftExercise(ex);
@@ -763,7 +791,7 @@ function finishWorkout(){
   if(!exercises.length){alert('אין נתונים לשמור. הזן משקל וחזרות לפחות בתרגיל אחד.');return;}
   const dateVal=document.getElementById('workoutDate').value;
   const dateObj=dateVal?new Date(dateVal+'T12:00:00'):new Date();
-  const record={id:editingId||('w'+Date.now()),type:current,date:dateObj.toISOString(),
+  const record={id:editingId||('w'+Date.now()),type:current,name:workoutName(current),date:dateObj.toISOString(),
     bodyWeight:parseFloat(document.getElementById('bodyWeight').value)||null,exercises};
   const prs=exercises.filter(e=>{const best=bestWeight(e.id);
     return best>0&&e.sets.some(x=>!x.drop&&x.weight>best);}).map(e=>e.name);
@@ -777,7 +805,7 @@ function finishWorkout(){
   document.getElementById('editBanner').style.display='none';
   document.getElementById('finishBtn').textContent='✅ סיים אימון ושמור';
   document.getElementById('finishBtn').classList.remove('editing');
-  const next=current==='A'?'B':'A';
+  const next=recommendedWorkout().id;
   draft=blankDraft(next);current=next;
   document.getElementById('workoutDate').value=draft.date;
   document.getElementById('bodyWeight').value='';
@@ -787,13 +815,13 @@ function finishWorkout(){
   document.getElementById('summaryBox').innerHTML=
     '<div style="font-size:44px">'+(prs.length?'🏆':'💪')+'</div>'
     +'<h2>'+(wasEditing?'האימון עודכן':'כל הכבוד!')+'</h2>'
-    +'<div style="color:#ddd6fe">אימון '+record.type+' • '+dateObj.toLocaleDateString('he-IL')+'</div>'
+    +'<div style="color:#ddd6fe">'+esc(record.name)+' • '+dateObj.toLocaleDateString('he-IL')+'</div>'
     +'<div class="summaryStats">'
     +'<div class="stat"><b>'+exercises.length+'</b><span>תרגילים</span></div>'
     +'<div class="stat"><b>'+setsCount+'</b><span>סטים</span></div>'
     +'<div class="stat"><b>'+Math.round(vol).toLocaleString('he-IL')+'</b><span>נפח ק"ג</span></div></div>'
     +(prs.length?'<div class="suggest">🏆 שיא חדש: '+prs.map(esc).join(', ')+'</div>':'')
-    +'<div style="color:#cbd5e1;margin:10px 0">האימון הבא מוכן: '+next+'</div>'
+    +'<div style="color:#cbd5e1;margin:10px 0">האימון הבא מוכן: '+esc(workoutName(next))+'</div>'
     +'<button class="startBtn" onclick="closeSummary()">סגור</button>';
   document.getElementById('summaryOverlay').style.display='flex';
   if(prs.length&&!wasEditing)launchConfetti();
@@ -813,6 +841,124 @@ function launchConfetti(){
     document.body.appendChild(d);
     setTimeout(()=>d.remove(),3200);
   }
+}
+
+
+function renderProgram(){
+  const el=document.getElementById('programContent');
+  el.innerHTML='<div class="bankHead"><h2>'+esc(PROGRAM.name)+'</h2><button class="backBtn" onclick="newWorkout()">+ אימון חדש</button></div>'
+   +'<div style="color:#cbd5e1;margin-bottom:12px">בנה אימונים, תן שם, בחר ימים והוסף תרגילים מהבנק.</div>'
+   +PROGRAM.workouts.map(w=>'<div class="card" style="margin-bottom:12px">'
+     +'<div class="row" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div>'
+     +'<div class="day" style="color:#c4b5fd;font-weight:900;font-size:13px">'+(w.days.length?w.days.map(d=>DAY_NAMES[d]).join(' • '):'בלי יום קבוע')+'</div>'
+     +'<div style="font-size:20px;font-weight:900">'+esc(w.name)+'</div>'
+     +'<div style="color:#cbd5e1;font-size:13px">'+w.exercises.length+' תרגילים</div></div>'
+     +'<span style="display:flex;gap:6px"><button class="backBtn" onclick="startWorkout(\''+w.id+'\')">התחל</button>'
+     +'<button class="backBtn" onclick="openEditor(\''+w.id+'\')">ערוך</button></span></div>'
+     +'<div class="chips">'+workoutChips(w.id)+'</div></div>').join('')
+   +'<button class="bigBtn" onclick="newWorkout(true)">+ אימון חד־פעמי, בלי יום קבוע</button>'
+   +'<button class="bigBtn" onclick="openQuiz()">בנה תוכנית חדשה לפי שאלון</button>'
+   +'<button class="bigBtn" onclick="showScreen(\'progress\')">התקדמות וגרפים</button>';
+}
+let editingWorkoutId=null;
+function newWorkout(once){
+  const w={id:'w'+Date.now(),name:once?'אימון חד־פעמי':'אימון חדש',days:[],exercises:[]};
+  PROGRAM.workouts.push(w);saveProgram();openEditor(w.id);
+}
+function openEditor(id){editingWorkoutId=id;document.getElementById('editorOverlay').style.display='block';renderEditor();}
+function closeEditor(){document.getElementById('editorOverlay').style.display='none';renderProgram();renderHome();}
+function renderEditor(){
+  const w=workoutById(editingWorkoutId);if(!w){closeEditor();return;}
+  document.getElementById('editorOverlay').innerHTML=
+   '<div class="bankHead"><h2>עריכת אימון</h2><button class="backBtn" onclick="closeEditor()">סיום ✓</button></div>'
+   +'<label style="font-size:13px;color:#cbd5e1">שם האימון</label>'
+   +'<input type="text" value="'+esc(w.name)+'" onchange="workoutById(editingWorkoutId).name=this.value;saveProgram()">'
+   +'<div style="font-weight:900;margin:14px 0 8px">ימי אימון</div>'
+   +'<div class="filterRow">'+DAY_NAMES.map((d,i)=>'<button class="filterChip'+(w.days.includes(i)?' sel':'')+'" onclick="toggleDay('+i+')">'+d+'</button>').join('')+'</div>'
+   +'<div style="font-weight:900;margin:10px 0 8px">תרגילים ('+w.exercises.length+')</div>'
+   +(w.exercises.length?w.exercises.map((id,i)=>{const e=bankById(id);return e?'<div class="bankItem">'
+     +(e.gif?'<img src="'+e.gif+'" alt="" loading="lazy">':'<div class="noGif">🏋️</div>')
+     +'<div style="flex:1"><h4>'+(i+1)+'. '+esc(e.name)+'</h4><small>'+esc(e.group)+' • '+esc(e.equip)+' • 3 × '+e.target+'</small>'
+     +'<div class="bankActions"><button onclick="editorMove(\''+id+'\',-1)">↑</button><button onclick="editorMove(\''+id+'\',1)">↓</button>'
+     +'<button onclick="bankReturn=\'editor\';openBank(\'replace\',\''+id+'\',editingWorkoutId)">החלף</button>'
+     +'<button onclick="editorRemove(\''+id+'\')" style="color:#fca5a5">הסר</button></div></div></div>':'';}).join('')
+     :'<div class="prev">עוד אין תרגילים. הוסף מהבנק למטה.</div>')
+   +'<button class="startBtn" onclick="bankReturn=\'editor\';openBank(\'add\',null,editingWorkoutId)">+ הוסף תרגיל מהבנק</button>'
+   +'<button class="bigBtn danger" style="margin-top:10px" onclick="deleteWorkoutPlan()">מחק את האימון מהתוכנית</button>';
+}
+function toggleDay(d){
+  const w=workoutById(editingWorkoutId);
+  w.days=w.days.includes(d)?w.days.filter(x=>x!==d):[...w.days,d].sort();
+  saveProgram();renderEditor();
+}
+function editorMove(id,dir){
+  const w=workoutById(editingWorkoutId),i=w.exercises.indexOf(id),j=i+dir;
+  if(i<0||j<0||j>=w.exercises.length)return;
+  [w.exercises[i],w.exercises[j]]=[w.exercises[j],w.exercises[i]];
+  saveProgram();renderEditor();
+}
+function editorRemove(id){
+  const w=workoutById(editingWorkoutId);
+  w.exercises=w.exercises.filter(x=>x!==id);saveProgram();renderEditor();
+}
+function deleteWorkoutPlan(){
+  if(PROGRAM.workouts.length<=1){alert('חייב להישאר לפחות אימון אחד בתוכנית.');return;}
+  const w=workoutById(editingWorkoutId);
+  if(!confirm('למחוק את '+w.name+' מהתוכנית? ההיסטוריה תישמר.'))return;
+  PROGRAM.workouts=PROGRAM.workouts.filter(x=>x.id!==editingWorkoutId);
+  if(current===editingWorkoutId){current=PROGRAM.workouts[0].id;draft=blankDraft(current);saveDraft();render();}
+  saveProgram();closeEditor();
+}
+let quiz={goal:'מסה',exp:'בינוני',days:4,mins:60,equip:'חדר כושר מלא'};
+function openQuiz(){
+  document.getElementById('bankOverlay').style.display='block';renderQuiz();
+}
+function quizSet(k,v){quiz[k]=v;renderQuiz();}
+function renderQuiz(){
+  const group=(label,key,opts)=>'<div style="font-weight:900;margin:14px 0 8px">'+label+'</div><div class="filterRow">'
+    +opts.map(o=>'<button class="filterChip'+(String(quiz[key])===String(o)?' sel':'')+'" onclick="quizSet(\''+key+'\',\''+o+'\')">'+o+'</button>').join('')+'</div>';
+  document.getElementById('bankOverlay').innerHTML=
+   '<div class="bankHead"><h2>בניית תוכנית</h2><button class="backBtn" onclick="closeBank()">סגור ✕</button></div>'
+   +group('מה המטרה?','goal',['מסה','חיטוב','כוח','כושר כללי'])
+   +group('ניסיון','exp',['מתחיל','בינוני','מתקדם'])
+   +group('אימונים בשבוע','days',[2,3,4,5,6])
+   +group('זמן לאימון (דקות)','mins',[30,45,60,90])
+   +group('ציוד','equip',['חדר כושר מלא','דאמבלים בבית','משקל גוף'])
+   +'<label style="font-size:13px;color:#cbd5e1">מגבלות או פציעות (אופציונלי)</label>'
+   +'<input type="text" id="quizLimits" placeholder="למשל: כאב בכתף ימין">'
+   +'<button class="startBtn" style="margin-top:14px" onclick="buildFromQuiz()">בנה לי תוכנית</button>'
+   +'<div style="color:#9aa3af;font-size:12px;margin-top:10px;line-height:1.6">התוכנית היא נקודת פתיחה כללית, לא ייעוץ רפואי. אם יש כאב או פציעה, עצור והתייעץ עם איש מקצוע. אפשר לערוך כל תרגיל אחרי הבנייה.</div>';
+}
+function pickExercises(groups,count){
+  const equipOk=e=>quiz.equip==='חדר כושר מלא'||(quiz.equip==='דאמבלים בבית'?['דאמבלים','דאמבל','משקל גוף','משקל חופשי'].includes(e.equip):['משקל גוף','משקל חופשי'].includes(e.equip));
+  const out=[];
+  let round=0;
+  while(out.length<count&&round<6){
+    groups.forEach(g=>{
+      const pool=allBank().filter(e=>e.group===g&&equipOk(e)&&!out.includes(e.id));
+      if(pool[round]&&out.length<count)out.push(pool[round].id);
+    });
+    round++;
+  }
+  return out;
+}
+function buildFromQuiz(){
+  quiz.days=parseInt(quiz.days);quiz.mins=parseInt(quiz.mins);
+  const count=quiz.mins<=30?5:quiz.mins<=45?7:quiz.mins<=60?9:11;
+  const splits={
+    2:[['גוף מלא A',['רגליים','חזה','גב','כתפיים','יד קדמית','בטן']],['גוף מלא B',['רגליים','גב','חזה','יד אחורית','כתפיים','בטן']]],
+    3:[['Push - דחיפה',['חזה','כתפיים','יד אחורית']],['Pull - משיכה',['גב','יד קדמית']],['Legs - רגליים',['רגליים','בטן']]],
+    4:[['אימון A',['רגליים','גב','יד קדמית','בטן']],['אימון B',['חזה','כתפיים','יד אחורית','בטן']]],
+    5:[['חזה ויד אחורית',['חזה','יד אחורית']],['גב ויד קדמית',['גב','יד קדמית']],['רגליים',['רגליים','בטן']],['כתפיים',['כתפיים','בטן']],['גוף מלא קל',['רגליים','חזה','גב']]],
+    6:[['Push A',['חזה','כתפיים','יד אחורית']],['Pull A',['גב','יד קדמית']],['Legs A',['רגליים','בטן']],['Push B',['כתפיים','חזה','יד אחורית']],['Pull B',['גב','יד קדמית']],['Legs B',['רגליים','בטן']]]
+  };
+  const daySets={2:[[0],[3]],3:[[0],[2],[4]],4:[[0,3],[1,4]],5:[[0],[1],[2],[3],[4]],6:[[0],[1],[2],[3],[4],[5]]};
+  const defs=splits[quiz.days];
+  if(state.history.length&&!confirm('בניית תוכנית חדשה תחליף את התוכנית הנוכחית. ההיסטוריה תישמר. להמשיך?'))return;
+  PROGRAM={name:'התוכנית שלי',workouts:defs.map((d,i)=>({id:'w'+Date.now()+'_'+i,name:d[0],days:daySets[quiz.days][i],exercises:pickExercises(d[1],count)}))};
+  saveProgram();
+  const rec=recommendedWorkout();current=rec.id;draft=blankDraft(current);editingId=null;
+  document.getElementById('workoutDate').value=draft.date;saveDraft();render();closeBank();showScreen('program');
 }
 
 function profile(){
@@ -869,17 +1015,18 @@ function startPastWorkout(){
   saveDraft();render();showScreen('workout');
 }
 function renderHistory(){
+  document.getElementById('pastType').innerHTML=PROGRAM.workouts.map(w=>'<option value="'+w.id+'">'+esc(w.name)+'</option>').join('');
   const h=sortedHistory();
   document.getElementById('totalWorkouts').textContent=h.length;
   const weekStart=new Date();weekStart.setHours(0,0,0,0);weekStart.setDate(weekStart.getDate()-weekStart.getDay());
   document.getElementById('thisWeek').textContent=h.filter(w=>new Date(w.date)>=weekStart).length;
-  document.getElementById('lastType').textContent=h.length?'אימון '+h[h.length-1].type:'-';
+  document.getElementById('lastType').textContent=h.length?(h[h.length-1].name||workoutName(h[h.length-1].type)):'-';
   const el=document.getElementById('historyList');
   if(!h.length){el.innerHTML='<p style="color:#9aa3af">אין עדיין אימונים שמורים.</p>';return;}
   el.innerHTML=[...h].reverse().map(w=>{
     const vol=w.exercises.reduce((sum,e)=>sum+e.sets.reduce((a,s)=>a+s.weight*s.reps,0),0);
     return '<div class="histItem"><div class="histHead"><span>📅 '+new Date(w.date).toLocaleDateString('he-IL')
-      +' • אימון '+w.type+' • '+w.exercises.length+' תרגילים'+(w.bodyWeight?' • '+w.bodyWeight+' ק"ג':'')+'</span></div>'
+      +' • '+(w.name||workoutName(w.type))+' • '+w.exercises.length+' תרגילים'+(w.bodyWeight?' • '+w.bodyWeight+' ק"ג':'')+'</span></div>'
       +'<div style="color:#9aa3af;font-size:12px;margin-top:4px">נפח כולל: '+Math.round(vol).toLocaleString('he-IL')+' ק"ג</div>'
       +'<div style="display:flex;gap:6px;margin-top:8px">'
       +'<button class="smallBtn viewBtn" onclick="toggleDetails(\''+w.id+'\')">פרטים</button>'
@@ -898,6 +1045,7 @@ function deleteWorkout(id){
 }
 function editWorkout(id){
   const w=state.history.find(x=>x.id===id);if(!w)return;
+  if(!workoutById(w.type)){PROGRAM.workouts.push({id:w.type,name:w.name||workoutName(w.type),days:[],exercises:w.exercises.map(e=>e.id).filter(x=>bankById(x))});saveProgram();}
   editingId=id;current=w.type;draft=blankDraft(w.type);
   draft.date=new Date(w.date).toISOString().slice(0,10);
   draft.bodyWeight=w.bodyWeight||'';
@@ -1006,8 +1154,8 @@ function exportCSV(){
 function resetAll(){
   if(!confirm('למחוק את כל הנתונים? פעולה זו לא ניתנת לביטול. מומלץ לגבות קודם.'))return;
   if(!confirm('בטוח? כל ההיסטוריה תימחק.'))return;
-  localStorage.removeItem('gym_v5');localStorage.removeItem('gym_v5_draft');localStorage.removeItem('abfit_plan');localStorage.removeItem('abfit_custom');
-  state={version:5,history:[]};editingId=null;current='A';draft=blankDraft('A');
+  localStorage.removeItem('gym_v5');localStorage.removeItem('gym_v5_draft');localStorage.removeItem('abfit_plan');localStorage.removeItem('abfit_custom');localStorage.removeItem('abfit_program');PROGRAM=defaultProgram();refreshWorkouts();
+  state={version:5,history:[]};editingId=null;current=PROGRAM.workouts[0].id;draft=blankDraft(current);
   document.getElementById('workoutDate').value=draft.date;document.getElementById('bodyWeight').value='';
   saveDraft();render();document.getElementById('backupMsg').textContent='הנתונים אופסו.';
 }
