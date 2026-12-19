@@ -282,43 +282,46 @@ canvas{width:100%;height:160px;background:rgba(255,255,255,.08);border:1px solid
 </section>
 
 <section id="screen-backup" class="screen">
-  <h3 style="margin:4px 0 8px">הפרופיל שלי</h3>
+  <div class="greet">הגדרות</div>
+  <div class="dashCard"><h3>הפרופיל שלי</h3>
   <input type="text" id="profileName" placeholder="שם">
   <input type="number" class="wide" id="profileHeight" placeholder="גובה (ס״מ)" inputmode="numeric">
   <input type="number" class="wide" id="profileAge" placeholder="גיל" inputmode="numeric">
   <input type="number" class="wide" id="profileWeight" placeholder="משקל נוכחי (ק״ג)" inputmode="decimal" step="0.1">
   <input type="number" class="wide" id="profileTarget" placeholder="משקל יעד (ק״ג)" inputmode="decimal" step="0.1">
-  <button class="bigBtn" style="margin-top:10px" onclick="saveProfile()">שמור פרופיל</button>
-  <div id="profileMsg" style="font-size:14px;color:#ddd6fe;margin-bottom:16px"></div>
-  <h3 style="margin:4px 0 8px">🎵 הפלייליסט שלי</h3>
-  <p style="color:#cbd5e1;line-height:1.7;font-size:14px;margin:0">הדבק קישור לפלייליסט מ־Spotify, YouTube, Apple Music או SoundCloud. הקישור נשמר רק בטלפון שלך, אז כל מי שמשתמש באפליקציה מחבר את הפלייליסט שלו.</p>
+  <button class="startBtn" style="margin-top:10px" onclick="saveProfile()">שמור פרופיל</button>
+  <div id="profileMsg" style="font-size:14px;color:#ddd6fe;margin-top:8px"></div></div>
+
+  <div class="dashCard"><h3>הפלייליסט שלי</h3>
+  <p>קישור מ־Spotify, YouTube, Apple Music או SoundCloud. נשמר רק בטלפון שלך, אז כל משתמש מחבר את שלו.</p>
   <input type="text" id="playlistUrl" placeholder="הדבק כאן קישור לפלייליסט..." dir="ltr" style="text-align:left">
-  <button class="bigBtn" onclick="savePlaylist()">🎧 חבר פלייליסט</button>
+  <button class="bigBtn" onclick="savePlaylist()">חבר פלייליסט</button>
   <button class="bigBtn" onclick="removePlaylist()">הסר פלייליסט</button>
-  <div id="playlistMsg" style="font-size:14px;color:#bbf7d0;margin-bottom:16px"></div>
-  <h3 style="margin:4px 0 8px">🧭 ניווט בין תרגילים</h3>
-  <select id="navMode" onchange="saveNavMode(this.value)">
-    <option value="swipe">החלקה באצבע</option>
-    <option value="buttons">כפתורים</option>
-    <option value="both">החלקה וכפתורים</option>
-  </select>
-  <h3 style="margin:16px 0 8px">⏱️ זמני מנוחה (שניות)</h3>
-  <label style="font-size:13px;color:#cbd5e1">ברירת מחדל אחרי סט</label>
+  <div id="playlistMsg" style="font-size:14px;color:#bbf7d0;margin-top:8px"></div></div>
+
+  <div class="dashCard"><h3>אימון</h3>
+  <label class="dashSmall">זמן מנוחה ברירת מחדל אחרי סט (שניות)</label>
   <input type="number" class="wide" id="timerDefault" min="10" max="600" step="5">
-  <label style="font-size:13px;color:#cbd5e1;display:block;margin-top:8px">כפתור מהיר 1</label>
+  <label class="dashSmall" style="display:block;margin-top:8px">כפתור מנוחה מהיר 1</label>
   <input type="number" class="wide" id="timerQuick1" min="10" max="600" step="5">
-  <label style="font-size:13px;color:#cbd5e1;display:block;margin-top:8px">כפתור מהיר 2</label>
+  <label class="dashSmall" style="display:block;margin-top:8px">כפתור מנוחה מהיר 2</label>
   <input type="number" class="wide" id="timerQuick2" min="10" max="600" step="5">
   <button class="bigBtn" style="margin-top:10px" onclick="saveTimerSettings()">שמור זמני מנוחה</button>
-  <div id="timerMsg" style="font-size:14px;color:#ddd6fe;margin-bottom:16px"></div>
-  <h3 style="margin:4px 0 8px">📦 גיבוי</h3>
-  <p style="color:#cbd5e1;line-height:1.7;font-size:14px">הנתונים נשמרים בטלפון בלבד. גבה מדי פעם, למשל פעם בחודש או אחרי שיא אישי, כדי שלא תאבד היסטוריה אם תחליף טלפון או תמחק נתוני דפדפן.</p>
-  <button class="bigBtn" onclick="exportJSON()">📦 גיבוי מלא (JSON)</button>
-  <button class="bigBtn" onclick="document.getElementById('importFile').click()">📥 ייבוא גיבוי</button>
+  <div id="timerMsg" style="font-size:14px;color:#ddd6fe;margin-top:8px"></div></div>
+
+  <div class="dashCard"><h3>גיבוי</h3>
+  <p>הנתונים נשמרים בטלפון בלבד, בלי חשבון ובלי ענן. גיבוי אחד שומר הכול: היסטוריה, תוכנית, פרופיל ופלייליסט.</p>
+  <p id="lastBackup" class="dashSmall" style="margin-top:6px"></p>
+  <button class="startBtn" style="margin-top:10px" onclick="exportJSON()">גבה הכול עכשיו</button>
+  <button class="bigBtn" onclick="document.getElementById('importFile').click()">שחזר מגיבוי</button>
   <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importJSON(this)">
-  <button class="bigBtn" onclick="exportCSV()">📊 ייצוא לאקסל (CSV)</button>
-  <button class="bigBtn danger" onclick="resetAll()">🗑️ איפוס כל הנתונים</button>
-  <div id="backupMsg" style="font-size:14px;color:#bbf7d0"></div>
+  <button class="bigBtn" onclick="exportCSV()">ייצוא לאקסל (CSV)</button>
+  <div id="backupMsg" style="font-size:14px;color:#bbf7d0;margin-top:8px"></div></div>
+
+  <div class="dashCard"><h3 style="color:#fca5a5">אזור מסוכן</h3>
+  <p>איפוס מוחק היסטוריה ותוכנית מהטלפון. אין דרך חזרה בלי גיבוי.</p>
+  <button class="bigBtn danger" style="margin-top:10px" onclick="resetAll()">איפוס כל הנתונים</button></div>
+  <select id="navMode" style="display:none"><option value="swipe">החלקה</option></select>
 </section>
 
 <div class="timerBar" id="timerBar" onclick="if(event.target===this||event.target.closest('.timerRing'))this.classList.toggle('mini')">
@@ -735,6 +738,7 @@ function showScreen(name,fromPop){if(!fromPop&&name!==currentScreen)navPush();cu
   localStorage.setItem('abfit_last_screen',name);
   localStorage.setItem('abfit_last_day',new Date().toISOString().slice(0,10));
   if(name==='home')renderHome();
+  if(name==='backup')renderLastBackup();
   if(name==='history')renderHistory();
   if(name==='program')renderProgram();
   if(name==='progress')drawChart();
@@ -1381,9 +1385,21 @@ function download(name,content,type){
   a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
+function renderLastBackup(){
+  const el=document.getElementById('lastBackup');if(!el)return;
+  const last=localStorage.getItem('abfit_last_backup');
+  el.textContent=last?('גיבוי אחרון: '+new Date(last).toLocaleDateString('he-IL'))
+    :'עוד לא גיבית מהמכשיר הזה. מומלץ לגבות עכשיו.';
+}
 function exportJSON(){
-  download('gym-backup-'+new Date().toISOString().slice(0,10)+'.json',
-    JSON.stringify({version:5,exportedAt:new Date().toISOString(),history:state.history},null,2),'application/json');
+  const grab=k=>{try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}};
+  download('abfit-backup-'+new Date().toISOString().slice(0,10)+'.json',
+    JSON.stringify({version:6,exportedAt:new Date().toISOString(),history:state.history,
+      program:grab('abfit_program'),profile:grab('abfit_profile'),weights:grab('abfit_weights'),
+      custom:grab('abfit_custom'),playlist:localStorage.getItem('abfit_playlist'),
+      timer:grab('abfit_timer')},null,2),'application/json');
+  localStorage.setItem('abfit_last_backup',new Date().toISOString());
+  renderLastBackup();
   document.getElementById('backupMsg').textContent='הגיבוי ירד. שמור אותו במקום בטוח.';
 }
 function importJSON(input){
@@ -1392,11 +1408,19 @@ function importJSON(input){
     try{
       const data=JSON.parse(text);
       let history=null;
-      if(data&&Array.isArray(data.history)&&data.version===5)history=data.history;
+      if(data&&Array.isArray(data.history)&&(data.version===5||data.version===6))history=data.history;
       else if(data&&Array.isArray(data.history))history=convertV4(data.history);
       if(!history)throw new Error('bad format');
       if(!confirm('לייבא '+history.length+' אימונים? זה יחליף את הנתונים הנוכחיים.'))return;
-      state={version:5,history};persist();editingId=null;draft=blankDraft(current);
+      state={version:5,history};persist();
+      if(data.program){localStorage.setItem('abfit_program',JSON.stringify(data.program));PROGRAM=data.program;refreshWorkouts();}
+      if(data.profile)localStorage.setItem('abfit_profile',JSON.stringify(data.profile));
+      if(data.weights)localStorage.setItem('abfit_weights',JSON.stringify(data.weights));
+      if(data.custom)localStorage.setItem('abfit_custom',JSON.stringify(data.custom));
+      if(data.playlist)localStorage.setItem('abfit_playlist',data.playlist);
+      if(data.timer)localStorage.setItem('abfit_timer',JSON.stringify(data.timer));
+      applyProfile();renderHome();renderProgram();
+      editingId=null;current=PROGRAM.workouts[0].id;draft=blankDraft(current);
       document.getElementById('workoutDate').value=draft.date;saveDraft();render();
       document.getElementById('backupMsg').textContent='יובאו '+history.length+' אימונים בהצלחה.';
     }catch(e){alert('הקובץ לא תקין או לא בפורמט גיבוי מוכר.');}
