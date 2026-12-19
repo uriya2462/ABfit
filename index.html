@@ -276,11 +276,9 @@ canvas{width:100%;height:160px;background:rgba(255,255,255,.08);border:1px solid
 </section>
 
 <section id="screen-progress" class="screen">
+  <div class="greet">התקדמות</div>
+  <div id="progressContent"></div>
   <button class="bigBtn" onclick="showScreen('history')">היסטוריית אימונים מלאה</button>
-  <select id="chartSelect" onchange="drawChart()"></select>
-  <div style="height:12px"></div>
-  <canvas id="chart" width="680" height="320"></canvas>
-  <div id="progressText" style="font-size:14px;color:#cbd5e1;margin-top:12px;line-height:1.7"></div>
 </section>
 
 <section id="screen-backup" class="screen">
@@ -1318,39 +1316,65 @@ function cancelEdit(silent){
   document.getElementById('finishBtn').classList.remove('editing');
   saveDraft();if(!silent)render();
 }
+let progressExId=null;
+function svgLine(vals,color){
+  if(vals.length<2)return '<p class="dashSmall">עוד אין מספיק נתונים לגרף.</p>';
+  const min=Math.min(...vals),max=Math.max(...vals),pad=(max-min)*0.15||2.5;
+  const pts=vals.map((v,i)=>(i/(vals.length-1)*100)+','+(38-(v-(min-pad))/((max+pad)-(min-pad))*34)).join(' ');
+  return '<svg viewBox="0 0 100 42" preserveAspectRatio="none" style="width:100%;height:90px">'
+    +'<polyline points="'+pts+'" fill="none" stroke="'+(color||'#a78bfa')+'" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>';
+}
 function drawChart(){
-  const sel=document.getElementById('chartSelect');
-  if(!sel.options.length)Object.values(ALL_EXERCISES).forEach(e=>{
-    const o=document.createElement('option');o.value=e.id;o.textContent=e.name;sel.appendChild(o);});
-  const id=sel.value||'squat',ex=ALL_EXERCISES[id];
+  const el=document.getElementById('progressContent');if(!el)return;
+  const hist=sortedHistory();
+  const exIds=[...new Set(hist.flatMap(w=>w.exercises.map(e=>e.id)))];
+  if(!progressExId||!exIds.includes(progressExId))progressExId=exIds[0]||'squat';
+  const ex=ALL_EXERCISES[progressExId]||{name:progressExId,seed:0,target:12};
   const pts=[];
-  sortedHistory().forEach(w=>{const e=w.exercises.find(x=>x.id===id);
-    if(e){const main=e.sets.filter(s=>!s.drop);
-      pts.push({date:w.date,type:w.type,weight:main.length?Math.max(...main.map(s=>s.weight)):0,
-        reps:main.reduce((a,s)=>a+s.reps,0),volume:e.sets.reduce((a,s)=>a+s.weight*s.reps,0)});}});
-  const c=document.getElementById('chart'),ctx=c.getContext&&c.getContext('2d');
-  if(!ctx)return;
-  ctx.clearRect(0,0,c.width,c.height);
-  const txt=document.getElementById('progressText');
-  if(!pts.length){ctx.fillStyle='#9aa3af';ctx.font='26px sans-serif';ctx.fillText('עוד אין נתונים לתרגיל הזה',30,160);
-    txt.innerHTML='נקודת בסיס: <b>'+fmt(ex.seed)+' ק"ג</b> • מטרה '+ex.target+'×3';return;}
-  const vals=pts.map(p=>p.weight);let max=Math.max(...vals),min=Math.min(...vals);
-  if(max===min){max+=2.5;min=Math.max(0,min-2.5);}
-  ctx.strokeStyle='#2a2f3a';ctx.lineWidth=2;ctx.fillStyle='#9aa3af';ctx.font='22px sans-serif';
-  for(let i=0;i<3;i++){const y=40+i*120;ctx.beginPath();ctx.moveTo(40,y);ctx.lineTo(560,y);ctx.stroke();
-    ctx.fillText(fmt(max-(max-min)*(i/2))+' ק"ג',570,y+7);}
-  const X=i=>pts.length===1?300:60+(i/(pts.length-1))*480;
-  const Y=v=>280-((v-min)/(max-min))*240;
-  ctx.strokeStyle='#60a5fa';ctx.lineWidth=5;ctx.beginPath();
-  pts.forEach((p,i)=>i?ctx.lineTo(X(i),Y(p.weight)):ctx.moveTo(X(i),Y(p.weight)));ctx.stroke();
-  pts.forEach((p,i)=>{ctx.fillStyle='#60a5fa';ctx.beginPath();ctx.arc(X(i),Y(p.weight),9,0,7);ctx.fill();
-    ctx.fillStyle='#fff';ctx.font='22px sans-serif';ctx.fillText(fmt(p.weight),X(i)-16,Y(p.weight)-18);});
+  hist.forEach(w=>{const e=w.exercises.find(x=>x.id===progressExId);
+    if(e){const main=e.sets.filter(x=>!x.drop);
+      pts.push({date:w.date,weight:main.length?Math.max(...main.map(x=>x.weight)):0,
+        volume:e.sets.reduce((a,x)=>a+x.weight*x.reps,0)});}});
+  const prs=exIds.map(id=>({name:(ALL_EXERCISES[id]||{}).name||id,best:bestWeight(id)}))
+    .filter(x=>x.best>0).sort((a,b)=>b.best-a.best).slice(0,6);
+  const weeks=[];
+  for(let i=7;i>=0;i--){
+    const start=new Date();start.setHours(0,0,0,0);start.setDate(start.getDate()-start.getDay()-i*7);
+    const end=new Date(start);end.setDate(end.getDate()+7);
+    const vol=hist.filter(w=>{const d=new Date(w.date);return d>=start&&d<end;})
+      .reduce((sum,w)=>sum+w.exercises.reduce((a,e)=>a+e.sets.reduce((b,x)=>b+x.weight*x.reps,0),0),0);
+    weeks.push({label:start.toLocaleDateString('he-IL',{day:'numeric',month:'numeric'}),vol});
+  }
+  const maxVol=Math.max(...weeks.map(w=>w.vol),1);
+  let weights=[];try{weights=JSON.parse(localStorage.getItem('abfit_weights'))||[];}catch(e){}
+  let profile={};try{profile=JSON.parse(localStorage.getItem('abfit_profile')||'{}');}catch(e){}
   const first=pts[0],last=pts[pts.length-1],prev=pts[pts.length-2];
-  txt.innerHTML='<b>'+esc(ex.name)+'</b><br>משקל: '+fmt(first.weight)+' ← '+fmt(last.weight)+' ק"ג ('
-    +(last.weight-first.weight>=0?'+':'')+fmt(last.weight-first.weight)+') • '+pts.length+' אימונים<br>'
-    +'אימון אחרון ('+new Date(last.date).toLocaleDateString('he-IL')+'): '+last.reps+' חזרות בסטים הראשיים, נפח '+Math.round(last.volume).toLocaleString('he-IL')+' ק"ג'
-    +(prev?'<br>מול הקודם: משקל '+(last.weight-prev.weight>=0?'+':'')+fmt(last.weight-prev.weight)
-      +' ק"ג, נפח '+(last.volume-prev.volume>=0?'+':'')+Math.round(last.volume-prev.volume).toLocaleString('he-IL')+' ק"ג':'');
+  el.innerHTML=
+    '<div class="dashCard"><h3>תרגיל</h3>'
+    +'<select onchange="progressExId=this.value;drawChart()">'
+    +(exIds.length?exIds:['squat']).map(id=>'<option value="'+id+'"'+(id===progressExId?' selected':'')+'>'+esc((ALL_EXERCISES[id]||{}).name||id)+'</option>').join('')
+    +'</select>'
+    +(pts.length?svgLine(pts.map(x=>x.weight))
+      +'<p><b>'+esc(ex.name)+'</b>: '+fmt(first.weight)+' ← '+fmt(last.weight)+' ק״ג ('
+      +(last.weight-first.weight>=0?'+':'')+fmt(last.weight-first.weight)+') • '+pts.length+' אימונים'
+      +(prev?'<br>מול הקודם: '+(last.weight-prev.weight>=0?'+':'')+fmt(last.weight-prev.weight)+' ק״ג, נפח '
+        +(last.volume-prev.volume>=0?'+':'')+Math.round(last.volume-prev.volume).toLocaleString('he-IL')+' ק״ג':'')+'</p>'
+      :'<p class="dashSmall">עוד אין אימונים רשומים לתרגיל הזה. נקודת בסיס: '+fmt(ex.seed||0)+' ק״ג.</p>')
+    +'</div>'
+    +'<div class="dashCard"><h3>שיאים אישיים</h3>'
+    +(prs.length?prs.map(x=>'<div class="dashRow" style="padding:7px 0;border-bottom:1px solid rgba(255,255,255,.07)"><span>'+esc(x.name)+'</span><b>'+fmt(x.best)+' ק״ג</b></div>').join('')
+      :'<p class="dashSmall">השיאים יופיעו אחרי האימון הראשון.</p>')+'</div>'
+    +'<div class="dashCard"><h3>נפח שבועי</h3>'
+    +'<div style="display:flex;gap:6px;align-items:flex-end;height:90px;margin-top:10px">'
+    +weeks.map(w=>'<div style="flex:1;text-align:center"><div style="height:'+Math.max(3,Math.round(w.vol/maxVol*64))+'px;background:linear-gradient(180deg,#a78bfa,#7c3aed);border-radius:6px 6px 0 0"></div>'
+      +'<div class="dashSmall" style="font-size:10px;margin-top:4px">'+w.label+'</div></div>').join('')
+    +'</div><p class="dashSmall">סך ק״ג × חזרות בכל שבוע, 8 שבועות אחרונים.</p></div>'
+    +'<div class="dashCard"><h3>משקל גוף</h3>'
+    +(weights.length>=2?svgLine(weights.map(w=>w.weight),'#4ade80')
+      +'<p>'+fmt(weights[0].weight)+' ← '+fmt(weights[weights.length-1].weight)+' ק״ג'
+      +(profile.target?' • יעד '+fmt(profile.target)+' ק״ג':'')+'</p>'
+      :'<p class="dashSmall">עדכן משקל בפרופיל מדי פעם והגרף ייבנה כאן.'+(profile.weight?' נוכחי: '+fmt(profile.weight)+' ק״ג.':'')+'</p>')
+    +'</div>';
 }
 function download(name,content,type){
   const a=document.createElement('a');
