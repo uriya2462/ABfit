@@ -946,6 +946,7 @@ function render(){
       +'<h3>'+esc(ex.name)+'</h3><div class="dashSmall">'+(ex.sets||3)+' × '+ex.target
       +(best?' • שיא '+fmt(best)+' ק״ג':'')+'</div></div>'
       +'<button class="backBtn" onclick="toggleDetails(\''+ex.id+'\')">עוד</button></div>'
+      +(!last&&!editingId?'<div class="suggest">🎯 סט כיול: בחר משקל שמשאיר כ־2 חזרות בכיס בסוף הסט. קל מדי? עלה בסט הבא. קשה מדי? רד.</div>':'')
       +(last&&completed&&!editingId?'<div class="suggest">⬆️ השלמת את כל הסטים בפעם הקודמת, היום עולים ל־<b>'+fmt(sugg)+' ק״ג</b></div>':'')
       +'<div class="setGrid" style="color:#9aa3af;font-size:12px;margin-bottom:0"><span>סט</span><span style="text-align:center">קודם</span><span style="text-align:center">משקל</span><span style="text-align:center">חזרות</span><span style="text-align:center">בוצע</span></div>';
     let mainIdx=0;
@@ -1138,12 +1139,12 @@ function renderQuiz(){
     +opts.map(o=>'<button class="filterChip'+(String(quiz[key])===String(o)?' sel':'')+'" onclick="quizSet(\''+key+'\',\''+o+'\')">'+o+'</button>').join('')+'</div>';
   document.getElementById('bankOverlay').innerHTML=
    '<div class="bankHead"><h2>בניית תוכנית</h2><button class="backBtn" onclick="closeBank()">סגור ✕</button></div>'
-   +group('מה המטרה?','goal',['מסה','חיטוב','כוח','כושר כללי'])
-   +group('ניסיון','exp',['מתחיל','בינוני','מתקדם'])
+   +group('מה המטרה? (קובע חזרות ומנוחה)','goal',['מסה','חיטוב','כוח','כושר כללי'])
+   +group('ניסיון (קובע סטים ונפח)','exp',['מתחיל','בינוני','מתקדם'])
    +group('אימונים בשבוע','days',[2,3,4,5,6])
    +group('זמן לאימון (דקות)','mins',[30,45,60,90])
    +group('ציוד','equip',['חדר כושר מלא','דאמבלים בבית','משקל גוף'])
-   +'<label style="font-size:13px;color:#cbd5e1">מגבלות או פציעות (אופציונלי)</label>'
+   +'<label style="font-size:13px;color:#cbd5e1">מגבלות או פציעות (אופציונלי, נסנן תרגילים רלוונטיים)</label>'
    +'<input type="text" id="quizLimits" placeholder="למשל: כאב בכתף ימין">'
    +'<button class="startBtn" style="margin-top:14px" onclick="buildFromQuiz()">בנה לי תוכנית</button>'
    +'<div style="color:#9aa3af;font-size:12px;margin-top:10px;line-height:1.6">התוכנית היא נקודת פתיחה כללית, לא ייעוץ רפואי. אם יש כאב או פציעה, עצור והתייעץ עם איש מקצוע. אפשר לערוך כל תרגיל אחרי הבנייה.</div>';
@@ -1154,7 +1155,14 @@ function pickExercises(groups,count){
   let round=0;
   while(out.length<count&&round<6){
     groups.forEach(g=>{
-      const pool=allBank().filter(e=>e.group===g&&equipOk(e)&&!out.includes(e.id));
+      const lim=(document.getElementById('quizLimits')?.value||'');
+      const limOk=e=>{
+        if(/ברך|ברכיים/.test(lim)&&/סקוואט|לאנג|לחיצת רגליים|פשיטת ברכיים/.test(e.name))return false;
+        if(/כתף|כתפיים/.test(lim)&&/לחיצת כתפיים|הרחקת כתפיים|הרמת כתפיים|בנץ/.test(e.name))return false;
+        if(/גב תחתון|גב/.test(lim)&&/דדליפט|חתירה עם מוט|סקוואט/.test(e.name))return false;
+        if(/מרפק/.test(lim)&&/כפיפת מרפקים|פשיטת מרפקים|לחיצה צרפתית/.test(e.name))return false;
+        return true;};
+      const pool=allBank().filter(e=>e.group===g&&equipOk(e)&&limOk(e)&&!out.includes(e.id));
       if(pool[round]&&out.length<count)out.push(pool[round].id);
     });
     round++;
@@ -1163,7 +1171,12 @@ function pickExercises(groups,count){
 }
 function buildFromQuiz(){
   quiz.days=parseInt(quiz.days);quiz.mins=parseInt(quiz.mins);
-  const count=quiz.mins<=30?5:quiz.mins<=45?7:quiz.mins<=60?9:11;
+  let count=quiz.mins<=30?5:quiz.mins<=45?7:quiz.mins<=60?9:11;
+  if(quiz.exp==='מתחיל')count=Math.max(4,count-2);
+  if(quiz.exp==='מתקדם')count=Math.min(12,count+1);
+  const goalReps={'כוח':6,'מסה':10,'חיטוב':12,'כושר כללי':12}[quiz.goal]||12;
+  const goalRest={'כוח':120,'מסה':90,'חיטוב':60,'כושר כללי':60}[quiz.goal]||70;
+  const expSets=quiz.exp==='מתחיל'?2:quiz.exp==='מתקדם'?4:3;
   const splits={
     2:[['גוף מלא A',['רגליים','חזה','גב','כתפיים','יד קדמית','בטן']],['גוף מלא B',['רגליים','גב','חזה','יד אחורית','כתפיים','בטן']]],
     3:[['Push - דחיפה',['חזה','כתפיים','יד אחורית']],['Pull - משיכה',['גב','יד קדמית']],['Legs - רגליים',['רגליים','בטן']]],
@@ -1174,10 +1187,24 @@ function buildFromQuiz(){
   const daySets={2:[[0],[3]],3:[[0],[2],[4]],4:[[0,3],[1,4]],5:[[0],[1],[2],[3],[4]],6:[[0],[1],[2],[3],[4],[5]]};
   const defs=splits[quiz.days];
   if(state.history.length&&!confirm('בניית תוכנית חדשה תחליף את התוכנית הנוכחית. ההיסטוריה תישמר. להמשיך?'))return;
-  PROGRAM={name:'התוכנית שלי',workouts:defs.map((d,i)=>({id:'w'+Date.now()+'_'+i,name:d[0],days:daySets[quiz.days][i],exercises:pickExercises(d[1],count)}))};
+  PROGRAM={name:'התוכנית שלי',workouts:defs.map((d,i)=>{
+    const exs=pickExercises(d[1],count);const dosing={};
+    exs.forEach(id=>{const e=bankById(id);dosing[id]={sets:expSets,target:e.group==='בטן'?15:goalReps};});
+    return {id:'w'+Date.now()+'_'+i,name:d[0],days:daySets[quiz.days][i],exercises:exs,dosing};
+  })};
   saveProgram();
+  const ts=timerSettings();ts.def=goalRest;localStorage.setItem('abfit_timer',JSON.stringify(ts));
+  const lim=document.getElementById('quizLimits')?.value.trim();
   const rec=recommendedWorkout();current=rec.id;draft=blankDraft(current);editingId=null;
   document.getElementById('workoutDate').value=draft.date;saveDraft();render();closeBank();showScreen('program');
+  document.getElementById('summaryBox').innerHTML='<div style="font-size:40px">🎯</div><h2>התוכנית מוכנה</h2>'
+    +'<div style="color:#ddd6fe;line-height:1.8;text-align:right">לפי מה שסיפרת: מטרה <b>'+esc(quiz.goal)+'</b>, ניסיון <b>'+esc(quiz.exp)+'</b>, '
+    +'<b>'+quiz.days+' אימונים בשבוע</b>, כ־<b>'+quiz.mins+' דקות</b>, ציוד: <b>'+esc(quiz.equip)+'</b>'
+    +(lim?'<br>מגבלה שציינת: <b>'+esc(lim)+'</b>, סיננו תרגילים רלוונטיים.':'')
+    +'<br>לכן: '+expSets+' סטים לתרגיל, יעד '+goalReps+' חזרות, מנוחה '+goalRest+' שניות.'
+    +'<br>באימון הראשון כל תרגיל מתחיל בסט כיול: בחר משקל שמשאיר כ־2 חזרות בכיס.</div>'
+    +'<button class="startBtn" style="margin-top:12px" onclick="document.getElementById(\'summaryOverlay\').style.display=\'none\'">יאללה</button>';
+  document.getElementById('summaryOverlay').style.display='flex';
 }
 
 function profile(){
