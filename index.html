@@ -775,7 +775,18 @@ function toggleDone(exId,idx,btn){
   const s=draft.exercises[exId].sets[idx];s.done=!s.done;
   btn.classList.toggle('on',s.done);btn.textContent=s.done?'✓':'○';
   if(s.done){btn.classList.remove('pop');void btn.offsetWidth;btn.classList.add('pop');
-    if(navigator.vibrate)navigator.vibrate(35);}
+    if(navigator.vibrate)navigator.vibrate(35);
+    const best=bestWeight(exId);
+    if(!s.drop&&best>0&&s.weight>best&&!editingId){
+      btn.textContent='🏆';btn.title='שיא חדש';
+      if(navigator.vibrate)navigator.vibrate([60,40,60]);
+      const cardEl=document.getElementById('card-'+exId);
+      if(cardEl&&!cardEl.querySelector('.prFlag')){
+        const f=document.createElement('div');f.className='suggest prFlag';
+        f.textContent='🏆 שיא חדש: '+fmt(s.weight)+' ק״ג';
+        cardEl.insertBefore(f,cardEl.children[1]||null);
+      }
+    }}
   const card=document.getElementById('card-'+exId);
   const main=draft.exercises[exId].sets.filter(x=>!x.drop);
   card.classList.toggle('doneCard',main.every(x=>x.done));
@@ -1025,11 +1036,25 @@ function finishWorkout(){
     +'<div class="stat"><b>'+Math.round(vol).toLocaleString('he-IL')+'</b><span>נפח ק"ג</span></div></div>'
     +(prs.length?'<div class="suggest">🏆 שיא חדש: '+prs.map(esc).join(', ')+'</div>':'')
     +'<div style="color:#cbd5e1;margin:10px 0">האימון הבא מוכן: '+esc(workoutName(next))+'</div>'
-    +'<button class="startBtn" onclick="closeSummary()">סגור</button>';
+    +'<button class="bigBtn" onclick="shareSummary()">שתף סיכום</button>'
+    +'<button class="startBtn" style="margin-top:8px" onclick="closeSummary()">סגור</button>';
+  window._lastSummary={name:record.name,date:dateObj,exercises,vol,setsCount,prs};
   document.getElementById('summaryOverlay').style.display='flex';
   if(prs.length&&!wasEditing)launchConfetti();
 }
 
+async function shareSummary(){
+  const s=window._lastSummary;if(!s)return;
+  const lines=['💪 '+s.name+' • '+s.date.toLocaleDateString('he-IL'),
+    s.exercises.length+' תרגילים • '+s.setsCount+' סטים • נפח '+Math.round(s.vol).toLocaleString('he-IL')+' ק״ג'];
+  if(s.prs.length)lines.push('🏆 שיא חדש: '+s.prs.join(', '));
+  s.exercises.forEach(e=>lines.push('• '+e.name+': '+e.sets.map(x=>(x.drop?'דרופ ':'')+fmt(x.weight)+'×'+x.reps).join(' • ')));
+  const text=lines.join('\n');
+  try{
+    if(navigator.share){await navigator.share({title:'ABfit',text});}
+    else{await navigator.clipboard.writeText(text);alert('הסיכום הועתק. אפשר להדביק בכל מקום.');}
+  }catch(e){}
+}
 function closeSummary(){
   document.getElementById('summaryOverlay').style.display='none';
   showScreen('home');
