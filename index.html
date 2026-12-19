@@ -354,9 +354,9 @@ canvas{width:100%;height:160px;background:rgba(255,255,255,.08);border:1px solid
 
 <script>
 (function(){
-  if(!localStorage.getItem('abfit_fresh_v35')){
+  if(!localStorage.getItem('abfit_fresh_v36')){
     Object.keys(localStorage).filter(k=>k.startsWith('abfit_')||k.startsWith('gym_')).forEach(k=>localStorage.removeItem(k));
-    localStorage.setItem('abfit_fresh_v35','1');
+    localStorage.setItem('abfit_fresh_v36','1');
   }
 })();
 let WORKOUTS={
@@ -391,15 +391,10 @@ function customExercises(){try{return JSON.parse(localStorage.getItem('abfit_cus
 function allBank(){return [...BANK,...customExercises()];}
 function bankById(id){return allBank().find(e=>e.id===id);}
 const DAY_NAMES=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
-function defaultProgram(){
-  let plan=null;try{plan=JSON.parse(localStorage.getItem('abfit_plan'));}catch(e){}
-  return {name:'התוכנית שלי',workouts:[
-    {id:'wA',name:'אימון A',days:[0,3],exercises:(plan&&plan.A)||WORKOUTS.A.map(e=>e.id)},
-    {id:'wB',name:'אימון B',days:[1,4],exercises:(plan&&plan.B)||WORKOUTS.B.map(e=>e.id)}]};
-}
+function defaultProgram(){return {name:'התוכנית שלי',workouts:[]};}
 function loadProgram(){
   try{const pr=JSON.parse(localStorage.getItem('abfit_program'));
-    if(pr&&Array.isArray(pr.workouts)&&pr.workouts.length)return pr;}catch(e){}
+    if(pr&&Array.isArray(pr.workouts))return pr;}catch(e){}
   return defaultProgram();
 }
 let PROGRAM=loadProgram();
@@ -597,7 +592,7 @@ function addCustom(){
 }
 
 let state=loadState();
-let current='wA', editingId=null, draft=null;
+let current=(PROGRAM.workouts[0]||{}).id||null, editingId=null, draft=null;
 let timerInt=null,timerLeft=0,timerTotal=0,advanceTimer=null;
 
 function loadState(){
@@ -624,7 +619,7 @@ function suggestedWeight(ex,last){
 }
 function blankDraft(type){
   const exercises={};
-  WORKOUTS[type].forEach(ex=>{
+  (WORKOUTS[type]||[]).forEach(ex=>{
     const last=lastExercise(type,ex.id,editingId);
     const w=suggestedWeight(ex,last);
     const lastMain=last?last.ex.sets.filter(s=>!s.drop):[];
@@ -643,7 +638,7 @@ function loadDraft(){
   try{const d=JSON.parse(localStorage.getItem('gym_v5_draft'));
     if(d&&d.draft){if(d.draft.type==='A')d.draft.type='wA';if(d.draft.type==='B')d.draft.type='wB';if(WORKOUTS[d.draft.type]){draft=d.draft;editingId=d.editingId||null;current=draft.type;return;}}
   }catch(e){}
-  draft=blankDraft(PROGRAM.workouts[0].id);
+  draft=blankDraft((PROGRAM.workouts[0]||{}).id||null);
 }
 function switchTab(t){
   if(editingId&&t!==current&&!confirm('אתה עורך את '+workoutName(current)+'. לעבור ל'+workoutName(t)+' ולבטל את העריכה?'))return;
@@ -831,6 +826,7 @@ function workoutMeta(type){
   return groups;
 }
 function recommendedWorkout(){
+  if(!PROGRAM.workouts.length)return{id:null,today:false};
   const day=new Date().getDay();
   const today=PROGRAM.workouts.find(w=>w.days.includes(day));
   if(today)return{id:today.id,today:true};
@@ -882,6 +878,15 @@ function flipWeight(el){
   setTimeout(()=>{f.style.display=showBack?'none':'block';b.style.display=showBack?'block':'none';el.style.transform='rotateY(0deg)';},180);
 }
 function renderHome(){
+  if(!PROGRAM.workouts.length){
+    document.getElementById('homeContent').innerHTML='<div class="greet">ברוך הבא ל־ABfit</div>'
+      +'<div class="dashCard" style="text-align:center;padding:28px 18px"><div style="font-size:40px">💪</div>'
+      +'<h3 style="margin:10px 0 6px">עדיין אין לך תוכנית</h3>'
+      +'<div class="dashSmall" style="margin-bottom:16px">בנה תוכנית לפי שאלון קצר, או בנה אימון בעצמך מהבנק.</div>'
+      +'<button class="startBtn" onclick="openQuiz()">בנה לי תוכנית לפי שאלון</button>'
+      +'<button class="altBtn" style="margin-top:10px" onclick="showScreen(\'program\')">אני בונה בעצמי מהבנק</button></div>';
+    renderMusic();return;
+  }
   const rec=recommendedWorkout();
   const inProgress=draft&&Object.values(draft.exercises).some(e=>e.sets.some(s=>s.done));
   const main=workoutById(inProgress?draft.type:rec.id)||PROGRAM.workouts[0];
@@ -947,6 +952,7 @@ function renderHome(){
 }
 function toggleDetails(id){document.getElementById('details-'+id).classList.toggle('on');}
 function render(){
+  if(!current||!WORKOUTS[current]){document.getElementById('list').innerHTML='';return;}
   document.getElementById('dateStr').textContent=new Date().toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'});
   document.getElementById('workoutTitle').textContent=workoutName(current);
   document.getElementById('nextHint').innerHTML='';
