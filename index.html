@@ -172,6 +172,26 @@ canvas{width:100%;height:160px;background:rgba(255,255,255,.08);border:1px solid
 .bankCount{display:flex;justify-content:space-between;align-items:center;margin:14px 0 2px}
 .bankCount b{font-size:17px}.bankCount span{color:#9aa3af;font-size:13px;display:block}
 .sortBtn{background:none;border:0;color:#c4b5fd;font-weight:900;font-size:15px;cursor:pointer}
+
+:root{--accent:#7c3aed;--accent2:#a78bfa;--glass:rgba(255,255,255,.07);--stroke:rgba(255,255,255,.14);--muted:#9aa3af;--radius:20px}
+.dashCard{background:var(--glass);border:1px solid var(--stroke);border-radius:var(--radius);padding:16px;margin-bottom:12px;backdrop-filter:blur(14px) saturate(1.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 12px 30px rgba(0,0,0,.28)}
+.dashCard h3{margin:0 0 4px;font-size:17px}.dashCard p{margin:0;color:#cbd5e1;font-size:14px;line-height:1.55}
+.dashGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.dashStat b{font-size:27px;display:block}.dashStat span{color:var(--muted);font-size:13px}
+.dashBar{height:7px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden;margin-top:10px}
+.dashBar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px}
+.dashRow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.dashSmall{color:var(--muted);font-size:13px}
+.prLine{color:#fbbf24;font-weight:900;margin-top:8px!important}
+.greet{font-size:26px;font-weight:900;margin:2px 0 14px}
+.burgerBtn{position:fixed;top:14px;left:14px;z-index:20;width:44px;height:44px;border-radius:14px;border:1px solid var(--stroke);background:rgba(20,16,36,.72);backdrop-filter:blur(12px);color:#fff;font-size:19px;cursor:pointer}
+.drawerWrap{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:60;display:none}
+.drawerWrap.on{display:block}
+.drawerPanel{position:absolute;top:0;right:0;bottom:0;width:min(78vw,320px);background:rgba(18,16,28,.96);backdrop-filter:blur(18px);border-left:1px solid var(--stroke);padding:22px 18px;overflow:auto}
+.drawerPanel h3{margin:0 0 6px;font-size:20px}
+.drawerItem{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.08);color:#fff;padding:15px 2px;font-size:16px;font-weight:700;cursor:pointer;text-align:right}
+.drawerItem span{color:var(--muted);font-size:13px;font-weight:600}
+.bottomNav button{font-size:15px;font-weight:900}
 .backBtns{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
 .backBtns button{padding:10px 4px;border-radius:11px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;font-weight:800;font-size:13px}
 
@@ -181,6 +201,17 @@ canvas{width:100%;height:160px;background:rgba(255,255,255,.08);border:1px solid
 <div class="heroGlow"></div>
 <h1 class="logo">AB<span>fit</span></h1>
 <div class="sub" id="dateStr"></div>
+<button class="burgerBtn" onclick="toggleDrawer(true)" aria-label="תפריט">☰</button>
+<div class="drawerWrap" id="drawerWrap" onclick="toggleDrawer(false)"><div class="drawerPanel" onclick="event.stopPropagation()">
+<h3 id="drawerName">התפריט שלי</h3>
+<button class="drawerItem" onclick="drawerGo('backup')">פרופיל ומשקל גוף <span>‹</span></button>
+<button class="drawerItem" onclick="drawerGo('backup')">פלייליסט <span>‹</span></button>
+<button class="drawerItem" onclick="drawerGo('backup')">טיימר וניווט <span>‹</span></button>
+<button class="drawerItem" onclick="drawerGo('history')">היסטוריית אימונים <span>‹</span></button>
+<button class="drawerItem" onclick="toggleDrawer(false);openQuiz()">שאלון תוכנית חדשה <span>‹</span></button>
+<button class="drawerItem" onclick="drawerGo('backup')">גיבוי ושחזור <span>‹</span></button>
+<button class="drawerItem" style="color:#fca5a5" onclick="drawerGo('backup')">איפוס נתונים <span>‹</span></button>
+</div></div>
 
 <section id="screen-home" class="screen active">
   <div id="homeContent"></div>
@@ -228,6 +259,7 @@ canvas{width:100%;height:160px;background:rgba(255,255,255,.08);border:1px solid
 </section>
 
 <section id="screen-progress" class="screen">
+  <button class="bigBtn" onclick="showScreen('history')">היסטוריית אימונים מלאה</button>
   <select id="chartSelect" onchange="drawChart()"></select>
   <div style="height:12px"></div>
   <canvas id="chart" width="680" height="320"></canvas>
@@ -297,11 +329,9 @@ canvas{width:100%;height:160px;background:rgba(255,255,255,.08);border:1px solid
 <div class="summaryOverlay" id="summaryOverlay"><div class="card summaryBox" id="summaryBox"></div></div>
 <button class="musicFab" id="musicFab" aria-label="פתח את הפלייליסט שלי"></button>
 <nav class="bottomNav" id="bottomNav"><div class="navPill" id="navPill"></div>
-  <button id="nav-home" onclick="showScreen('home')" aria-label="בית" style="font-size:19px">⌂</button>
-  <button id="nav-workout" onclick="showScreen('workout')">אימון</button>
-  <button id="nav-history" onclick="showScreen('history')">היסטוריה</button>
+  <button id="nav-home" onclick="showScreen('home')">היום</button>
   <button id="nav-program" onclick="showScreen('program')">תוכנית</button>
-  <button id="nav-backup" onclick="showScreen('backup')" aria-label="הגדרות" style="font-size:19px">⚙</button>
+  <button id="nav-progress" onclick="showScreen('progress')">התקדמות</button>
 </nav>
 
 <script>
@@ -680,12 +710,16 @@ function updateMusicFab(screen){
     fab.style.display='flex';
   }else fab.style.display='none';
 }
+function toggleDrawer(o){document.getElementById('drawerWrap').classList.toggle('on',o);
+  try{const pr=JSON.parse(localStorage.getItem('abfit_profile')||'{}');if(pr.name)document.getElementById('drawerName').textContent=pr.name;}catch(e){}}
+function drawerGo(screen){toggleDrawer(false);showScreen(screen);}
 function showScreen(name,fromPop){if(!fromPop&&name!==currentScreen)navPush();currentScreen=name;
   ['home','workout','program','history','progress','backup'].forEach(s=>{
     document.getElementById('screen-'+s).classList.toggle('active',s===name);
     const nav=document.getElementById('nav-'+s);if(nav)nav.classList.toggle('active',s===name);
   });
   document.getElementById('finishBtn').style.display=name==='workout'?'block':'none';
+  document.getElementById('bottomNav').style.display=name==='workout'?'none':'flex';
   localStorage.setItem('abfit_last_screen',name);
   localStorage.setItem('abfit_last_day',new Date().toISOString().slice(0,10));
   if(name==='home')renderHome();
@@ -804,24 +838,55 @@ function workoutChips(id){
 function renderHome(){
   const rec=recommendedWorkout();
   const inProgress=draft&&Object.values(draft.exercises).some(e=>e.sets.some(s=>s.done));
-  const mainId=inProgress?draft.type:rec.id;
-  const card=(w,big)=>{
-    return '<div class="card homeCard" onclick="startWorkout(\''+w.id+'\')">'
-      +(big?'<div style="text-align:center"><span class="todayBadge">'+(inProgress?'ממשיכים מאיפה שעצרת':rec.today?'היום':'האימון הבא')+'</span></div>':'')
-      +'<div class="iconCircle">'+lineIcon('dumbbell')+'</div>'
-      +'<h2>'+esc(w.name)+'</h2>'
-      +'<div class="chips">'+workoutChips(w.id)+'</div>'
-      +'<button class="startBtn">'+(inProgress&&draft.type===w.id?'המשך אימון':'התחל אימון')+'</button></div>';
-  };
-  const main=workoutById(mainId)||PROGRAM.workouts[0];
-  const others=PROGRAM.workouts.filter(w=>w.id!==main.id);
-  document.getElementById('homeContent').innerHTML=card(main,true)
-    +others.map(w=>card(w,false)).join('')
-    +'<button class="bigBtn" onclick="showScreen(\'program\')">התוכנית שלי • עריכה ובנייה</button>';
+  const main=workoutById(inProgress?draft.type:rec.id)||PROGRAM.workouts[0];
+  const groups=[...new Set((WORKOUTS[main.id]||[]).map(e=>e.group.replace(/^[^א-ת]+/,'')))];
   const weekStart=new Date();weekStart.setHours(0,0,0,0);weekStart.setDate(weekStart.getDate()-weekStart.getDay());
   const count=state.history.filter(w=>new Date(w.date)>=weekStart).length;
   const planned=PROGRAM.workouts.reduce((a,w)=>a+w.days.length,0)||4;
-  document.getElementById('weekLine').innerHTML='<b>'+count+' אימונים השבוע</b>'+(count>=planned?' • שבוע מלא, כל הכבוד!':' מתוך '+planned);
+  let profile={};try{profile=JSON.parse(localStorage.getItem('abfit_profile')||'{}');}catch(e){}
+  const weights=JSON.parse(localStorage.getItem('abfit_weights')||'[]');
+  const curW=weights.length?weights[weights.length-1].weight:profile.weight;
+  const targetW=profile.target;
+  const hist=sortedHistory();const last=hist[hist.length-1];
+  let lastHtml='';
+  if(last){
+    const vol=last.exercises.reduce((sum,e)=>sum+e.sets.reduce((a,x)=>a+x.weight*x.reps,0),0);
+    const before=hist.slice(0,-1);
+    const prs=last.exercises.filter(e=>{
+      const bestBefore=Math.max(0,...before.flatMap(w=>w.exercises.filter(x=>x.id===e.id).flatMap(x=>x.sets.filter(y=>!y.drop).map(y=>y.weight))));
+      const bestNow=Math.max(0,...e.sets.filter(y=>!y.drop).map(y=>y.weight));
+      return bestNow>bestBefore&&bestBefore>0;
+    }).map(e=>e.name+' '+fmt(Math.max(...e.sets.filter(y=>!y.drop).map(y=>y.weight)))+' ק״ג');
+    lastHtml='<div class="dashCard"><div class="dashRow"><h3>האימון האחרון</h3><span class="dashSmall">'
+      +new Date(last.date).toLocaleDateString('he-IL',{weekday:'long'})+', '+esc(last.name||workoutName(last.type))+'</span></div>'
+      +'<p>'+last.exercises.length+' תרגילים • נפח '+Math.round(vol).toLocaleString('he-IL')+' ק״ג</p>'
+      +(prs.length?'<p class="prLine">שיא חדש: '+esc(prs.join(' • '))+'</p>':'')+'</div>';
+  }
+  let insight='';
+  for(const ex of (WORKOUTS[main.id]||[])){
+    const l=lastExercise(main.id,ex.id,null);
+    if(!l)continue;
+    const m=l.ex.sets.filter(x=>!x.drop);
+    if(m.length>=(ex.sets||3)&&m.every(x=>x.reps>=ex.target)){
+      insight='<div class="dashCard"><div class="dashRow"><h3>מוכן לעלות משקל</h3><span class="dashSmall">באימון הזה</span></div>'
+        +'<p>'+esc(ex.name)+': סיימת '+fmt(m[0].weight)+' ק״ג בכל הסטים, היום מנסים '+fmt(m[0].weight+ex.inc)+' ק״ג.</p></div>';
+      break;
+    }
+  }
+  const pctW=(curW&&targetW)?Math.max(4,Math.min(100,Math.round(100*(1-Math.abs(curW-targetW)/Math.max(curW,targetW))))):0;
+  document.getElementById('homeContent').innerHTML=
+    '<div class="greet">שלום'+(profile.name?' '+esc(profile.name):'')+'</div>'
+    +'<div class="dashCard"><div class="dashRow"><h3>'+(inProgress?'ממשיכים: ':'האימון הבא: ')+esc(main.name)+'</h3>'
+    +'<span class="dashSmall">'+(inProgress?'באמצע אימון':rec.today?'היום':'יום מנוחה היום')+'</span></div>'
+    +'<p>'+esc(groups.join(' • '))+'<br>'+(WORKOUTS[main.id]||[]).length+' תרגילים</p>'
+    +'<button class="startBtn" style="margin-top:12px" onclick="startWorkout(\''+main.id+'\')">'+(inProgress?'המשך אימון':'התחל אימון')+'</button></div>'
+    +'<div class="dashGrid">'
+    +'<div class="dashCard dashStat" style="margin:0"><b>'+count+'/'+planned+'</b><span>אימונים השבוע</span>'
+    +'<div class="dashBar"><i style="width:'+Math.min(100,Math.round(100*count/planned))+'%"></i></div></div>'
+    +'<div class="dashCard dashStat" style="margin:0"><b>'+(curW?fmt(curW):'—')+'</b><span>ק״ג'+(targetW?' • יעד '+fmt(targetW):' • משקל גוף')+'</span>'
+    +(curW&&targetW?'<div class="dashBar"><i style="width:'+pctW+'%"></i></div>':'')+'</div></div>'
+    +lastHtml+insight;
+  document.getElementById('weekLine').innerHTML='';
   renderMusic();
 }
 function render(){
