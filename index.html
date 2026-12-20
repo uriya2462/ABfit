@@ -220,7 +220,11 @@ canvas{width:100%;height:160px;background:rgba(255,255,255,.08);border:1px solid
 .setGrid .ctrl button{width:18px;font-size:15px}
 .setGrid .ctrl input{min-width:0;width:100%;font-size:13px;padding:0}
 .prevSet{font-size:11px}
-.editBanner{background:linear-gradient(135deg,#f59e0b,#f97316);color:#1a1000;border:2px solid #fbbf24;border-radius:16px;padding:14px;font-size:17px;font-weight:900;box-shadow:0 10px 26px rgba(245,158,11,.35)}
+.editBanner{position:sticky;top:8px;z-index:15;backdrop-filter:blur(10px);background:rgba(60,40,5,.82);color:#fbbf24;border:1px solid rgba(251,191,36,.65);border-radius:12px;padding:8px 10px;font-size:13px;font-weight:800;box-shadow:none;display:none;align-items:center;justify-content:space-between;gap:8px;text-align:right}
+.editBanner button{flex:none;background:rgba(251,191,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.5);border-radius:8px;padding:4px 9px;font-size:12px;font-weight:800}
+body{overflow-x:hidden}
+.workoutHead{flex-wrap:wrap;gap:8px}
+.workoutHead h2{font-size:20px}
 body.editingMode .exCard{border:2px solid rgba(245,158,11,.85)!important;box-shadow:0 0 0 1px rgba(245,158,11,.45),0 12px 30px rgba(0,0,0,.28)}
 body.editingMode .workoutHead h2{color:#fbbf24}
 .setList{background:var(--glass);border:1px solid var(--stroke);border-radius:20px;overflow:hidden;margin-bottom:12px;backdrop-filter:blur(14px)}
@@ -1133,10 +1137,10 @@ function render(){
   const eb=document.getElementById('editBanner');
   if(editingId){
     const ed=draft&&draft.date?new Date(draft.date+'T12:00:00').toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'';
-    eb.innerHTML='✏️ עריכת אימון'+(ed?' • '+ed:'')+' <button onclick="cancelEdit()">בטל עריכה</button>';
+    eb.innerHTML='<span>✏️ עריכת אימון'+(ed?' • '+ed:'')+'</span><button onclick="cancelEdit()">בטל עריכה</button>';
     eb.style.display='block';
   }else eb.style.display='none';
-  document.getElementById('workoutTitle').textContent=(editingId?'עריכת אימון: ':'')+workoutName(current);
+  document.getElementById('workoutTitle').textContent=workoutName(current);
   document.getElementById('nextHint').innerHTML='';
   let html='';
   WORKOUTS[current].forEach((ex,exIdx)=>{
@@ -1525,7 +1529,7 @@ function editWorkout(id){
   });
   document.getElementById('workoutDate').value=draft.date;
   document.getElementById('bodyWeight').value=draft.bodyWeight;
-  document.getElementById('editBanner').style.display='block';
+  document.getElementById('editBanner').style.display='flex';
   document.getElementById('finishBtn').textContent='💾 שמור שינויים';
   document.getElementById('finishBtn').classList.add('editing');
   saveDraft();showScreen('workout');render();
@@ -1746,7 +1750,7 @@ loadDraft();
 document.getElementById('workoutDate').value=draft.date||new Date().toISOString().slice(0,10);
 document.getElementById('bodyWeight').value=draft.bodyWeight||'';
 if(editingId){
-  document.getElementById('editBanner').style.display='block';
+  document.getElementById('editBanner').style.display='flex';
   document.getElementById('finishBtn').textContent='💾 שמור שינויים';
   document.getElementById('finishBtn').classList.add('editing');
 }
