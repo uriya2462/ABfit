@@ -213,6 +213,77 @@ canvas{width:100%;height:160px;background:rgba(255,255,255,.08);border:1px solid
 .backBtns{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
 .backBtns button{padding:10px 4px;border-radius:11px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;font-weight:800;font-size:13px}
 
+
+/* v46 settings, themes, edit mode, set grid fit */
+.setGrid{grid-template-columns:24px 38px 1.3fr .85fr 42px;gap:4px}
+.setGrid .ctrl{gap:1px;padding:2px}
+.setGrid .ctrl button{width:18px;font-size:15px}
+.setGrid .ctrl input{min-width:0;width:100%;font-size:13px;padding:0}
+.prevSet{font-size:11px}
+.editBanner{background:linear-gradient(135deg,#f59e0b,#f97316);color:#1a1000;border:2px solid #fbbf24;border-radius:16px;padding:14px;font-size:17px;font-weight:900;box-shadow:0 10px 26px rgba(245,158,11,.35)}
+body.editingMode .exCard{border:2px solid rgba(245,158,11,.85)!important;box-shadow:0 0 0 1px rgba(245,158,11,.45),0 12px 30px rgba(0,0,0,.28)}
+body.editingMode .workoutHead h2{color:#fbbf24}
+.setList{background:var(--glass);border:1px solid var(--stroke);border-radius:20px;overflow:hidden;margin-bottom:12px;backdrop-filter:blur(14px)}
+.setRow{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-bottom:1px solid var(--stroke);color:inherit;padding:16px;font-size:16px;font-weight:800;cursor:pointer;text-align:right}
+.setRow:last-child{border-bottom:0}
+.setRow .setIcon{width:38px;height:38px;border-radius:12px;background:rgba(124,58,237,.22);display:flex;align-items:center;justify-content:center;font-size:19px;flex:0 0 38px}
+.setRow .setTxt{flex:1}.setRow small{display:block;color:var(--muted);font-size:12px;font-weight:600;margin-top:2px}
+.setRow .chev{color:var(--muted);font-size:20px}
+.setRow.dangerRow{color:#fca5a5}
+.setPage{display:none}.setPage.on{display:block}
+.setHead{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.setHead h2{margin:0;font-size:23px}
+.switchRow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0}
+.switchRow b{font-size:16px}.switchRow small{display:block;color:var(--muted);margin-top:3px;line-height:1.5}
+.switch{position:relative;width:56px;height:32px;flex:0 0 56px}
+.switch input{opacity:0;width:0;height:0}
+.switch i{position:absolute;inset:0;background:rgba(255,255,255,.18);border:1px solid var(--stroke);border-radius:99px;transition:.25s;cursor:pointer}
+.switch i:before{content:'';position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:3px;right:4px;transition:.25s}
+.switch input:checked+i{background:var(--accent)}
+.switch input:checked+i:before{transform:translateX(-24px)}
+.segRow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.segBtn{padding:13px;border-radius:13px;border:1px solid var(--stroke);background:rgba(255,255,255,.07);color:inherit;font-weight:900;font-size:15px;cursor:pointer}
+.segBtn.sel{background:var(--accent);color:#fff;border-color:var(--accent2)}
+.swatchRow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.swatch{border:2px solid transparent;background:none;color:inherit;cursor:pointer;font-weight:800;font-size:13px}
+.swatch i{display:block;width:52px;height:52px;border-radius:50%;margin:0 auto 7px;border:2px solid rgba(255,255,255,.35)}
+.swatch.sel{border-color:var(--accent2);border-radius:16px;padding:6px 0}
+.timerBar.mini{touch-action:none}
+.startBtn{background:linear-gradient(135deg,var(--accent2),var(--accent))}
+.doneBtn.on,.filterChip.sel,.noteRow button.sel,.editBtn{background:var(--accent)}
+.logo span,.group,.targetLine,.sortBtn{color:var(--accent2)}
+.progressTop div,.dashBar i{background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.navPill{background:linear-gradient(135deg,var(--accent2),var(--accent));opacity:.75}
+.bottomNav button.active{color:var(--accent2)}
+.suggest{border-color:var(--accent2)}
+body[data-mode="light"]{background:#eef0f7;background-image:linear-gradient(160deg,#f7f8ff,#e9e6fb 50%,#eef0f7);color:#171423}
+body[data-mode="light"] .heroGlow{opacity:.35}
+body[data-mode="light"] .dashCard,body[data-mode="light"] .card,body[data-mode="light"] .musicCard,body[data-mode="light"] .histItem,body[data-mode="light"] .stat,body[data-mode="light"] .dateBox,body[data-mode="light"] .nextHint{background:rgba(255,255,255,.78);border-color:rgba(30,25,60,.14);color:#171423;box-shadow:0 12px 30px rgba(60,50,120,.14)}
+body[data-mode="light"] .dashCard p,body[data-mode="light"] .prev,body[data-mode="light"] .howBox,body[data-mode="light"] .histDetails{color:#3d3854}
+body[data-mode="light"] .prev,body[data-mode="light"] .howBox{background:rgba(30,25,60,.06)}
+body[data-mode="light"] input[type=text],body[data-mode="light"] input[type=date],body[data-mode="light"] input[type=number].wide,body[data-mode="light"] select{background:rgba(255,255,255,.9);border-color:rgba(30,25,60,.2);color:#171423}
+body[data-mode="light"] .ctrl{background:rgba(30,25,60,.08)}
+body[data-mode="light"] .ctrl button{background:rgba(255,255,255,.85);color:#171423}
+body[data-mode="light"] .ctrl input{color:#171423}
+body[data-mode="light"] .doneBtn{background:rgba(255,255,255,.8);color:#6b7280;border-color:rgba(30,25,60,.25)}
+body[data-mode="light"] .doneBtn.on{background:var(--accent);color:#fff}
+body[data-mode="light"] .backBtn,body[data-mode="light"] .bigBtn,body[data-mode="light"] .tabs button,body[data-mode="light"] .backBtns button,body[data-mode="light"] .noteRow button,body[data-mode="light"] .timerBtns button{background:rgba(255,255,255,.75);border-color:rgba(30,25,60,.18);color:#171423}
+body[data-mode="light"] .bottomNav{background:rgba(255,255,255,.82);border-top-color:rgba(30,25,60,.12)}
+body[data-mode="light"] .burgerBtn,body[data-mode="light"] .musicFab{background:rgba(255,255,255,.85);color:#171423;border-color:rgba(30,25,60,.15)}
+body[data-mode="light"] .drawerPanel{background:rgba(250,250,255,.97);color:#171423}
+body[data-mode="light"] .drawerItem{color:#171423;border-bottom-color:rgba(30,25,60,.1)}
+body[data-mode="light"] .chip{background:rgba(255,255,255,.7);border-color:rgba(30,25,60,.15);color:#3d3854}
+body[data-mode="light"] .setLabel,body[data-mode="light"] .prevSet,body[data-mode="light"] .sub{color:#6b7280}
+body[data-mode="light"] .bankOverlay{background:#f2f2f8;color:#171423}
+body[data-mode="light"] .bankSearch{background:#fff;color:#171423}
+body[data-mode="light"] .bankRow{border-bottom-color:rgba(30,25,60,.1)}
+body[data-mode="light"] .bankRow small{color:#6b7280}
+body[data-mode="light"] .muscleCell{color:#171423}
+body[data-mode="light"] .timerBar{background:rgba(255,255,255,.92);color:#171423}
+body[data-mode="light"] .suggest{background:rgba(124,58,237,.1);color:#2e1065}
+body[data-mode="light"] .dropBtn{color:#6b7280;border-color:rgba(30,25,60,.3)}
+body[data-mode="light"] .segBtn{background:rgba(255,255,255,.7)}
+body[data-mode="light"] .switch i{background:rgba(30,25,60,.18)}
 </style>
 </head>
 <body>
@@ -222,13 +293,13 @@ canvas{width:100%;height:160px;background:rgba(255,255,255,.08);border:1px solid
 <button class="burgerBtn" onclick="toggleDrawer(true)" aria-label="תפריט">☰</button>
 <div class="drawerWrap" id="drawerWrap" onclick="toggleDrawer(false)"><div class="drawerPanel" onclick="event.stopPropagation()">
 <h3 id="drawerName">התפריט שלי</h3>
-<button class="drawerItem" onclick="drawerGo('backup')">פרופיל ומשקל גוף <span>‹</span></button>
-<button class="drawerItem" onclick="drawerGo('backup')">פלייליסט <span>‹</span></button>
-<button class="drawerItem" onclick="drawerGo('backup')">טיימר וניווט <span>‹</span></button>
+<button class="drawerItem" onclick="drawerGo('backup','profile')">פרופיל ומשקל גוף <span>‹</span></button>
+<button class="drawerItem" onclick="drawerGo('backup','music')">פלייליסט <span>‹</span></button>
+<button class="drawerItem" onclick="drawerGo('backup','workout')">טיימר ואימון <span>‹</span></button>
 <button class="drawerItem" onclick="drawerGo('history')">היסטוריית אימונים <span>‹</span></button>
 <button class="drawerItem" onclick="toggleDrawer(false);openQuiz()">שאלון תוכנית חדשה <span>‹</span></button>
-<button class="drawerItem" onclick="drawerGo('backup')">גיבוי ושחזור <span>‹</span></button>
-<button class="drawerItem" style="color:#fca5a5" onclick="drawerGo('backup')">איפוס נתונים <span>‹</span></button>
+<button class="drawerItem" onclick="drawerGo('backup','data')">גיבוי ושחזור <span>‹</span></button>
+<button class="drawerItem" style="color:#fca5a5" onclick="drawerGo('backup','danger')">איפוס נתונים <span>‹</span></button>
 </div></div>
 
 <section id="screen-home" class="screen active">
@@ -280,49 +351,72 @@ canvas{width:100%;height:160px;background:rgba(255,255,255,.08);border:1px solid
 </section>
 
 <section id="screen-backup" class="screen">
-  <div class="greet">הגדרות</div>
-  <div class="dashCard"><h3>הפרופיל שלי</h3>
+<div id="settingsHome">
+<div class="greet">הגדרות</div>
+<div class="setList">
+<button class="setRow" onclick="openSettings('profile')"><span class="setIcon">👤</span><span class="setTxt">פרופיל ומשקל גוף<small>שם, גובה, משקל ויעד</small></span><span class="chev">‹</span></button>
+<button class="setRow" onclick="openSettings('appearance')"><span class="setIcon">🎨</span><span class="setTxt">מראה<small>בהיר/כהה וצבע ראשי</small></span><span class="chev">‹</span></button>
+<button class="setRow" onclick="openSettings('workout')"><span class="setIcon">⏱️</span><span class="setTxt">אימון<small>טיימר מנוחה ותצוגת רישום</small></span><span class="chev">‹</span></button>
+<button class="setRow" onclick="openSettings('music')"><span class="setIcon">🎵</span><span class="setTxt">מוזיקה<small>הפלייליסט שלי</small></span><span class="chev">‹</span></button>
+<button class="setRow" onclick="openSettings('data')"><span class="setIcon">💾</span><span class="setTxt">נתונים<small>גיבוי, שחזור וייצוא</small></span><span class="chev">‹</span></button>
+</div>
+<div class="setList">
+<button class="setRow dangerRow" onclick="openSettings('danger')"><span class="setIcon">⚠️</span><span class="setTxt">אזור מסוכן<small>איפוס כל הנתונים</small></span><span class="chev">‹</span></button>
+</div>
+</div>
+<div class="setPage" id="setPage-profile"><div class="setHead"><button class="backBtn" onclick="openSettings()">‹ חזרה</button><h2>👤 פרופיל ומשקל גוף</h2></div><div class="dashCard"><h3>הפרופיל שלי</h3>
   <input type="text" id="profileName" placeholder="שם">
   <input type="number" class="wide" id="profileHeight" placeholder="גובה (ס״מ)" inputmode="numeric">
   <input type="number" class="wide" id="profileAge" placeholder="גיל" inputmode="numeric">
   <input type="number" class="wide" id="profileWeight" placeholder="משקל נוכחי (ק״ג)" inputmode="decimal" step="0.1">
   <input type="number" class="wide" id="profileTarget" placeholder="משקל יעד (ק״ג)" inputmode="decimal" step="0.1">
   <button class="startBtn" style="margin-top:10px" onclick="saveProfile()">שמור פרופיל</button>
-  <div id="profileMsg" style="font-size:14px;color:#ddd6fe;margin-top:8px"></div></div>
-
-  <div class="dashCard"><h3>הפלייליסט שלי</h3>
-  <p>קישור מ־Spotify, YouTube, Apple Music או SoundCloud. נשמר רק בטלפון שלך, אז כל משתמש מחבר את שלו.</p>
-  <input type="text" id="playlistUrl" placeholder="הדבק כאן קישור לפלייליסט..." dir="ltr" style="text-align:left">
-  <button class="bigBtn" onclick="savePlaylist()">חבר פלייליסט</button>
-  <button class="bigBtn" onclick="removePlaylist()">הסר פלייליסט</button>
-  <div id="playlistMsg" style="font-size:14px;color:#bbf7d0;margin-top:8px"></div></div>
-
-  <div class="dashCard"><h3>אימון</h3>
+  <div id="profileMsg" style="font-size:14px;color:#ddd6fe;margin-top:8px"></div></div></div>
+<div class="setPage" id="setPage-appearance"><div class="setHead"><button class="backBtn" onclick="openSettings()">‹ חזרה</button><h2>🎨 מראה</h2></div><div class="dashCard"><h3>מצב תצוגה</h3>
+<div class="segRow"><button class="segBtn" id="modeDark" onclick="setThemeMode('dark')">🌙 כהה</button>
+<button class="segBtn" id="modeLight" onclick="setThemeMode('light')">☀️ בהיר</button></div>
+<h3 style="margin-top:16px">צבע ראשי</h3>
+<div class="swatchRow">
+<button class="swatch" data-accent="purple" onclick="setAccent('purple')"><i style="background:linear-gradient(135deg,#a78bfa,#7c3aed)"></i>סגול</button>
+<button class="swatch" data-accent="blue" onclick="setAccent('blue')"><i style="background:linear-gradient(135deg,#60a5fa,#2563eb)"></i>כחול</button>
+<button class="swatch" data-accent="green" onclick="setAccent('green')"><i style="background:linear-gradient(135deg,#4ade80,#16a34a)"></i>ירוק</button>
+<button class="swatch" data-accent="orange" onclick="setAccent('orange')"><i style="background:linear-gradient(135deg,#fb923c,#ea580c)"></i>כתום</button>
+</div><p class="dashSmall">הבחירה נשמרת בטלפון וחלה על כל האפליקציה.</p></div></div>
+<div class="setPage" id="setPage-workout"><div class="setHead"><button class="backBtn" onclick="openSettings()">‹ חזרה</button><h2>⏱️ אימון</h2></div><div class="dashCard"><h3>אימון</h3>
   <label class="dashSmall">זמן מנוחה ברירת מחדל אחרי סט (שניות)</label>
   <input type="number" class="wide" id="timerDefault" min="10" max="600" step="5">
   <label class="dashSmall" style="display:block;margin-top:8px">כפתור מנוחה מהיר 1</label>
   <input type="number" class="wide" id="timerQuick1" min="10" max="600" step="5">
   <label class="dashSmall" style="display:block;margin-top:8px">כפתור מנוחה מהיר 2</label>
   <input type="number" class="wide" id="timerQuick2" min="10" max="600" step="5">
-  <button class="bigBtn" style="margin-top:10px" onclick="saveTimerSettings()">שמור זמני מנוחה</button>
-  <div id="timerMsg" style="font-size:14px;color:#ddd6fe;margin-top:8px"></div></div>
-
-  <div class="dashCard"><h3>גיבוי</h3>
+  <div class="switchRow"><div><b>טיימר מנוחה אוטומטי</b><small>כשדלוק, סימון סט מפעיל מנוחה. הבועה הצפה ניתנת לגרירה באצבע.</small></div>
+<label class="switch"><input type="checkbox" id="timerEnabled" checked onchange="saveTimerSettings()"><i></i></label></div>
+<p class="dashSmall" style="margin:8px 0">תצוגת רישום: רשימה אנכית</p>
+<button class="bigBtn" style="margin-top:10px" onclick="saveTimerSettings()">שמור זמני מנוחה</button>
+  <div id="timerMsg" style="font-size:14px;color:#ddd6fe;margin-top:8px"></div></div></div>
+<div class="setPage" id="setPage-music"><div class="setHead"><button class="backBtn" onclick="openSettings()">‹ חזרה</button><h2>🎵 מוזיקה</h2></div><div class="dashCard"><h3>הפלייליסט שלי</h3>
+  <p>קישור מ־Spotify, YouTube, Apple Music או SoundCloud. נשמר רק בטלפון שלך, אז כל משתמש מחבר את שלו.</p>
+  <input type="text" id="playlistUrl" placeholder="הדבק כאן קישור לפלייליסט..." dir="ltr" style="text-align:left">
+  <button class="bigBtn" onclick="savePlaylist()">חבר פלייליסט</button>
+  <button class="bigBtn" onclick="removePlaylist()">הסר פלייליסט</button>
+  <div id="playlistMsg" style="font-size:14px;color:#bbf7d0;margin-top:8px"></div></div></div>
+<div class="setPage" id="setPage-data"><div class="setHead"><button class="backBtn" onclick="openSettings()">‹ חזרה</button><h2>💾 נתונים</h2></div><div class="dashCard"><h3>גיבוי</h3>
   <p>הנתונים נשמרים בטלפון בלבד, בלי חשבון ובלי ענן. גיבוי אחד שומר הכול: היסטוריה, תוכנית, פרופיל ופלייליסט.</p>
   <p id="lastBackup" class="dashSmall" style="margin-top:6px"></p>
   <button class="startBtn" style="margin-top:10px" onclick="exportJSON()">גבה הכול עכשיו</button>
   <button class="bigBtn" onclick="document.getElementById('importFile').click()">שחזר מגיבוי</button>
   <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importJSON(this)">
   <button class="bigBtn" onclick="exportCSV()">ייצוא לאקסל (CSV)</button>
-  <div id="backupMsg" style="font-size:14px;color:#bbf7d0;margin-top:8px"></div></div>
-
-  <div class="dashCard"><h3 style="color:#fca5a5">אזור מסוכן</h3>
+  <div id="backupMsg" style="font-size:14px;color:#bbf7d0;margin-top:8px"></div></div></div>
+<div class="setPage" id="setPage-danger"><div class="setHead"><button class="backBtn" onclick="openSettings()">‹ חזרה</button><h2>⚠️ אזור מסוכן</h2></div><div class="dashCard"><h3 style="color:#fca5a5">אזור מסוכן</h3>
   <p>איפוס מוחק היסטוריה ותוכנית מהטלפון. אין דרך חזרה בלי גיבוי.</p>
   <button class="bigBtn danger" style="margin-top:10px" onclick="resetAll()">איפוס כל הנתונים</button></div>
   <select id="navMode" style="display:none"><option value="swipe">החלקה</option></select>
+</section></div>
+<select id="navMode" style="display:none"><option value="swipe">החלקה</option></select>
 </section>
 
-<div class="timerBar" id="timerBar" onclick="if(event.target===this||event.target.closest('.timerRing'))this.classList.toggle('mini')">
+<div class="timerBar" id="timerBar" onclick="if(this.dataset.dragged){delete this.dataset.dragged;return;}if(event.target===this||event.target.closest('.timerRing')){this.classList.toggle('mini');applyTimerPos();}">
   <span>⏱️ מנוחה</span><div class="timerRing"><svg width="76" height="76"><circle cx="38" cy="38" r="32" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="7"/><circle id="timerRingCircle" cx="38" cy="38" r="32" fill="none" stroke="#a78bfa" stroke-width="7" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="0"/></svg><b id="timerDisplay">01:00</b></div>
   <button onclick="addTimer(10)">+10</button>
   <button onclick="stopTimer()" style="background:#2a2f3a;color:#fff">עצור</button>
@@ -423,7 +517,7 @@ window.addEventListener('popstate',()=>{
     if(bankView==='list'&&bankMode!=='replace'){bankView='grid';renderBank();navPush();return;}
     bank.style.display='none';navPush();return;
   }
-  if(ed&&ed.style.display==='block'){ed.style.display='none';renderProgram();renderHome();navPush();return;}
+  if(ed&&ed.style.display==='block'){ed.style.display='none';renderProgram();applyTheme();initTimerDrag();renderHome();navPush();return;}
   if(wel&&wel.style.display==='flex'){skipWelcome();return;}
   if(currentScreen!=='home'){showScreen('home',true);navPush();return;}
   // at home root: let the next back press exit normally
@@ -660,8 +754,41 @@ function applyNavMode(){
   if(list)list.classList.toggle('noSwipe',m==='buttons');
 }
 function timerSettings(){
-  try{const t=JSON.parse(localStorage.getItem('abfit_timer'));if(t)return{def:t.def||70,q1:t.q1||60,q2:t.q2||80};}catch(e){}
-  return{def:70,q1:60,q2:80};
+  try{const t=JSON.parse(localStorage.getItem('abfit_timer'));if(t)return{def:t.def||70,q1:t.q1||60,q2:t.q2||80,enabled:t.enabled!==false};}catch(e){}
+  return{def:70,q1:60,q2:80,enabled:true};
+}
+const ACCENTS={purple:['#7c3aed','#a78bfa'],blue:['#2563eb','#60a5fa'],green:['#16a34a','#4ade80'],orange:['#ea580c','#fb923c']};
+function applyTheme(){
+  let th={mode:'dark',accent:'purple'};
+  try{th={...th,...JSON.parse(localStorage.getItem('abfit_theme')||'{}')};}catch(e){}
+  if(!ACCENTS[th.accent])th.accent='purple';
+  document.body.dataset.mode=th.mode==='light'?'light':'dark';
+  document.documentElement.style.setProperty('--accent',ACCENTS[th.accent][0]);
+  document.documentElement.style.setProperty('--accent2',ACCENTS[th.accent][1]);
+  document.documentElement.style.setProperty('--glass',th.mode==='light'?'rgba(255,255,255,.72)':'rgba(255,255,255,.07)');
+  document.documentElement.style.setProperty('--stroke',th.mode==='light'?'rgba(30,25,60,.14)':'rgba(255,255,255,.14)');
+  document.documentElement.style.setProperty('--muted',th.mode==='light'?'#625d78':'#9aa3af');
+  const md=document.getElementById('modeDark'),ml=document.getElementById('modeLight');
+  if(md)md.classList.toggle('sel',th.mode!=='light');
+  if(ml)ml.classList.toggle('sel',th.mode==='light');
+  document.querySelectorAll('.swatch').forEach(b=>b.classList.toggle('sel',b.dataset.accent===th.accent));
+  const meta=document.querySelector('meta[name="theme-color"]');
+  if(meta)meta.content=th.mode==='light'?'#eef0f7':'#0d0f13';
+}
+function saveTheme(patch){
+  let th={mode:'dark',accent:'purple'};
+  try{th={...th,...JSON.parse(localStorage.getItem('abfit_theme')||'{}')};}catch(e){}
+  localStorage.setItem('abfit_theme',JSON.stringify({...th,...patch}));
+  applyTheme();
+}
+function setThemeMode(m){saveTheme({mode:m});}
+function setAccent(a){saveTheme({accent:a});}
+function openSettings(page){
+  document.getElementById('settingsHome').style.display=page?'none':'block';
+  document.querySelectorAll('.setPage').forEach(el=>el.classList.toggle('on',el.id==='setPage-'+page));
+  if(page==='data')renderLastBackup();
+  applyTimerSettings();applyTheme();
+  window.scrollTo({top:0});
 }
 function timerTimes(){const t=timerSettings();return[t.q1,t.q2];}
 function applyTimerSettings(){
@@ -671,12 +798,16 @@ function applyTimerSettings(){
   if(b2)b2.textContent='⏱️ מנוחה '+t.q2+" שנ'";
   const d=document.getElementById('timerDefault'),q1=document.getElementById('timerQuick1'),q2=document.getElementById('timerQuick2');
   if(d)d.value=t.def; if(q1)q1.value=t.q1; if(q2)q2.value=t.q2;
+  const en=document.getElementById('timerEnabled');if(en)en.checked=t.enabled!==false;
 }
 function saveTimerSettings(){
   const clamp=v=>Math.min(600,Math.max(10,parseInt(v)||70));
+  const en=document.getElementById('timerEnabled');
   const t={def:clamp(document.getElementById('timerDefault').value),
     q1:clamp(document.getElementById('timerQuick1').value),
-    q2:clamp(document.getElementById('timerQuick2').value)};
+    q2:clamp(document.getElementById('timerQuick2').value),
+    enabled:en?en.checked:true};
+  if(!t.enabled)stopTimer();
   localStorage.setItem('abfit_timer',JSON.stringify(t));
   applyTimerSettings();
   document.getElementById('timerMsg').textContent='זמני המנוחה נשמרו.';
@@ -728,7 +859,7 @@ function updateMusicFab(screen){
 }
 function toggleDrawer(o){document.getElementById('drawerWrap').classList.toggle('on',o);
   try{const pr=JSON.parse(localStorage.getItem('abfit_profile')||'{}');if(pr.name)document.getElementById('drawerName').textContent=pr.name;}catch(e){}}
-function drawerGo(screen){toggleDrawer(false);showScreen(screen);}
+function drawerGo(screen,page){toggleDrawer(false);showScreen(screen);if(screen==='backup')openSettings(page||null);}
 function showScreen(name,fromPop){if(!fromPop&&name!==currentScreen)navPush();currentScreen=name;
   ['home','workout','program','history','progress','backup'].forEach(s=>{
     document.getElementById('screen-'+s).classList.toggle('active',s===name);
@@ -739,7 +870,7 @@ function showScreen(name,fromPop){if(!fromPop&&name!==currentScreen)navPush();cu
   localStorage.setItem('abfit_last_screen',name);
   localStorage.setItem('abfit_last_day',new Date().toISOString().slice(0,10));
   if(name==='home')renderHome();
-  if(name==='backup')renderLastBackup();
+  if(name==='backup'){openSettings(null);renderLastBackup();}
   if(name==='history')renderHistory();
   if(name==='program')renderProgram();
   if(name==='progress')drawChart();
@@ -747,8 +878,49 @@ function showScreen(name,fromPop){if(!fromPop&&name!==currentScreen)navPush();cu
   updateMusicFab(name);
   window.scrollTo({top:0});
 }
-function startTimer(sec){stopTimer();timerLeft=sec;timerTotal=sec;const bar=document.getElementById('timerBar');bar.style.display='flex';bar.classList.remove('mini');
-  setTimeout(()=>{if(timerInt)bar.classList.add('mini');},700);updateTimer();
+function applyTimerPos(){
+  const bar=document.getElementById('timerBar');if(!bar)return;
+  if(!bar.classList.contains('mini')){bar.style.left='12px';bar.style.right='12px';bar.style.top='auto';bar.style.bottom='calc(140px + env(safe-area-inset-bottom))';bar.style.width='auto';return;}
+  bar.style.width='84px';bar.style.bottom='auto';
+  try{const p=JSON.parse(localStorage.getItem('abfit_timer_pos')||'null');
+    if(p&&isFinite(p.left)&&isFinite(p.top)){
+      bar.style.left=Math.max(4,Math.min(innerWidth-88,p.left))+'px';
+      bar.style.top=Math.max(4,Math.min(innerHeight-88,p.top))+'px';
+      bar.style.right='auto';return;
+    }}catch(e){}
+  bar.style.left='auto';bar.style.right='14px';bar.style.top='auto';bar.style.bottom='calc(140px + env(safe-area-inset-bottom))';
+}
+function initTimerDrag(){
+  const bar=document.getElementById('timerBar');if(!bar||bar.dataset.dragInit)return;bar.dataset.dragInit='1';
+  let sx=0,sy=0,ox=0,oy=0,dragging=false,moved=false;
+  bar.addEventListener('pointerdown',e=>{
+    if(!bar.classList.contains('mini'))return;
+    dragging=true;moved=false;sx=e.clientX;sy=e.clientY;
+    const r=bar.getBoundingClientRect();ox=r.left;oy=r.top;
+    bar.setPointerCapture(e.pointerId);
+  });
+  bar.addEventListener('pointermove',e=>{
+    if(!dragging)return;
+    const dx=e.clientX-sx,dy=e.clientY-sy;
+    if(Math.abs(dx)+Math.abs(dy)>8)moved=true;
+    if(!moved)return;
+    bar.style.left=Math.max(4,Math.min(innerWidth-88,ox+dx))+'px';
+    bar.style.top=Math.max(4,Math.min(innerHeight-88,oy+dy))+'px';
+    bar.style.right='auto';bar.style.bottom='auto';
+  });
+  const end=()=>{
+    if(!dragging)return;dragging=false;
+    if(moved){bar.dataset.dragged='1';
+      const r=bar.getBoundingClientRect();
+      localStorage.setItem('abfit_timer_pos',JSON.stringify({left:r.left,top:r.top}));
+      setTimeout(()=>delete bar.dataset.dragged,350);
+    }
+  };
+  bar.addEventListener('pointerup',end);
+  bar.addEventListener('pointercancel',end);
+}
+function startTimer(sec){if(timerSettings().enabled===false)return;stopTimer();timerLeft=sec;timerTotal=sec;const bar=document.getElementById('timerBar');bar.style.display='flex';bar.classList.remove('mini');applyTimerPos();
+  setTimeout(()=>{if(timerInt){bar.classList.add('mini');applyTimerPos();}},700);updateTimer();
   timerInt=setInterval(()=>{timerLeft--;updateTimer();
     if(timerLeft<=0){stopTimer();if(navigator.vibrate)navigator.vibrate([300,150,300]);}},1000);}
 function addTimer(sec){timerLeft+=sec;timerTotal+=sec;updateTimer();}
@@ -957,7 +1129,14 @@ function toggleDetails(id){document.getElementById('details-'+id).classList.togg
 function render(){
   if(!current||!WORKOUTS[current]){document.getElementById('list').innerHTML='';return;}
   document.getElementById('dateStr').textContent=new Date().toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'});
-  document.getElementById('workoutTitle').textContent=workoutName(current);
+  document.body.classList.toggle('editingMode',!!editingId);
+  const eb=document.getElementById('editBanner');
+  if(editingId){
+    const ed=draft&&draft.date?new Date(draft.date+'T12:00:00').toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'';
+    eb.innerHTML='✏️ עריכת אימון'+(ed?' • '+ed:'')+' <button onclick="cancelEdit()">בטל עריכה</button>';
+    eb.style.display='block';
+  }else eb.style.display='none';
+  document.getElementById('workoutTitle').textContent=(editingId?'עריכת אימון: ':'')+workoutName(current);
   document.getElementById('nextHint').innerHTML='';
   let html='';
   WORKOUTS[current].forEach((ex,exIdx)=>{
@@ -984,10 +1163,10 @@ function render(){
         +(st.drop?'<button onclick="removeDrop(\''+ex.id+'\','+idx+')" style="background:none;border:0;color:#fca5a5;font-size:12px;padding:0">דרופ ✕</button>':(++mainIdx))
         +'</div><div class="prevSet">'+(prev?fmt(prev.weight)+'×'+prev.reps:'—')+'</div>'
         +'<div class="ctrl"><button onclick="chg(\''+ex.id+'\','+idx+',\'weight\',-'+ex.inc+')">−</button>'
-        +'<input id="w-'+ex.id+'-'+idx+'" type="number" inputmode="decimal" step="'+ex.inc+'" value="'+fmt(st.weight)+'" onchange="setVal(\''+ex.id+'\','+idx+',\'weight\',this.value)">'
+        +'<input id="w-'+ex.id+'-'+idx+'" type="number" inputmode="decimal" step="'+ex.inc+'" value="'+fmt(st.weight)+'" onfocus="this.dataset.prev=this.value;this.select()" onblur="if(this.value===\'\')this.value=this.dataset.prev" onchange="setVal(\''+ex.id+'\','+idx+',\'weight\',this.value)">'
         +'<button onclick="chg(\''+ex.id+'\','+idx+',\'weight\','+ex.inc+')">+</button></div>'
         +'<div class="ctrl"><button onclick="chg(\''+ex.id+'\','+idx+',\'reps\',-1)">−</button>'
-        +'<input id="r-'+ex.id+'-'+idx+'" type="number" inputmode="numeric" value="'+st.reps+'" onchange="setVal(\''+ex.id+'\','+idx+',\'reps\',this.value)">'
+        +'<input id="r-'+ex.id+'-'+idx+'" type="number" inputmode="numeric" value="'+st.reps+'" onfocus="this.dataset.prev=this.value;this.select()" onblur="if(this.value===\'\')this.value=this.dataset.prev" onchange="setVal(\''+ex.id+'\','+idx+',\'reps\',this.value)">'
         +'<button onclick="chg(\''+ex.id+'\','+idx+',\'reps\',1)">+</button></div>'
         +'<button class="doneBtn'+(st.done?' on':'')+'" onclick="toggleDone(\''+ex.id+'\','+idx+',this)">'+(st.done?'✓':'○')+'</button></div>';
     });
