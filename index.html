@@ -290,6 +290,20 @@ body[data-mode="light"] .suggest{background:rgba(124,58,237,.1);color:#2e1065}
 body[data-mode="light"] .dropBtn{color:#6b7280;border-color:rgba(30,25,60,.3)}
 body[data-mode="light"] .segBtn{background:rgba(255,255,255,.7)}
 body[data-mode="light"] .switch i{background:rgba(30,25,60,.18)}
+
+body[data-bg="glow"]{background:#070812;background-image:radial-gradient(ellipse 90% 45% at 50% -5%,var(--accent) 0%,transparent 60%),linear-gradient(180deg,#0d0a24,#070812 55%)}
+body[data-bg="matte"]{background:#0a0a0c;background-image:none}
+body[data-bg="pattern"]{background:#0b0b12;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.035) 0 2px,transparent 2px 26px),repeating-linear-gradient(-45deg,rgba(255,255,255,.035) 0 2px,transparent 2px 26px)}
+body[data-bg="aurora"]{background:#070812;background-image:radial-gradient(ellipse 70% 40% at 15% 0%,rgba(124,58,237,.55),transparent 65%),radial-gradient(ellipse 60% 35% at 90% 15%,rgba(37,99,235,.45),transparent 65%),radial-gradient(ellipse 55% 30% at 50% 55%,rgba(219,39,119,.28),transparent 70%),linear-gradient(180deg,#0a0818,#070812)}
+body[data-mode="light"][data-bg]{background:#eef0f7;background-image:linear-gradient(160deg,#e6e9f7,#f4f2fb)}
+.bgRow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.bgBtn{border:2px solid transparent;background:none;color:inherit;cursor:pointer;font-weight:800;font-size:13px}
+.bgBtn i{display:block;height:64px;border-radius:14px;margin-bottom:7px;border:2px solid rgba(255,255,255,.3)}
+.bgBtn.sel{border-color:var(--accent2);border-radius:16px;padding:6px 0}
+.homeGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.homeTile{background:var(--glass);border:1px solid var(--stroke);border-radius:20px;padding:20px 14px;color:inherit;cursor:pointer;text-align:right;backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.homeTile b{display:block;font-size:17px;margin-top:8px}.homeTile span{font-size:12px;color:var(--muted)}
+.homeTile .ic{font-size:26px}
 </style>
 </head>
 <body>
@@ -392,6 +406,11 @@ body[data-mode="light"] .switch i{background:rgba(30,25,60,.18)}
 <button class="swatch" data-accent="teal" onclick="setAccent('teal')"><i style="background:linear-gradient(135deg,#2dd4bf,#0d9488)"></i>טורקיז</button>
 <button class="swatch" data-accent="red" onclick="setAccent('red')"><i style="background:linear-gradient(135deg,#f87171,#dc2626)"></i>אדום</button>
 <button class="swatch" data-accent="gold" onclick="setAccent('gold')"><i style="background:linear-gradient(135deg,#fbbf24,#d97706)"></i>זהב</button>
+</div><h3 style="margin-top:16px">רקע</h3><div class="bgRow">
+<button class="bgBtn" data-bg="glow" onclick="setBg('glow')"><i style="background:radial-gradient(ellipse at 50% 0%,#7c3aed,transparent 70%),#0d0a24"></i>זוהר</button>
+<button class="bgBtn" data-bg="matte" onclick="setBg('matte')"><i style="background:#0a0a0c"></i>שחור מט</button>
+<button class="bgBtn" data-bg="pattern" onclick="setBg('pattern')"><i style="background:repeating-linear-gradient(45deg,rgba(255,255,255,.14) 0 2px,transparent 2px 14px),#0b0b12"></i>דוגמה</button>
+<button class="bgBtn" data-bg="aurora" onclick="setBg('aurora')"><i style="background:radial-gradient(ellipse at 15% 0%,rgba(124,58,237,.9),transparent 65%),radial-gradient(ellipse at 90% 20%,rgba(37,99,235,.8),transparent 65%),#070812"></i>אורורה</button>
 </div><p class="dashSmall">הבחירה נשמרת בטלפון וחלה על כל האפליקציה.</p></div></div>
 <div class="setPage" id="setPage-workout"><div class="setHead"><button class="backBtn" onclick="openSettings()">‹ חזרה</button><h2>⏱️ אימון</h2></div><div class="dashCard"><h3>אימון</h3>
   <label class="dashSmall">זמן מנוחה ברירת מחדל אחרי סט (שניות)</label>
@@ -528,7 +547,7 @@ window.addEventListener('popstate',()=>{
     if(bankView==='list'&&bankMode!=='replace'){bankView='grid';renderBank();navPush();return;}
     bank.style.display='none';navPush();return;
   }
-  if(ed&&ed.style.display==='block'){ed.style.display='none';renderProgram();applyTheme();initTimerDrag();renderHome();navPush();return;}
+  if(ed&&ed.style.display==='block'){ed.style.display='none';renderProgram();applyTheme();initTimerDrag();applyTheme();renderHome();navPush();return;}
   if(wel&&wel.style.display==='flex'){skipWelcome();return;}
   if(currentScreen!=='home'){showScreen('home',true);navPush();return;}
   // at home root: let the next back press exit normally
@@ -768,7 +787,7 @@ function applyTheme(){
   let th={mode:'dark',accent:'purple'};
   try{th={...th,...JSON.parse(localStorage.getItem('abfit_theme')||'{}')};}catch(e){}
   if(!ACCENTS[th.accent])th.accent='purple';
-  document.body.dataset.mode=th.mode==='light'?'light':'dark';
+  document.body.dataset.mode=th.mode==='light'?'light':'dark';document.body.dataset.bg=th.bg||'glow';document.querySelectorAll('.bgBtn').forEach(b=>b.classList.toggle('sel',b.dataset.bg===(th.bg||'glow')));
   document.documentElement.style.setProperty('--accent',ACCENTS[th.accent][0]);
   document.documentElement.style.setProperty('--accent2',ACCENTS[th.accent][1]);document.documentElement.style.setProperty('--iconHue',({purple:'0deg',blue:'-45deg',green:'-125deg',orange:'125deg',pink:'65deg',teal:'-95deg',red:'95deg',gold:'150deg'})[th.accent]||'0deg');
   document.documentElement.style.setProperty('--glass',th.mode==='light'?'rgba(255,255,255,.72)':'rgba(255,255,255,.07)');
@@ -789,6 +808,7 @@ function saveTheme(patch){
 }
 function setThemeMode(m){saveTheme({mode:m});}
 function setAccent(a){saveTheme({accent:a});}
+function setBg(b){saveTheme({bg:b});}
 function openSettings(page){
   document.getElementById('settingsHome').style.display=page?'none':'block';
   document.querySelectorAll('.setPage').forEach(el=>el.classList.toggle('on',el.id==='setPage-'+page));
