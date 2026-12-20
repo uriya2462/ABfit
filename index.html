@@ -305,6 +305,21 @@ body[data-mode="light"][data-bg]{background:#eef0f7;background-image:linear-grad
 .homeTile b{display:block;font-size:17px;margin-top:8px}.homeTile span{font-size:12px;color:var(--muted)}
 .homeTile .ic{font-size:26px}
 .heroImg{background-size:cover;background-position:center;position:relative;overflow:hidden}.heroImg:before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,8,18,.25),rgba(7,8,18,.88))}.heroImg>*{position:relative}.homeTile img{width:64px;height:64px;border-radius:16px;object-fit:cover;display:block}
+.homeTile{display:flex;align-items:center;gap:12px;padding:14px}.homeTile img{width:46px;height:46px;border-radius:13px}.homeTile b{margin:0;font-size:16px}.homeGrid{gap:10px}.dashCard{margin-bottom:10px}
+
+:root{--radius:22px}
+body{padding:16px 16px 120px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.dashCard,.card{border-radius:22px;padding:16px;margin-bottom:12px;background:var(--glass);border:1px solid var(--stroke);backdrop-filter:blur(16px);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 28px rgba(0,0,0,.28)}
+h2{font-size:22px;margin:6px 0 12px}h3{font-size:17px;margin:0 0 6px}
+.greet{font-size:26px;font-weight:900;margin:10px 0 14px}
+.startBtn,.bigBtn{border-radius:16px;padding:15px;font-size:17px;font-weight:900;width:100%}
+.homeGrid{gap:10px;margin:0 0 12px}
+.homeTile{border-radius:20px;padding:14px;min-height:74px}
+.dashGrid{gap:10px;margin-bottom:12px}
+.dashStat b{font-size:26px}
+.bottomNav{border-radius:26px;margin:0 12px 12px;backdrop-filter:blur(18px)}
+section{animation:screenIn .35s cubic-bezier(.2,.8,.3,1)}
+button{transition:transform .15s ease,opacity .15s ease}button:active{transform:scale(.97)}
 </style>
 <script>try{var t=JSON.parse(localStorage.getItem('abfit_theme')||'{}');var A={purple:['#7c3aed','#a78bfa'],blue:['#2563eb','#60a5fa'],green:['#16a34a','#4ade80'],orange:['#ea580c','#fb923c'],pink:['#db2777','#f472b6'],teal:['#0d9488','#2dd4bf'],red:['#dc2626','#f87171'],gold:['#d97706','#fbbf24']};if(A[t.accent]){document.documentElement.style.setProperty('--accent',A[t.accent][0]);document.documentElement.style.setProperty('--accent2',A[t.accent][1]);}document.addEventListener('DOMContentLoaded',function(){document.body.dataset.bg=t.bg||'glow';document.body.dataset.mode=t.mode==='light'?'light':'dark';});}catch(e){}</script></head>
 <body>
@@ -1139,17 +1154,17 @@ function renderHome(){
       +'<div class="dashCard"><div class="dashRow"><h3 style="font-size:15px;color:#cbd5e1">האימון הבא: '+esc(main.name)+'</h3>'
       +'<span class="dashSmall">'+esc(groups.join(' • '))+'</span></div>'
       +'<button class="bigBtn" style="margin-top:10px" onclick="startWorkout(\''+main.id+'\')">בכל זאת להתאמן היום</button></div>'
-    :'<div class="dashCard heroImg" style="background-image:url('+HOME_ASSETS.hero+');min-height:190px;display:flex;flex-direction:column;justify-content:flex-end"><div class="dashRow"><h3>'+(inProgress?'ממשיכים: ':'האימון של היום: ')+esc(main.name)+'</h3>'
+    :'<div class="dashCard heroImg" style="background-image:url('+HOME_ASSETS.hero+');min-height:150px;display:flex;flex-direction:column;justify-content:flex-end"><div class="dashRow"><h3>'+(inProgress?'ממשיכים: ':'האימון של היום: ')+esc(main.name)+'</h3>'
       +'<span class="dashSmall">'+(inProgress?'באמצע אימון':'היום')+'</span></div>'
       +'<p>'+esc(groups.join(' • '))+'<br>'+(WORKOUTS[main.id]||[]).length+' תרגילים</p>'
       +'<button class="startBtn" style="margin-top:12px" onclick="startWorkout(\''+main.id+'\')">'+(inProgress?'המשך אימון':'התחל אימון')+'</button></div>';
   document.getElementById('homeContent').innerHTML=
     '<div class="greet">שלום'+(profile.name?' '+esc(profile.name):'')+'</div>'+hero
     +'<div class="homeGrid">'
-    +'<button class="homeTile" onclick="showScreen(\'program\')"><img src="'+HOME_ASSETS.plan+'" alt=""><b>תוכניות</b><span>האימונים שלך</span></button>'
-    +'<button class="homeTile" onclick="openBank()"><img src="'+HOME_ASSETS.bank+'" alt=""><b>בנק תרגילים</b><span>כ־100 תרגילים</span></button>'
-    +'<button class="homeTile" onclick="showScreen(\'progress\')"><img src="'+HOME_ASSETS.stats+'" alt=""><b>סטטיסטיקות</b><span>התקדמות ושיאים</span></button>'
-    +'<button class="homeTile" onclick="showScreen(\'history\')"><img src="'+HOME_ASSETS.history+'" alt=""><b>היסטוריה</b><span>אימונים קודמים</span></button></div>'+'<div class="dashGrid">'
+    +'<button class="homeTile" onclick="showScreen(\'program\')"><img src="'+HOME_ASSETS.plan+'" alt=""><div><b>תוכניות</b><span>האימונים שלך</span></div></button>'
+    +'<button class="homeTile" onclick="openBank()"><img src="'+HOME_ASSETS.bank+'" alt=""><div><b>בנק תרגילים</b><span>כ־100 תרגילים</span></div></button>'
+    +'<button class="homeTile" onclick="showScreen(\'progress\')"><img src="'+HOME_ASSETS.stats+'" alt=""><div><b>סטטיסטיקות</b><span>התקדמות ושיאים</span></div></button>'
+    +'<button class="homeTile" onclick="showScreen(\'history\')"><img src="'+HOME_ASSETS.history+'" alt=""><div><b>היסטוריה</b><span>אימונים קודמים</span></div></button></div>'+'<div class="dashGrid">'
     +'<div class="dashCard dashStat" style="margin:0"><b>'+count+'/'+planned+'</b><span>אימונים השבוע</span>'
     +'<div class="dashBar"><i style="width:'+Math.min(100,Math.round(100*count/planned))+'%"></i></div></div>'
     +'<div class="dashCard dashStat" style="margin:0;cursor:pointer" onclick="flipWeight(this)"><div class="wFront"><b>'+(curW?fmt(curW):'—')+'</b><span>ק״ג'+(targetW?' • יעד '+fmt(targetW):' • משקל גוף')+' • לחץ לגרף</span>'
