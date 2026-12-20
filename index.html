@@ -297,13 +297,14 @@ body[data-mode="light"] .switch i{background:rgba(30,25,60,.18)}
 <button class="burgerBtn" onclick="toggleDrawer(true)" aria-label="תפריט">☰</button>
 <div class="drawerWrap" id="drawerWrap" onclick="toggleDrawer(false)"><div class="drawerPanel" onclick="event.stopPropagation()">
 <h3 id="drawerName">התפריט שלי</h3>
-<button class="drawerItem" onclick="drawerGo('backup','profile')">פרופיל ומשקל גוף <span>‹</span></button>
-<button class="drawerItem" onclick="drawerGo('backup','music')">פלייליסט <span>‹</span></button>
-<button class="drawerItem" onclick="drawerGo('backup','workout')">טיימר ואימון <span>‹</span></button>
+<div id="drawerSub" style="color:var(--muted);font-size:13px;margin-bottom:10px"></div>
 <button class="drawerItem" onclick="drawerGo('history')">היסטוריית אימונים <span>‹</span></button>
+<button class="drawerItem" onclick="toggleDrawer(false);openBank('browse')">בנק תרגילים <span>‹</span></button>
 <button class="drawerItem" onclick="toggleDrawer(false);openQuiz()">שאלון תוכנית חדשה <span>‹</span></button>
-<button class="drawerItem" onclick="drawerGo('backup','data')">גיבוי ושחזור <span>‹</span></button>
-<button class="drawerItem" style="color:#fca5a5" onclick="drawerGo('backup','danger')">איפוס נתונים <span>‹</span></button>
+<button class="drawerItem" onclick="shareApp()">שיתוף האפליקציה לחברים <span>‹</span></button>
+<div style="border-top:1px solid rgba(255,255,255,.14);margin-top:14px;padding-top:6px">
+<button class="drawerItem" onclick="drawerGo('backup')"><span style="font-size:16px;color:inherit">⚙️ הגדרות</span> <span>‹</span></button>
+</div>
 </div></div>
 
 <section id="screen-home" class="screen active">
@@ -862,8 +863,9 @@ function updateMusicFab(screen){
   }else fab.style.display='none';
 }
 function toggleDrawer(o){document.getElementById('drawerWrap').classList.toggle('on',o);
-  try{const pr=JSON.parse(localStorage.getItem('abfit_profile')||'{}');if(pr.name)document.getElementById('drawerName').textContent=pr.name;}catch(e){}}
+  try{const pr=JSON.parse(localStorage.getItem('abfit_profile')||'{}');if(pr.name)document.getElementById('drawerName').textContent=pr.name;const w=pr.weight,t=pr.target;document.getElementById('drawerSub').textContent=(w&&t)?(w+' ק״ג, יעד '+t+' ק״ג'):'';}catch(e){}}
 function drawerGo(screen,page){toggleDrawer(false);showScreen(screen);if(screen==='backup')openSettings(page||null);}
+async function shareApp(){toggleDrawer(false);const url='https://uriya2462.github.io/ABfit/';const text='בניתי אפליקציית אימונים קטנה בעברית, ABfit. פתח בטלפון, בנה תוכנית ותנסה באימון הבא: '+url;try{if(navigator.share)await navigator.share({title:'ABfit',text,url});else{await navigator.clipboard.writeText(text);alert('הקישור הועתק, אפשר להדביק ולשלוח');}}catch(e){}}
 function showScreen(name,fromPop){if(!fromPop&&name!==currentScreen)navPush();currentScreen=name;
   ['home','workout','program','history','progress','backup'].forEach(s=>{
     document.getElementById('screen-'+s).classList.toggle('active',s===name);
