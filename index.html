@@ -304,8 +304,8 @@ body[data-mode="light"][data-bg]{background:#eef0f7;background-image:linear-grad
 .homeTile{background:var(--glass);border:1px solid var(--stroke);border-radius:20px;padding:20px 14px;color:inherit;cursor:pointer;text-align:right;backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
 .homeTile b{display:block;font-size:17px;margin-top:8px}.homeTile span{font-size:12px;color:var(--muted)}
 .homeTile .ic{font-size:26px}
-.heroImg{background-size:cover;background-position:center;position:relative;overflow:hidden}.heroImg:before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,8,18,.25),rgba(7,8,18,.88))}.heroImg>*{position:relative}.homeTile img{width:64px;height:64px;border-radius:16px;object-fit:cover;display:block}
-.homeTile{display:flex;align-items:center;gap:12px;padding:14px}.homeTile img{width:46px;height:46px;border-radius:13px}.homeTile b{margin:0;font-size:16px}.homeGrid{gap:10px}.dashCard{margin-bottom:10px}
+.heroImg{background-size:cover;background-position:center;position:relative;overflow:hidden}.heroImg:before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,8,18,.05),rgba(7,8,18,.72))}.heroImg>*{position:relative}.homeTile img{width:64px;height:64px;border-radius:16px;object-fit:cover;display:block}
+.homeTile{display:flex;align-items:center;gap:12px;padding:14px}.homeTile img{width:46px;height:46px;border-radius:13px;filter:hue-rotate(var(--iconHue,0deg))}.homeTile b{white-space:nowrap}.homeTile span{white-space:nowrap}.homeTile b{margin:0;font-size:16px}.homeGrid{gap:10px}.dashCard{margin-bottom:10px}
 
 :root{--radius:22px}
 body{padding:16px 16px 120px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -320,6 +320,11 @@ h2{font-size:22px;margin:6px 0 12px}h3{font-size:17px;margin:0 0 6px}
 .bottomNav{border-radius:26px;margin:0 12px 12px;backdrop-filter:blur(18px)}
 section{animation:screenIn .35s cubic-bezier(.2,.8,.3,1)}
 button{transition:transform .15s ease,opacity .15s ease}button:active{transform:scale(.97)}
+
+.bottomNav{left:14px;right:14px;bottom:14px;height:68px;border-radius:24px;border:1px solid var(--stroke);background:rgba(13,12,26,.78);box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.14);padding:6px}
+.bottomNav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;border-radius:18px}
+.bottomNav button .navIc{font-size:20px;line-height:1}
+.navPill{border-radius:18px}
 </style>
 <script>try{var t=JSON.parse(localStorage.getItem('abfit_theme')||'{}');var A={purple:['#7c3aed','#a78bfa'],blue:['#2563eb','#60a5fa'],green:['#16a34a','#4ade80'],orange:['#ea580c','#fb923c'],pink:['#db2777','#f472b6'],teal:['#0d9488','#2dd4bf'],red:['#dc2626','#f87171'],gold:['#d97706','#fbbf24']};if(A[t.accent]){document.documentElement.style.setProperty('--accent',A[t.accent][0]);document.documentElement.style.setProperty('--accent2',A[t.accent][1]);}document.addEventListener('DOMContentLoaded',function(){document.body.dataset.bg=t.bg||'glow';document.body.dataset.mode=t.mode==='light'?'light':'dark';});}catch(e){}</script></head>
 <body>
@@ -485,9 +490,9 @@ button{transition:transform .15s ease,opacity .15s ease}button:active{transform:
 <div class="summaryOverlay" id="summaryOverlay"><div class="card summaryBox" id="summaryBox"></div></div>
 <button class="musicFab" id="musicFab" aria-label="פתח את הפלייליסט שלי"></button>
 <nav class="bottomNav" id="bottomNav"><div class="navPill" id="navPill"></div>
-  <button id="nav-home" onclick="showScreen('home')">היום</button>
-  <button id="nav-program" onclick="showScreen('program')">תוכנית</button>
-  <button id="nav-progress" onclick="showScreen('progress')">התקדמות</button>
+  <button id="nav-home" onclick="showScreen('home')"><span class="navIc">⌂</span>היום</button>
+  <button id="nav-program" onclick="showScreen('program')"><span class="navIc">☰</span>תוכנית</button>
+  <button id="nav-progress" onclick="showScreen('progress')"><span class="navIc">↗</span>התקדמות</button>
 </nav>
 
 <script>
@@ -1161,15 +1166,15 @@ function renderHome(){
   document.getElementById('homeContent').innerHTML=
     '<div class="greet">שלום'+(profile.name?' '+esc(profile.name):'')+'</div>'+hero
     +'<div class="homeGrid">'
-    +'<button class="homeTile" onclick="showScreen(\'program\')"><img src="'+HOME_ASSETS.plan+'" alt=""><div><b>תוכניות</b><span>האימונים שלך</span></div></button>'
-    +'<button class="homeTile" onclick="openBank()"><img src="'+HOME_ASSETS.bank+'" alt=""><div><b>בנק תרגילים</b><span>כ־100 תרגילים</span></div></button>'
-    +'<button class="homeTile" onclick="showScreen(\'progress\')"><img src="'+HOME_ASSETS.stats+'" alt=""><div><b>סטטיסטיקות</b><span>התקדמות ושיאים</span></div></button>'
-    +'<button class="homeTile" onclick="showScreen(\'history\')"><img src="'+HOME_ASSETS.history+'" alt=""><div><b>היסטוריה</b><span>אימונים קודמים</span></div></button></div>'+'<div class="dashGrid">'
+    +'<button class="homeTile" onclick="showScreen(\'program\')"><img src="'+HOME_ASSETS.plan+'" alt=""><div><b>תוכניות</b><span>שלך</span></div></button>'
+    +'<button class="homeTile" onclick="openBank()"><img src="'+HOME_ASSETS.bank+'" alt=""><div><b>תרגילים</b><span>מאגר מלא</span></div></button>'
+    +'<button class="homeTile" onclick="showScreen(\'progress\')"><img src="'+HOME_ASSETS.stats+'" alt=""><div><b>סטטיסטיקה</b><span>שיאים</span></div></button>'
+    +'<button class="homeTile" onclick="showScreen(\'history\')"><img src="'+HOME_ASSETS.history+'" alt=""><div><b>היסטוריה</b><span>קודמים</span></div></button></div>'+'<div class="dashGrid">'
     +'<div class="dashCard dashStat" style="margin:0"><b>'+count+'/'+planned+'</b><span>אימונים השבוע</span>'
     +'<div class="dashBar"><i style="width:'+Math.min(100,Math.round(100*count/planned))+'%"></i></div></div>'
     +'<div class="dashCard dashStat" style="margin:0;cursor:pointer" onclick="flipWeight(this)"><div class="wFront"><b>'+(curW?fmt(curW):'—')+'</b><span>ק״ג'+(targetW?' • יעד '+fmt(targetW):' • משקל גוף')+' • לחץ לגרף</span>'
     +(curW&&targetW?'<div class="dashBar"><i style="width:'+pctW+'%"></i></div>':'')+'</div><div class="wBack" style="display:none">'+weightGraph(weights,targetW)+'</div></div></div>'
-    +lastHtml+insight;
+    ;
   document.getElementById('weekLine').innerHTML='';
   renderMusic();
 }
@@ -1740,7 +1745,7 @@ function parsePlaylist(url){
   return null;
 }
 function renderMusic(){
-  const card=document.getElementById('musicCard'); if(!card) return;
+  const card=document.getElementById('musicCard'); if(!card) return; card.style.display='none'; return;
   const saved=localStorage.getItem('abfit_playlist')||'';
   const pl=parsePlaylist(saved);
   const input=document.getElementById('playlistUrl'); if(input&&document.activeElement!==input) input.value=saved;
