@@ -1143,6 +1143,19 @@ function renderHome(){
   document.getElementById('weekLine').innerHTML='';
   renderMusic();
 }
+async function shareHistory(id){
+  const w=state.history.find(x=>x.id===id);if(!w)return;
+  const vol=w.exercises.reduce((sum,e)=>sum+e.sets.reduce((a,s)=>a+s.weight*s.reps,0),0);
+  const setsCount=w.exercises.reduce((a,e)=>a+e.sets.length,0);
+  const lines=['💪 '+(w.name||workoutName(w.type))+' • '+new Date(w.date).toLocaleDateString('he-IL'),
+    w.exercises.length+' תרגילים • '+setsCount+' סטים • נפח '+Math.round(vol).toLocaleString('he-IL')+' ק״ג'];
+  w.exercises.forEach(e=>lines.push('• '+e.name+': '+e.sets.map(x=>(x.drop?'דרופ ':'')+fmt(x.weight)+'×'+x.reps).join(' • ')));
+  const text=lines.join('\n');
+  try{
+    if(navigator.share){await navigator.share({title:'ABfit',text});}
+    else{await navigator.clipboard.writeText(text);alert('הסיכום הועתק. אפשר להדביק בכל מקום.');}
+  }catch(e){}
+}
 function toggleDetails(id){document.getElementById('details-'+id).classList.toggle('on');}
 function render(){
   if(!current||!WORKOUTS[current]){document.getElementById('list').innerHTML='';return;}
@@ -1515,6 +1528,7 @@ function renderHistory(){
       +'<div style="color:#9aa3af;font-size:12px;margin-top:4px">נפח כולל: '+Math.round(vol).toLocaleString('he-IL')+' ק"ג</div>'
       +'<div style="display:flex;gap:6px;margin-top:8px">'
       +'<button class="smallBtn viewBtn" onclick="toggleDetails(\''+w.id+'\')">פרטים</button>'
+      +'<button class="smallBtn viewBtn" onclick="shareHistory(\''+w.id+'\')">שתף סיכום</button>'
       +'<button class="smallBtn editBtn" onclick="editWorkout(\''+w.id+'\')">✏️ ערוך</button>'
       +'<button class="smallBtn delBtn" onclick="deleteWorkout(\''+w.id+'\')">מחק</button></div>'
       +'<div class="histDetails" id="details-'+w.id+'">'
