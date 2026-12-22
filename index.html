@@ -410,6 +410,96 @@ body[data-mode="light"] .homeTile img.tile3d{
   filter:hue-rotate(var(--tileHue,0deg)) drop-shadow(0 4px 10px color-mix(in srgb,var(--accent) 32%,transparent));
 }
 
+
+/* v69: unified 3D glassmorphic glow card design across the entire app */
+.dashCard:not(.heroImg),
+.card,
+.musicCard,
+.histItem,
+.setList,
+.progExRow,
+.stat,
+.dateBox,
+.nextHint{
+  position:relative;
+  background:radial-gradient(ellipse 85% 55% at 50% 0%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 68%),linear-gradient(165deg,rgba(14,20,38,.78),rgba(8,11,22,.88));
+  border:1px solid color-mix(in srgb,var(--accent2) 30%,rgba(255,255,255,.12));
+  border-radius:20px;
+  backdrop-filter:blur(16px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 10px 26px rgba(0,0,0,.32),0 0 16px color-mix(in srgb,var(--accent) 13%,transparent);
+}
+.dashCard:not(.heroImg):not(.dashStat),
+.card,
+.musicCard,
+.histItem,
+.setList,
+.progExRow,
+.nextHint{
+  overflow:hidden;
+}
+.dashCard:not(.heroImg):before,
+.card:before,
+.musicCard:before,
+.histItem:before,
+.setList:before,
+.progExRow:before{
+  content:'';position:absolute;top:0;left:18%;right:18%;height:1.5px;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--accent2) 85%,#fff),transparent);
+  opacity:.72;pointer-events:none;z-index:2;
+}
+/* Hero card: keep its background photo + dark scrim (:before), add matching glowing rim + top highlight (:after) */
+.heroImg{
+  border:1px solid color-mix(in srgb,var(--accent2) 34%,rgba(255,255,255,.14));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 12px 30px rgba(0,0,0,.38),0 0 20px color-mix(in srgb,var(--accent) 18%,transparent);
+}
+.heroImg:after{
+  content:'';position:absolute;top:0;left:18%;right:18%;height:1.5px;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--accent2) 90%,#fff),transparent);
+  opacity:.82;pointer-events:none;z-index:2;
+}
+/* Preserve completed exercise green glow & editing mode amber glow */
+.exCard.doneCard{
+  border-color:rgba(74,222,128,.62);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 10px 26px rgba(0,0,0,.32),0 0 18px rgba(74,222,128,.18);
+}
+.exCard.doneCard:before{
+  background:linear-gradient(90deg,transparent,#4ade80,transparent);
+}
+/* Bottom nav cohesive glass rim */
+.bottomNav{
+  border-color:color-mix(in srgb,var(--accent2) 30%,rgba(255,255,255,.12));
+  background:linear-gradient(165deg,rgba(14,20,38,.86),rgba(8,11,22,.92));
+  box-shadow:0 18px 40px rgba(0,0,0,.48),0 0 18px color-mix(in srgb,var(--accent) 16%,transparent),inset 0 1px 0 rgba(255,255,255,.18);
+}
+/* Light mode cohesive cards */
+body[data-mode="light"] .dashCard:not(.heroImg),
+body[data-mode="light"] .card,
+body[data-mode="light"] .musicCard,
+body[data-mode="light"] .histItem,
+body[data-mode="light"] .setList,
+body[data-mode="light"] .progExRow,
+body[data-mode="light"] .stat,
+body[data-mode="light"] .dateBox,
+body[data-mode="light"] .nextHint{
+  background:radial-gradient(ellipse 85% 55% at 50% 0%,color-mix(in srgb,var(--accent) 9%,transparent),transparent 68%),linear-gradient(165deg,rgba(255,255,255,.94),rgba(244,246,254,.88));
+  border-color:color-mix(in srgb,var(--accent) 24%,rgba(30,25,60,.12));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 8px 22px rgba(45,40,95,.1);
+  color:#171423;
+}
+body[data-mode="light"] .dashCard:not(.heroImg):before,
+body[data-mode="light"] .card:before,
+body[data-mode="light"] .musicCard:before,
+body[data-mode="light"] .histItem:before,
+body[data-mode="light"] .setList:before,
+body[data-mode="light"] .progExRow:before{
+  opacity:.45;
+}
+body[data-mode="light"] .bottomNav{
+  background:rgba(255,255,255,.88);
+  border-color:color-mix(in srgb,var(--accent) 22%,rgba(30,25,60,.12));
+  box-shadow:0 14px 32px rgba(45,40,95,.14),inset 0 1px 0 rgba(255,255,255,.95);
+}
+
 </style>
 <script>try{var t=JSON.parse(localStorage.getItem('abfit_theme')||'{}');var A={purple:['#7c3aed','#a78bfa'],blue:['#2563eb','#60a5fa'],green:['#16a34a','#4ade80'],orange:['#ea580c','#fb923c'],pink:['#db2777','#f472b6'],teal:['#0d9488','#2dd4bf'],red:['#dc2626','#f87171'],gold:['#d97706','#fbbf24']};if(A[t.accent]){document.documentElement.style.setProperty('--accent',A[t.accent][0]);document.documentElement.style.setProperty('--accent2',A[t.accent][1]);document.documentElement.style.setProperty('--iconHue',({purple:0,blue:-45,green:-125,orange:125,pink:65,teal:-95,red:95,gold:150}[t.accent]||0)+'deg');document.documentElement.style.setProperty('--tileHue',({blue:0,purple:45,green:-80,orange:165,pink:110,teal:-40,red:140,gold:195}[t.accent]||0)+'deg');}document.addEventListener('DOMContentLoaded',function(){document.body.dataset.bg=t.bg||'glow';document.body.dataset.mode=t.mode==='light'?'light':'dark';});}catch(e){}</script></head>
 <body>
