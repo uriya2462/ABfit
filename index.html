@@ -455,8 +455,7 @@ button{transition:transform .15s ease,opacity .15s ease}button:active{transform:
   <div id="backupMsg" style="font-size:14px;color:#bbf7d0;margin-top:8px"></div></div></div>
 <div class="setPage" id="setPage-danger"><div class="setHead"><button class="backBtn" onclick="openSettings()">‹ חזרה</button><h2>⚠️ אזור מסוכן</h2></div><div class="dashCard"><h3 style="color:#fca5a5">אזור מסוכן</h3>
   <p>איפוס מוחק היסטוריה ותוכנית מהטלפון. אין דרך חזרה בלי גיבוי.</p>
-  <button class="bigBtn danger" style="margin-top:10px" onclick="resetAll()">איפוס כל הנתונים</button></div>
-</section></div>
+  <button class="bigBtn danger" style="margin-top:10px" onclick="resetAll()">איפוס כל הנתונים</button></div></div>
 </section>
 
 <div class="timerBar" id="timerBar" onclick="if(this.dataset.dragged){delete this.dataset.dragged;return;}if(event.target===this||event.target.closest('.timerRing')){this.classList.toggle('mini');applyTimerPos();}">
@@ -1116,7 +1115,8 @@ function renderHome(){
   const pctW=(curW&&targetW)?Math.max(4,Math.min(100,Math.round(100*(1-Math.abs(curW-targetW)/Math.max(curW,targetW))))):0;
   const restDay=!inProgress&&!rec.today;
   const dayNames=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
-  const nextDay=main.days.length?dayNames[Math.min(...main.days.map(d=>(d-new Date().getDay()+7)%7||7).map((v,i)=>main.days[i]))]:'';
+  const todayDow=new Date().getDay();
+  const nextDay=main.days.length?dayNames[main.days.reduce((best,d)=>((d-todayDow+7)%7||7)<((best-todayDow+7)%7||7)?d:best,main.days[0])]:'';
   const hero=restDay
     ?'<div class="dashCard" style="text-align:center;padding:26px 16px"><div style="font-size:34px">🌙</div>'
       +'<h3 style="font-size:24px;margin:8px 0 4px">היום יום מנוחה</h3>'
@@ -1156,7 +1156,7 @@ async function shareHistory(id){
     else{await navigator.clipboard.writeText(text);alert('הסיכום הועתק. אפשר להדביק בכל מקום.');}
   }catch(e){}
 }
-function toggleDetails(id){document.getElementById('details-'+id).classList.toggle('on');}
+function toggleExDetails(id){const el=document.getElementById('details-'+id);if(el)el.classList.toggle('on');}
 function render(){
   if(!current||!WORKOUTS[current]){document.getElementById('list').innerHTML='';return;}
   document.getElementById('dateStr').textContent=new Date().toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'});
@@ -1183,7 +1183,7 @@ function render(){
       +'<div class="exHead"><div><div class="dashSmall">'+esc(ex.group.replace(/^[^א-ת]+/,''))+' • '+(exIdx+1)+' מתוך '+WORKOUTS[current].length+'</div>'
       +'<h3>'+esc(ex.name)+'</h3><div class="dashSmall">'+(ex.sets||3)+' × '+ex.target
       +(best?' • שיא '+fmt(best)+' ק״ג':'')+'</div></div>'
-      +'<button class="backBtn" onclick="toggleDetails(\''+ex.id+'\')">עוד</button></div>'
+      +'<button class="backBtn" onclick="toggleExDetails(\''+ex.id+'\')">עוד</button></div>'
       +(!last&&!editingId?'<div class="suggest">🎯 סט כיול: בחר משקל שמשאיר כ־2 חזרות בכיס בסוף הסט. קל מדי? עלה בסט הבא. קשה מדי? רד.</div>':'')
       +(last&&completed&&!editingId?'<div class="suggest">⬆️ השלמת את כל הסטים בפעם הקודמת, היום עולים ל־<b>'+fmt(sugg)+' ק״ג</b></div>':'')
       +'<div class="setGrid" style="color:#9aa3af;font-size:12px;margin-bottom:0"><span>סט</span><span style="text-align:center">קודם</span><span style="text-align:center">משקל</span><span style="text-align:center">חזרות</span><span style="text-align:center">בוצע</span></div>';
@@ -1537,7 +1537,7 @@ function renderHistory(){
       +'</div></div>';
   }).join('');
 }
-function toggleDetails(id){const el=document.getElementById('details-'+id);el.style.display=el.style.display==='block'?'none':'block';}
+function toggleDetails(id){const el=document.getElementById('details-'+id);if(!el)return;el.style.display=el.style.display==='block'?'none':'block';}
 function deleteWorkout(id){
   if(!confirm('למחוק את האימון הזה?'))return;
   state.history=state.history.filter(w=>w.id!==id);persist();renderHistory();render();
@@ -1551,7 +1551,8 @@ function editWorkout(id){
   w.exercises.forEach(e=>{
     if(draft.exercises[e.id]){
       draft.exercises[e.id]={sets:e.sets.map(s=>({weight:s.weight,reps:s.reps,done:true,drop:!!s.drop})),feel:e.feel||'',note:e.note||''};
-      while(draft.exercises[e.id].sets.filter(s=>!s.drop).length<3)
+      const targetSets=(ALL_EXERCISES[e.id]&&ALL_EXERCISES[e.id].sets)||3;
+      while(draft.exercises[e.id].sets.filter(s=>!s.drop).length<targetSets)
         draft.exercises[e.id].sets.push({weight:e.sets[0]?e.sets[0].weight:0,reps:ALL_EXERCISES[e.id].target,done:false,drop:false});
     }
   });
