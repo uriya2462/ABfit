@@ -1535,16 +1535,131 @@ body.light .demoStage {
   border: 0;
 }
 
+/* ================= PRO VECTOR NAV ICONS (4 STYLES) ================= */
+.navBtn svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+body[data-nav="line"] .navBtn.active {
+  color: #fff;
+  background: linear-gradient(160deg, rgba(255,255,255,0.22), rgba(255,255,255,0.06));
+  box-shadow: inset 0 1px 1px rgba(255,255,255,0.42), 0 4px 12px rgba(0,0,0,0.3);
+}
+body.light[data-nav="line"] .navBtn.active {
+  color: var(--accent);
+  background: rgba(var(--accentRgb), 0.14);
+}
+body[data-nav="line"] .navBtn.active svg {
+  transform: translateY(-1px);
+  filter: drop-shadow(0 0 6px rgba(var(--accent2Rgb), 0.55));
+}
+
+body[data-nav="duotone"] .navBtn .duoFill {
+  fill: currentColor;
+  opacity: 0.16;
+}
+body[data-nav="duotone"] .navBtn.active {
+  color: var(--accent2);
+  background: rgba(var(--accentRgb), 0.16);
+  border: 1px solid rgba(var(--accent2Rgb), 0.4);
+  box-shadow: 0 0 16px rgba(var(--accentRgb), 0.25);
+}
+body.light[data-nav="duotone"] .navBtn.active {
+  color: var(--accent);
+}
+body[data-nav="duotone"] .navBtn.active .duoFill {
+  opacity: 0.34;
+}
+
+body[data-nav="solid"] .navBtn.active {
+  color: #fff;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  box-shadow: 0 6px 18px rgba(var(--accentRgb), 0.44), inset 0 1px 1px rgba(255,255,255,0.38);
+}
+
+body[data-nav="chrome"] .navBtn.active {
+  color: #fff;
+  background: linear-gradient(145deg, rgba(255,255,255,0.32) 0%, var(--accent) 38%, var(--accent2) 74%, rgba(255,255,255,0.22) 100%);
+  box-shadow: 0 6px 18px rgba(var(--accentRgb), 0.38), inset 0 1.5px 1px rgba(255,255,255,0.58);
+}
+
+/* ================= MICRO-INTERACTIONS & EFFECTS (data-fx) ================= */
+@keyframes setPop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+
+@keyframes prGlowFlash {
+  0% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.75); }
+  50% { box-shadow: 0 0 24px 4px rgba(251, 191, 36, 0.5); }
+  100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0); }
+}
+
+@keyframes sheenSweep {
+  0%, 78% { transform: translateX(130%) skewX(-20deg); opacity: 0; }
+  84% { opacity: 0.38; }
+  100% { transform: translateX(-160%) skewX(-20deg); opacity: 0; }
+}
+
+body:not([data-fx="minimal"]) .setDoneBtn.checked {
+  animation: setPop 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+body:not([data-fx="minimal"]) .setRow.prHit {
+  animation: prGlowFlash 0.9s ease;
+  background: rgba(251, 191, 36, 0.14);
+}
+
+body[data-fx="full"] .primaryBtn {
+  position: relative;
+  overflow: hidden;
+}
+
+body[data-fx="full"] .primaryBtn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
+  pointer-events: none;
+  animation: sheenSweep 5.5s infinite;
+}
+
+body[data-fx="minimal"] *,
+body[data-fx="minimal"] *::before,
+body[data-fx="minimal"] *::after {
+  animation-duration: 0.001ms !important;
+  transition-duration: 0.001ms !important;
+}
+
+.prTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(251, 191, 36, 0.18);
+  color: #fbbf24;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+}
+
   </style>
 </head>
 <body data-finish="glow" data-bg="glow">
 
   <header class="topbar">
-    <button class="iconBtn" aria-label="תפריט" onclick="toggleDrawer(true)">☰</button>
+    <button class="iconBtn" aria-label="תפריט" onclick="toggleDrawer(true)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h12"/></svg></button>
     <div class="brandWrap" onclick="showScreen('home')">
       <span class="brandLogo">ABfit</span>
     </div>
-    <button class="iconBtn" aria-label="הגדרות" onclick="openSettingsPage('hub')">⚙️</button>
+    <button class="iconBtn" aria-label="הגדרות" onclick="openSettingsPage('hub')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg></button>
   </header>
 
   <main class="appMain">
@@ -1655,11 +1770,31 @@ function fmt(n) {
   return Math.round(num * 100) / 100 + '';
 }
 
+function normDateISO(val) {
+  if (!val) return '';
+  const s = String(val).trim();
+  const m = s.match(/^(\d{4}-\d{2}-\d{2})/);
+  if (m) return m[1];
+  const d = new Date(s);
+  if (!Number.isNaN(d.getTime())) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+  return s;
+}
+
 function fmtDateHe(iso) {
-  if (!iso) return '';
-  const parts = String(iso).split('-');
-  if (parts.length !== 3) return iso;
+  const clean = normDateISO(iso);
+  if (!clean) return '';
+  const parts = clean.split('-');
+  if (parts.length !== 3) return clean;
   return `${parts[2]}/${parts[1]}/${parts[0].slice(2)}`;
+}
+
+function haptic(pattern) {
+  if (!SETTINGS.haptics) return;
+  try {
+    if (navigator.vibrate) navigator.vibrate(pattern || 12);
+  } catch (e) {}
 }
 
 function lsGet(key, fallback) {
@@ -1713,7 +1848,10 @@ function defaultSettings() {
     customInc: {},
     customRest: {},
     pinnedNotes: {},
-    customVideos: {}
+    customVideos: {},
+    fxLevel: 'balanced',      // full | balanced | minimal
+    haptics: true,
+    swipeSet: true
   };
 }
 
@@ -1736,7 +1874,7 @@ function loadTimerCfg() {
 }
 
 function loadTheme() {
-  return Object.assign({ mode: 'dark', accent: 'purple', customColor: '#7c3aed', finish: 'glow', bg: 'glow' }, lsGet('abfit_theme', {}) || {});
+  return Object.assign({ mode: 'dark', accent: 'purple', customColor: '#7c3aed', finish: 'glow', bg: 'glow', navStyle: 'duotone' }, lsGet('abfit_theme', {}) || {});
 }
 
 let state = loadState();
@@ -1855,6 +1993,9 @@ function applyTheme() {
   document.body.classList.toggle('light', THEME.mode === 'light');
   document.body.setAttribute('data-finish', THEME.finish || 'glow');
   document.body.setAttribute('data-bg', THEME.bg || 'glow');
+  document.body.setAttribute('data-nav', THEME.navStyle || 'duotone');
+  document.body.setAttribute('data-fx', SETTINGS.fxLevel || 'balanced');
+  if (typeof renderBottomNavIcons === 'function') renderBottomNavIcons();
 
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) metaTheme.setAttribute('content', THEME.mode === 'light' ? '#f4f6fb' : '#080910');
@@ -1872,19 +2013,31 @@ function toast(msg) {
 }
 
 const OVERLAY_STACK = [];
+let _ignoreNextPop = false;
+
+function syncOverlayZIndexes() {
+  OVERLAY_STACK.forEach((o, i) => {
+    const el = document.getElementById(o.id);
+    if (el) el.style.zIndex = String(70 + i * 4);
+  });
+}
+
 function openOverlay(id, html, onClose) {
   const el = document.getElementById(id);
   if (!el) return;
   el.innerHTML = `<div class="overlayInner">${html}</div>`;
   el.classList.add('open');
   el.scrollTop = 0;
-  if (!OVERLAY_STACK.some(o => o.id === id)) {
+  const existingIdx = OVERLAY_STACK.findIndex(o => o.id === id);
+  if (existingIdx === -1) {
     OVERLAY_STACK.push({ id, onClose });
     try { history.pushState({ abfitOverlay: id }, ''); } catch (e) {}
   } else {
-    const item = OVERLAY_STACK.find(o => o.id === id);
-    if (item) item.onClose = onClose;
+    const item = OVERLAY_STACK.splice(existingIdx, 1)[0];
+    item.onClose = onClose;
+    OVERLAY_STACK.push(item);
   }
+  syncOverlayZIndexes();
 }
 
 function closeOverlay(id, fromPop) {
@@ -1893,14 +2046,20 @@ function closeOverlay(id, fromPop) {
   const item = OVERLAY_STACK.splice(idx, 1)[0];
   const el = document.getElementById(item.id);
   if (el) el.classList.remove('open');
+  syncOverlayZIndexes();
   if (typeof item.onClose === 'function') item.onClose();
   if (!fromPop && history.state && history.state.abfitOverlay === item.id) {
-    try { history.back(); } catch (e) {}
+    _ignoreNextPop = true;
+    try { history.back(); } catch (e) { _ignoreNextPop = false; }
   }
   return true;
 }
 
 window.addEventListener('popstate', () => {
+  if (_ignoreNextPop) {
+    _ignoreNextPop = false;
+    return;
+  }
   if (OVERLAY_STACK.length) {
     closeOverlay(null, true);
   }
@@ -2517,6 +2676,53 @@ function buildLineChartSVG(points, opts) {
 }
 
 
+
+function isSetNewPR(exId, weight, reps) {
+  const w = Number(weight) || 0;
+  const r = Number(reps) || 0;
+  if (w <= 0 || r <= 0) return false;
+  const hist = getExerciseSeries(exId);
+  if (!hist.length) return false; // Need prior history to celebrate beating a PR
+  const prevMaxW = Math.max(...hist.map(p => p.maxWeight));
+  const prevMaxE1 = Math.max(...hist.map(p => p.bestE1RM));
+  return w > prevMaxW || calcE1RM(w, r) > prevMaxE1;
+}
+
+function openWorkoutSummaryOverlay(record, newPRs) {
+  const vol = Math.round((record.exercises || []).reduce((s, e) => s + calcSetVolume(e.sets, SETTINGS.includeWarmups), 0));
+  const setsCnt = (record.exercises || []).reduce((s, e) => s + workingSets(e.sets).length, 0);
+  const prevSame = state.history.slice(0, -1).reverse().find(h => h.type === record.type);
+  let volDiffHtml = '';
+  if (prevSame) {
+    const prevVol = Math.round((prevSame.exercises || []).reduce((s, e) => s + calcSetVolume(e.sets, SETTINGS.includeWarmups), 0));
+    const diff = vol - prevVol;
+    if (prevVol > 0) {
+      volDiffHtml = `<div class="muted" style="margin-top:4px">${diff >= 0 ? `📈 +${fmt(diff)} ק"ג יותר מהאימון הקודם` : `נפח קודם: ${fmt(prevVol)} ק"ג`}</div>`;
+    }
+  }
+  const prHtml = newPRs.length
+    ? `<div class="card" style="border-color:rgba(251,191,36,0.45)"><div class="cardTitle">🏆 שיאים חדשים היום (${newPRs.length})</div>${newPRs.map(p => `<div class="prItem"><b>${esc(p.name)}</b><span class="prTag">${fmt(p.weight)} ק"ג × ${p.reps}</span></div>`).join('')}</div>`
+    : '';
+  openOverlay('viewOverlay', `
+    <div class="overlayHead">
+      <h2 style="margin:0;font-size:21px">🎉 האימון נשמר!</h2>
+      <button class="secondaryBtn" onclick="closeOverlay('viewOverlay')">סגור ✕</button>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:20px;font-weight:900;margin-bottom:4px">${esc(record.name)}</div>
+      <div class="muted" style="margin-bottom:14px">${fmtDateHe(record.date)}</div>
+      <div class="kpiGrid">
+        <div class="kpiBox"><div class="kpiVal">${record.exercises.length}</div><div class="kpiLbl">תרגילים</div></div>
+        <div class="kpiBox"><div class="kpiVal">${setsCnt}</div><div class="kpiLbl">סטים</div></div>
+        <div class="kpiBox"><div class="kpiVal">${fmt(vol)}</div><div class="kpiLbl">נפח (ק"ג)</div></div>
+      </div>
+      ${volDiffHtml}
+    </div>
+    ${prHtml}
+    <button class="primaryBtn" onclick="closeOverlay('viewOverlay')">חזרה למסך הבית</button>
+  `);
+}
+
 // ================= WORKOUT SCREEN (4 VIEW MODES + OVERLOAD UX) =================
 
 let _draft = null;
@@ -2644,6 +2850,10 @@ function toggleSetDone(exIdx, setIdx, autoAdvanceFocus) {
   persistDraft();
 
   if (s.done) {
+    const hitPR = !isWarmupSet(s) && isSetNewPR(ex.id, s.weight, s.reps);
+    s.prHit = hitPR;
+    haptic(hitPR ? [18, 50, 18, 50, 28] : 14);
+    if (hitPR && SETTINGS.fxLevel !== 'minimal') toast(`🏆 שיא חדש ב־${ex.name}!`);
     const cfg = getExConfig(ex.id, w);
     if (!isWarmupSet(s)) startRestTimer(cfg.rest);
     if (autoAdvanceFocus) {
@@ -2904,7 +3114,7 @@ function renderExerciseCardBody(ex, exIdx) {
     const lbl = setTypeLabel(s, si);
     const typeClass = s.type && s.type !== 'N' ? `type-${s.type}` : (s.drop ? 'type-D' : '');
     return `
-      <div class="setRow ${s.done ? 'done' : ''}">
+      <div class="setRow ${s.done ? 'done' : ''} ${s.prHit ? 'prHit' : ''}" data-swipe-ex="${exIdx}" data-swipe-set="${si}">
         <button class="setTypeBtn ${typeClass}" title="החלף סוג סט (רגיל / חימום / דרופ / כשל)" onclick="onCycleSetType(${exIdx},${si})">${lbl}</button>
         <input class="setInp" type="number" inputmode="decimal" step="0.5" min="0" placeholder="${sug.weight !== '' ? fmt(sug.weight) : '0'}" value="${s.weight === '' || s.weight == null ? '' : s.weight}" onchange="onSetInput(${exIdx},${si},'weight',this.value)">
         <input class="setInp" type="number" inputmode="numeric" step="1" min="0" placeholder="${sug.reps || cfg.target}" value="${s.reps === '' || s.reps == null ? '' : s.reps}" onchange="onSetInput(${exIdx},${si},'reps',this.value)">
@@ -3213,6 +3423,29 @@ function renderWorkout() {
 
   wrap.innerHTML = headerHtml + bodyHtml + footerHtml;
 
+  // Bind swipe-to-check gesture on set rows
+  if (SETTINGS.swipeSet) {
+    wrap.querySelectorAll('.setRow[data-swipe-ex]').forEach(row => {
+      let rx = 0, ry = 0;
+      row.addEventListener('touchstart', e => {
+        if (e.target.tagName === 'INPUT') return;
+        rx = e.touches[0].clientX;
+        ry = e.touches[0].clientY;
+      }, { passive: true });
+      row.addEventListener('touchend', e => {
+        if (!rx) return;
+        const dx = e.changedTouches[0].clientX - rx;
+        const dy = e.changedTouches[0].clientY - ry;
+        rx = 0;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+          const ei = Number(row.getAttribute('data-swipe-ex'));
+          const si = Number(row.getAttribute('data-swipe-set'));
+          toggleSetDone(ei, si, false);
+        }
+      }, { passive: true });
+    });
+  }
+
   // Bind touch swipe on carousel card
   if (mode === 'carousel') {
     const zone = document.getElementById('carouselSwipeZone');
@@ -3267,6 +3500,20 @@ function finishWorkout() {
     exercises: cleanedExercises
   };
 
+  const isNewSave = !_editingId;
+  const newPRs = [];
+  if (isNewSave) {
+    cleanedExercises.forEach(ex => {
+      const ws = workingSets(ex.sets);
+      let bestSet = null;
+      ws.forEach(s => {
+        if (isSetNewPR(ex.id, s.weight, s.reps)) {
+          if (!bestSet || s.weight > bestSet.weight) bestSet = s;
+        }
+      });
+      if (bestSet) newPRs.push({ name: ex.name, weight: bestSet.weight, reps: bestSet.reps });
+    });
+  }
   if (_editingId) {
     const idx = state.history.findIndex(h => String(h.id) === String(_editingId));
     if (idx !== -1) state.history[idx] = record;
@@ -3291,8 +3538,13 @@ function finishWorkout() {
   _editingId = null;
   persistDraft();
   stopRestTimer();
-  toast('האימון נשמר בהצלחה! כל הכבוד 💪');
   showScreen('home');
+  if (isNewSave && SETTINGS.fxLevel !== 'minimal') {
+    haptic([20, 60, 30]);
+    openWorkoutSummaryOverlay(record, newPRs);
+  } else {
+    toast('האימון נשמר בהצלחה! כל הכבוד 💪');
+  }
 }
 
 function discardWorkout() {
@@ -3305,12 +3557,56 @@ function discardWorkout() {
 }
 
 
+
+// ================= VECTOR BOTTOM NAV ICONS (4 SELECTABLE STYLES) =================
+const NAV_ICONS = {
+  line: {
+    home:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20a1 1 0 0 0 1 1h4v-6h3v6h4a1 1 0 0 0 1-1V9.5"/></svg>',
+    workout:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',
+    plan:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>',
+    progress: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>',
+    history:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>'
+  },
+  duotone: {
+    home:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="duoFill" d="M5 10.5 12 4l7 6.5V20H5z"/><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.5"/></svg>',
+    workout:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect class="duoFill" x="5" y="6" width="3" height="12" rx="1"/><rect class="duoFill" x="16" y="6" width="3" height="12" rx="1"/><rect x="5" y="6" width="3" height="12" rx="1"/><rect x="16" y="6" width="3" height="12" rx="1"/><path d="M2.5 9v6M21.5 9v6M8 12h8"/></svg>',
+    plan:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect class="duoFill" x="4" y="4" width="16" height="16" rx="3"/><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>',
+    progress: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="duoFill" d="M3 18l6-6 4 4 8-8v11H3z"/><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>',
+    history:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle class="duoFill" cx="12" cy="12" r="8.5"/><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>'
+  },
+  solid: {
+    home:     '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.4 2.7a1 1 0 0 1 1.2 0l8.5 7a1 1 0 0 1-.6 1.8H19v8a1.5 1.5 0 0 1-1.5 1.5h-3.8v-5.5h-3.4V21H6.5A1.5 1.5 0 0 1 5 19.5v-8H3.5a1 1 0 0 1-.6-1.8l8.5-7z"/></svg>',
+    workout:  '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="9" width="2.4" height="6" rx="1"/><rect x="5.4" y="6" width="3.2" height="12" rx="1.2"/><rect x="9.2" y="10.7" width="5.6" height="2.6" rx="1"/><rect x="15.4" y="6" width="3.2" height="12" rx="1.2"/><rect x="19.6" y="9" width="2.4" height="6" rx="1"/></svg>',
+    plan:     '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm2 5v2h8V8H8zm0 4v2h8v-2H8zm0 4v2h5v-2H8z"/></svg>',
+    progress: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="13" width="3.5" height="7" rx="1.2"/><rect x="10.25" y="9" width="3.5" height="11" rx="1.2"/><rect x="16.5" y="4" width="3.5" height="16" rx="1.2"/></svg>',
+    history:  '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 1 0 9 9 9 9 0 0 0-9-9zm1 9.4 2.7 1.8a1 1 0 1 1-1.1 1.6l-3.2-2.1a1 1 0 0 1-.4-.8V7.5a1 1 0 0 1 2 0v4.9z"/></svg>'
+  },
+  chrome: {
+    home:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20a1 1 0 0 0 1 1h4v-6h3v6h4a1 1 0 0 0 1-1V9.5"/></svg>',
+    workout:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="6" width="3" height="12" rx="1"/><rect x="16" y="6" width="3" height="12" rx="1"/><path d="M2.5 9v6M21.5 9v6M8 12h8"/></svg>',
+    plan:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>',
+    progress: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>',
+    history:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>'
+  }
+};
+
+function renderBottomNavIcons() {
+  const style = THEME.navStyle || 'duotone';
+  const set = NAV_ICONS[style] || NAV_ICONS.duotone;
+  document.querySelectorAll('.bottomNav .navBtn').forEach(btn => {
+    const scr = btn.getAttribute('data-screen');
+    const ico = btn.querySelector('.navIco');
+    if (ico && set[scr]) ico.innerHTML = set[scr];
+  });
+}
+
 // ================= MAIN SCREENS: NAVIGATION, HOME, PLAN, QUIZ, HISTORY =================
 
 let _currentScreen = 'home';
 let _homeCardFlip = 'week'; // 'week' | 'weight'
 
 function showScreen(name) {
+  if (_currentScreen !== name) haptic(8);
   _currentScreen = name;
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === `screen-${name}`));
   document.querySelectorAll('.navBtn').forEach(b => b.classList.toggle('active', b.getAttribute('data-screen') === name));
@@ -3340,11 +3636,30 @@ function getTodayWorkout() {
 function parsePlaylist(url) {
   if (!url) return null;
   const u = url.trim();
-  if (/spotify\.com/i.test(u)) return { name: 'Spotify', open: u, color: '#1db954' };
-  if (/youtu\.be|youtube\.com/i.test(u)) return { name: 'YouTube', open: u, color: '#ff0000' };
-  if (/music\.apple\.com/i.test(u)) return { name: 'Apple Music', open: u, color: '#fa2d48' };
-  if (/soundcloud\.com/i.test(u)) return { name: 'SoundCloud', open: u, color: '#ff5500' };
-  if (/^https?:\/\//i.test(u)) return { name: 'מוזיקה', open: u, color: 'var(--accent)' };
+  if (/spotify\.com/i.test(u)) return {
+    name: 'Spotify', open: u,
+    logo: '<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1db954"/><path d="M17.4 10.7c-2.7-1.6-7.2-1.8-9.8-1-.4.1-.9-.1-1-.5-.1-.4.1-.9.5-1 3-.9 7.9-.7 11 1.1.4.2.5.8.3 1.2-.2.3-.7.4-1 .2zm-.3 2.8c-2.3-1.4-5.7-1.8-8.4-1-.4.1-.8-.1-.9-.5-.1-.4.1-.8.5-.9 3-.9 6.8-.5 9.5 1.1.3.2.4.7.2 1-.2.4-.6.5-.9.3zm-.9 2.7c-1.9-1.2-4.3-1.4-7-.8-.3.1-.7-.1-.8-.4-.1-.3.1-.7.4-.8 3.1-.7 5.8-.4 8 1 .3.2.4.6.2.9-.2.2-.5.3-.8.1z" fill="#080910"/></svg>'
+  };
+  if (/music\.youtube\.com/i.test(u)) return {
+    name: 'YouTube Music', open: u,
+    logo: '<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#ff0000"/><circle cx="12" cy="12" r="7.5" fill="none" stroke="#fff" stroke-width="1.3"/><path d="M10 8.8v6.4l5.4-3.2z" fill="#fff"/></svg>'
+  };
+  if (/youtu\.be|youtube\.com/i.test(u)) return {
+    name: 'YouTube', open: u,
+    logo: '<svg width="32" height="24" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5.5" fill="#ff0000"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg>'
+  };
+  if (/music\.apple\.com/i.test(u)) return {
+    name: 'Apple Music', open: u,
+    logo: '<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#fa2d48"/><path d="M16.5 5.2v8.1a3.4 3.4 0 1 1-1.6-2.9V7.6l-5.2 1.1v5.9a3.4 3.4 0 1 1-1.6-2.9V6.4z" fill="#fff"/></svg>'
+  };
+  if (/soundcloud\.com/i.test(u)) return {
+    name: 'SoundCloud', open: u,
+    logo: '<svg width="32" height="24" viewBox="0 0 30 20" aria-hidden="true"><path d="M4 16v-6M8 16V8M12 16V6c1-2 3-3 5.5-3C21 3 24 5.6 24.5 9H27a3 3 0 0 1 0 6H4z" stroke="#ff5500" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>'
+  };
+  if (/^https?:\/\//i.test(u)) return {
+    name: 'מוזיקה', open: u,
+    logo: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>'
+  };
   return null;
 }
 
@@ -3366,7 +3681,7 @@ function renderHome() {
     d.setDate(sun.getDate() + i);
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   });
-  const doneDates = new Set(state.history.map(h => h.date));
+  const doneDates = new Set(state.history.map(h => normDateISO(h.date)));
   const plannedDays = new Set();
   PROGRAM.workouts.forEach(w => (w.days || []).forEach(d => plannedDays.add(d)));
   const weekDoneCount = weekDates.filter(d => doneDates.has(d)).length;
@@ -3477,8 +3792,8 @@ function renderHome() {
   const musicHtml = pl ? `
     <div class="card" style="padding:12px 14px">
       <div class="rowBetween">
-        <div class="row">
-          <span style="font-size:22px">🎵</span>
+        <div class="row" style="gap:11px">
+          <span style="display:flex;align-items:center;justify-content:center;flex-shrink:0">${pl.logo}</span>
           <div>
             <div style="font-weight:800;font-size:14.5px">פלייליסט אימון · ${esc(pl.name)}</div>
             <div class="muted" style="font-size:12px">פתח ישירות באפליקציה</div>
@@ -4154,11 +4469,9 @@ function renderBankExerciseModal() {
     } else if (e.gif) {
       mediaHtml = `
         <div class="demoStage ${_demoState.darkBlend ? 'darkBlend' : ''} ${_demoState.zoomed ? 'zoomed' : ''}">
-          <img id="demoGifEl" src="${esc(e.gif)}" crossorigin="anonymous" alt="${esc(e.name)}">
-          <canvas id="demoGifCanvas" style="display:none"></canvas>
+          <img id="demoGifEl" src="${esc(e.gif)}" alt="${esc(e.name)}">
         </div>
         <div class="demoControls">
-          <button id="demoFreezeBtn" class="ghostBtn" onclick="toggleGifFreeze()">⏸️ הקפא תנועה</button>
           <button class="ghostBtn" onclick="setDemoState({darkBlend:!_demoState.darkBlend})">${_demoState.darkBlend ? '☀️ רקע מקורי' : '🌙 רקע כהה'}</button>
           <button class="ghostBtn" onclick="setDemoState({zoomed:!_demoState.zoomed})">${_demoState.zoomed ? '🔽 הקטן' : '🔍 הגדל'}</button>
         </div>
@@ -4306,7 +4619,7 @@ function renderSettings() {
           <span style="color:var(--muted);font-size:18px">‹</span>
         </button>
       `).join('')}
-      <div class="muted" style="text-align:center;margin-top:8px;font-size:12px">ABfit 2.0 (v71) · כל הנתונים נשמרים מקומית במכשיר</div>
+      <div class="muted" style="text-align:center;margin-top:8px;font-size:12px">ABfit 2.0 (v72) · כל הנתונים נשמרים מקומית במכשיר</div>
     `;
     return;
   }
@@ -4377,6 +4690,16 @@ function renderSettings() {
           ${bgs.map(b => `<button class="chip ${THEME.bg === b.id ? 'active' : ''}" onclick="setThemeProp('bg','${b.id}')">${b.name}</button>`).join('')}
         </div>
       </div>
+
+      <div class="card">
+        <div class="cardTitle">סגנון אייקונים בסרגל הניווט</div>
+        <div class="chipRow">
+          <button class="chip ${(THEME.navStyle || 'duotone') === 'line' ? 'active' : ''}" onclick="setThemeProp('navStyle','line')">קו נקי</button>
+          <button class="chip ${(THEME.navStyle || 'duotone') === 'duotone' ? 'active' : ''}" onclick="setThemeProp('navStyle','duotone')">דו־גוני שקוף</button>
+          <button class="chip ${(THEME.navStyle || 'duotone') === 'solid' ? 'active' : ''}" onclick="setThemeProp('navStyle','solid')">מלא וזוהר</button>
+          <button class="chip ${(THEME.navStyle || 'duotone') === 'chrome' ? 'active' : ''}" onclick="setThemeProp('navStyle','chrome')">כרום תואם</button>
+        </div>
+      </div>
     `;
     return;
   }
@@ -4423,6 +4746,24 @@ function renderSettings() {
         <div class="toggleRow">
           <div><div style="font-weight:800">כלול סטים של חימום (W) בנפח</div><div class="muted" style="font-size:12px">כבוי כברירת מחדל לדיוק בשיאים</div></div>
           <button class="switch ${SETTINGS.includeWarmups ? 'on' : ''}" onclick="setSetting('includeWarmups',!SETTINGS.includeWarmups)"></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="cardTitle">✨ אפקטים, רטט ומחוות</div>
+        <div class="muted" style="margin-bottom:8px">רמת אפקטים ואנימציות</div>
+        <div class="chipRow" style="margin-bottom:12px">
+          <button class="chip ${(SETTINGS.fxLevel || 'balanced') === 'full' ? 'active' : ''}" onclick="setSetting('fxLevel','full');applyTheme()">מלא (ברק + שיאים)</button>
+          <button class="chip ${(SETTINGS.fxLevel || 'balanced') === 'balanced' ? 'active' : ''}" onclick="setSetting('fxLevel','balanced');applyTheme()">מאוזן (מומלץ)</button>
+          <button class="chip ${(SETTINGS.fxLevel || 'balanced') === 'minimal' ? 'active' : ''}" onclick="setSetting('fxLevel','minimal');applyTheme()">מינימלי ומהיר</button>
+        </div>
+        <div class="toggleRow">
+          <div><div style="font-weight:800">רטט מגע (Haptics)</div><div class="muted" style="font-size:12px">משוב רטט עדין בסימון סט, שיא והחלפת מסך</div></div>
+          <button class="switch ${SETTINGS.haptics !== false ? 'on' : ''}" onclick="setSetting('haptics',!(SETTINGS.haptics !== false))"></button>
+        </div>
+        <div class="toggleRow">
+          <div><div style="font-weight:800">החלקה על סט לסימון בוצע</div><div class="muted" style="font-size:12px">החלקה אופקית על שורת סט מסמנת ✓ ביד אחת</div></div>
+          <button class="switch ${SETTINGS.swipeSet !== false ? 'on' : ''}" onclick="setSetting('swipeSet',!(SETTINGS.swipeSet !== false))"></button>
         </div>
       </div>
     `;
@@ -4563,7 +4904,7 @@ function downloadTextFile(filename, content, mime) {
 
 function exportBackupJSON() {
   const payload = {
-    version: 71,
+    version: 72,
     exportedAt: new Date().toISOString(),
     gym_v5: state,
     abfit_program: PROGRAM,
