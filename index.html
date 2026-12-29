@@ -1443,6 +1443,98 @@ body.light .kpiVal {
   transform: translateX(-50%) translateY(0);
 }
 
+/* ================= HYBRID EXERCISE DEMO VIEWER ================= */
+.demoTabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: var(--inputBg);
+  padding: 4px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  margin-bottom: 12px;
+}
+
+.demoTabBtn {
+  padding: 9px 8px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--muted);
+  transition: all 0.14s ease;
+}
+
+.demoTabBtn.active {
+  background: var(--btnGrad);
+  color: #fff;
+  box-shadow: var(--btnShadow);
+}
+
+.demoStage {
+  position: relative;
+  width: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #12141f;
+  border: 1px solid var(--lineStrong);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+}
+
+body.light .demoStage {
+  background: #ffffff;
+}
+
+.demoStage img,
+.demoStage video,
+.demoStage canvas {
+  width: 100%;
+  max-height: 280px;
+  object-fit: contain;
+  display: block;
+}
+
+.demoStage.darkBlend img,
+.demoStage.darkBlend canvas {
+  filter: invert(0.915) hue-rotate(180deg) contrast(1.06) saturate(1.15);
+}
+
+.demoStage.zoomed img,
+.demoStage.zoomed video,
+.demoStage.zoomed canvas {
+  max-height: 380px;
+}
+
+.demoControls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.videoEmbedWrap {
+  position: relative;
+  width: 100%;
+  padding-top: 56.25%;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #000;
+  border: 1px solid var(--lineStrong);
+  margin-bottom: 10px;
+}
+
+.videoEmbedWrap iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
   </style>
 </head>
 <body data-finish="glow" data-bg="glow">
@@ -1620,7 +1712,8 @@ function defaultSettings() {
     includeWarmups: false,
     customInc: {},
     customRest: {},
-    pinnedNotes: {}
+    pinnedNotes: {},
+    customVideos: {}
   };
 }
 
@@ -2601,6 +2694,139 @@ function setExNote(exIdx, val) {
   persistDraft();
 }
 
+
+// ================= ONE-TIME EXERCISE SWAP & ADD (ACTIVE WORKOUT ONLY) =================
+let _swapCtx = { mode: 'swap', exIdx: 0, group: '', search: '' };
+
+function openSwapExerciseModal(exIdx) {
+  if (!_draft || !_draft.exercises[exIdx]) return;
+  const cur = _draft.exercises[exIdx];
+  const b = bankById(cur.id);
+  _swapCtx = { mode: 'swap', exIdx, group: b ? b.group : '', search: '' };
+  renderSwapModal();
+}
+
+function openAddOneTimeExModal() {
+  if (!_draft) return;
+  _swapCtx = { mode: 'add', exIdx: -1, group: '', search: '' };
+  renderSwapModal();
+}
+
+function renderSwapModal() {
+  const isSwap = _swapCtx.mode === 'swap';
+  const cur = isSwap ? _draft.exercises[_swapCtx.exIdx] : null;
+  const { group, search } = _swapCtx;
+  const list = allBank().filter(e => {
+    if (isSwap && cur && e.id === cur.id) return false;
+    const gOk = !group || e.group === group;
+    const sOk = !search || e.name.includes(search) || (e.equip && e.equip.includes(search)) || (e.group && e.group.includes(search));
+    return gOk && sOk;
+  });
+
+  const chips = [`<button class="chip ${!group ? 'active' : ''}" onclick="_swapCtx.group='';renderSwapModal()">הכל</button>`]
+    .concat(MUSCLE_GROUPS.map(g => `<button class="chip ${group === g ? 'active' : ''}" onclick="_swapCtx.group='${esc(g)}';renderSwapModal()">${esc(g)}</button>`))
+    .join('');
+
+  const rows = list.map(e => {
+    const sug = suggestedTarget(e.id, workoutById(_draft.type));
+    const sub = sug.lastSummary ? `אחרון: ${sug.lastSummary}` : `${e.group} · ${e.equip || 'כללי'}`;
+    const act = isSwap
+      ? `swapDraftExercise(${_swapCtx.exIdx},'${esc(e.id)}')`
+      : `addOneTimeExerciseToDraft('${esc(e.id)}')`;
+    return `
+      <div class="prItem" style="cursor:pointer" onclick="${act}">
+        <div>
+          <div style="font-weight:800;font-size:15px">${esc(e.name)}</div>
+          <div class="muted" style="font-size:12px">${esc(sub)}</div>
+        </div>
+        <span class="ghostBtn">${isSwap ? 'החלף' : '+ הוסף'}</span>
+      </div>
+    `;
+  }).join('');
+
+  const revertBtn = isSwap && cur && cur.swappedFrom
+    ? `<button class="secondaryBtn" style="width:100%;margin-bottom:10px" onclick="revertSwappedExercise(${_swapCtx.exIdx})">↩️ החזר לתרגיל המקורי (${esc(cur.swappedFrom.name)})</button>`
+    : '';
+
+  openOverlay('modalOverlay', `
+    <div class="overlayHead">
+      <div>
+        <h2 style="margin:0;font-size:19px">${isSwap ? '🔄 החלפת תרגיל חד־פעמית' : '➕ הוסף תרגיל חד־פעמי'}</h2>
+        <div class="muted" style="font-size:12px">לאימון הזה בלבד · התוכנית הקבועה שלך לא תשתנה</div>
+      </div>
+      <button class="secondaryBtn" onclick="closeOverlay('modalOverlay')">סגור ✕</button>
+    </div>
+    ${revertBtn}
+    <div class="card" style="padding:12px">
+      <input type="text" placeholder="🔍 חפש תרגיל חלופי או ציוד..." value="${esc(search)}" oninput="_swapCtx.search=this.value;renderSwapModal()" style="margin-bottom:10px">
+      <div class="chipRow">${chips}</div>
+    </div>
+    ${rows || '<div class="card muted" style="text-align:center">לא נמצאו תרגילים מתאימים</div>'}
+  `);
+}
+
+function swapDraftExercise(exIdx, newExId) {
+  if (!_draft || !_draft.exercises[exIdx]) return;
+  const oldEx = _draft.exercises[exIdx];
+  const b = bankById(newExId);
+  if (!b) return;
+  const w = workoutById(_draft.type);
+  const sug = suggestedTarget(newExId, w);
+  const setCount = Math.max(1, (oldEx.sets || []).length || 3);
+  const origRef = oldEx.swappedFrom || { id: oldEx.id, name: oldEx.name };
+  const sets = Array.from({ length: setCount }, () => ({
+    weight: sug.weight === '' ? '' : sug.weight,
+    reps: '',
+    type: 'N',
+    drop: false,
+    rpe: '',
+    done: false
+  }));
+  _draft.exercises[exIdx] = {
+    id: b.id,
+    name: b.name,
+    sets,
+    feel: '',
+    note: '',
+    swappedFrom: origRef.id === b.id ? null : origRef
+  };
+  _focusSetIdx = 0;
+  persistDraft();
+  closeOverlay('modalOverlay');
+  renderWorkout();
+  toast(`הוחלף חד־פעמית ל־${b.name} 🔄`);
+}
+
+function revertSwappedExercise(exIdx) {
+  if (!_draft || !_draft.exercises[exIdx] || !_draft.exercises[exIdx].swappedFrom) return;
+  const orig = _draft.exercises[exIdx].swappedFrom;
+  swapDraftExercise(exIdx, orig.id);
+}
+
+function addOneTimeExerciseToDraft(newExId) {
+  if (!_draft) return;
+  const b = bankById(newExId);
+  if (!b) return;
+  const w = workoutById(_draft.type);
+  const cfg = getExConfig(newExId, w);
+  const sug = suggestedTarget(newExId, w);
+  const sets = Array.from({ length: cfg.sets || 3 }, () => ({
+    weight: sug.weight === '' ? '' : sug.weight,
+    reps: '',
+    type: 'N',
+    drop: false,
+    rpe: '',
+    done: false
+  }));
+  _draft.exercises.push({ id: b.id, name: b.name, sets, feel: '', note: '', oneTimeAdded: true });
+  _woIndex = _draft.exercises.length - 1;
+  _focusSetIdx = 0;
+  persistDraft();
+  closeOverlay('modalOverlay');
+  renderWorkout();
+  toast(`${b.name} נוסף חד־פעמית לאימון ✓`);
+}
+
 function openExConfigModal(exIdx) {
   const ex = _draft.exercises[exIdx];
   const w = workoutById(_draft.type);
@@ -2633,6 +2859,7 @@ function openExConfigModal(exIdx) {
       <button class="primaryBtn" style="margin-top:10px" onclick="saveExPinnedNote('${esc(ex.id)}',${exIdx})">שמור הערה נעוצה</button>
     </div>
     <div class="card">
+      <button class="secondaryBtn" style="width:100%;margin-bottom:8px" onclick="openSwapExerciseModal(${exIdx})">🔄 החלף תרגיל חד־פעמית (לאימון זה בלבד)</button>
       <button class="secondaryBtn" style="width:100%" onclick="closeOverlay('modalOverlay');openBankExercise('${esc(ex.id)}')">🎥 צפה בהדגמה וטיפים לתרגיל</button>
     </div>
   `;
@@ -2696,6 +2923,7 @@ function renderExerciseCardBody(ex, exIdx) {
 
   return `
     <div class="${showRpe ? 'hasRpe' : ''}">
+      ${ex.swappedFrom ? `<div class="rowBetween" style="margin-bottom:8px;padding:6px 10px;border-radius:10px;background:var(--accentSoft);border:1px solid var(--accentBorder);font-size:12px"><span>🔄 הוחלף חד־פעמית (במקום ${esc(ex.swappedFrom.name)})</span><button style="color:var(--accent2);font-weight:800;font-size:12px" onclick="revertSwappedExercise(${exIdx})">החזר</button></div>` : ''}
       <div class="progBanner ${sug.action === 'up' ? 'up' : ''}">
         <div>
           <div style="font-weight:800">${sug.action === 'up' ? '🚀 ' : '🎯 '}${esc(sug.reason)}</div>
@@ -2759,6 +2987,7 @@ function renderFocusMode() {
     <div class="card focusCard">
       <div class="rowBetween" style="margin-bottom:6px">
         <button class="ghostBtn" onclick="openBankExercise('${esc(ex.id)}')">🎥 הדגמה</button>
+        <button class="ghostBtn" onclick="openSwapExerciseModal(${_woIndex})">🔄 החלף</button>
         <button class="ghostBtn" onclick="openExConfigModal(${_woIndex})">⚙️ הגדרות</button>
       </div>
       <h2 style="margin:6px 0 4px;font-size:22px;font-weight:900">${esc(ex.name)}</h2>
@@ -2911,8 +3140,9 @@ function renderWorkout() {
             <div class="exMeta">${esc(bankById(ex.id)?.group || '')} · החלק ימינה/שמאלה למעבר</div>
           </div>
           <div class="row">
-            <button class="iconBtn" style="width:34px;height:34px;font-size:15px" onclick="openBankExercise('${esc(ex.id)}')">🎥</button>
-            <button class="iconBtn" style="width:34px;height:34px;font-size:15px" onclick="openExConfigModal(${_woIndex})">⚙️</button>
+            <button class="iconBtn" style="width:34px;height:34px;font-size:15px" title="החלף תרגיל חד־פעמית" onclick="openSwapExerciseModal(${_woIndex})">🔄</button>
+            <button class="iconBtn" style="width:34px;height:34px;font-size:15px" title="הדגמה" onclick="openBankExercise('${esc(ex.id)}')">🎥</button>
+            <button class="iconBtn" style="width:34px;height:34px;font-size:15px" title="הגדרות תרגיל" onclick="openExConfigModal(${_woIndex})">⚙️</button>
           </div>
         </div>
         ${renderExerciseCardBody(ex, _woIndex)}
@@ -2938,9 +3168,10 @@ function renderWorkout() {
           </button>
           ${isOpen ? `
             <div class="accBody">
-              <div class="rowBetween" style="padding:10px 0 8px">
+              <div class="rowBetween" style="padding:10px 0 8px;flex-wrap:wrap">
+                <button class="ghostBtn" onclick="openSwapExerciseModal(${i})">🔄 החלף חד־פעמית</button>
                 <button class="ghostBtn" onclick="openBankExercise('${esc(ex.id)}')">🎥 הדגמה</button>
-                <button class="ghostBtn" onclick="openExConfigModal(${i})">⚙️ קפיצה / מנוחה / נעיצה</button>
+                <button class="ghostBtn" onclick="openExConfigModal(${i})">⚙️ הגדרות</button>
               </div>
               ${renderExerciseCardBody(ex, i)}
             </div>
@@ -2958,8 +3189,9 @@ function renderWorkout() {
             <div class="exMeta">${esc(bankById(ex.id)?.group || '')}</div>
           </div>
           <div class="row">
-            <button class="iconBtn" style="width:34px;height:34px;font-size:15px" onclick="openBankExercise('${esc(ex.id)}')">🎥</button>
-            <button class="iconBtn" style="width:34px;height:34px;font-size:15px" onclick="openExConfigModal(${i})">⚙️</button>
+            <button class="iconBtn" style="width:34px;height:34px;font-size:15px" title="החלף תרגיל חד־פעמית" onclick="openSwapExerciseModal(${i})">🔄</button>
+            <button class="iconBtn" style="width:34px;height:34px;font-size:15px" title="הדגמה" onclick="openBankExercise('${esc(ex.id)}')">🎥</button>
+            <button class="iconBtn" style="width:34px;height:34px;font-size:15px" title="הגדרות תרגיל" onclick="openExConfigModal(${i})">⚙️</button>
           </div>
         </div>
         ${renderExerciseCardBody(ex, i)}
@@ -2968,6 +3200,7 @@ function renderWorkout() {
   }
 
   const footerHtml = `
+    <button class="secondaryBtn" style="width:100%;margin-bottom:14px" onclick="openAddOneTimeExModal()">➕ הוסף תרגיל חד־פעמי לאימון הזה</button>
     <div class="card">
       <div class="rowBetween" style="margin-bottom:10px">
         <span style="font-size:13.5px;font-weight:700">משקל גוף היום (אופציונלי, ק"ג):</span>
@@ -3807,11 +4040,177 @@ function pickExForWorkout(workoutId, exId) {
   openWorkoutEditor(workoutId);
 }
 
+let _demoState = { exId: '', tab: 'quick', darkBlend: true, zoomed: false, speed: 1, paused: false };
+
+function parseVideoUrl(url) {
+  if (!url) return null;
+  const u = String(url).trim();
+  const yt = u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  if (yt) return { type: 'youtube', id: yt[1], embed: `https://www.youtube-nocookie.com/embed/${yt[1]}?rel=0&modestbranding=1`, raw: u };
+  if (/\.(mp4|webm|mov)(\?.*)?$/i.test(u)) return { type: 'mp4', src: u, raw: u };
+  if (/^https?:\/\//i.test(u)) return { type: 'link', raw: u };
+  return null;
+}
+
 function openBankExercise(exId) {
   const e = bankById(exId);
   if (!e) return;
+  _demoState = {
+    exId,
+    tab: 'quick',
+    darkBlend: THEME.mode !== 'light',
+    zoomed: false,
+    speed: 1,
+    paused: false
+  };
+  renderBankExerciseModal();
+}
+
+function setDemoState(patch) {
+  Object.assign(_demoState, patch);
+  renderBankExerciseModal();
+}
+
+function toggleDemoVideoPlay() {
+  const vid = document.getElementById('demoVideoEl');
+  if (!vid) return;
+  if (vid.paused) { vid.play().catch(() => {}); _demoState.paused = false; }
+  else { vid.pause(); _demoState.paused = true; }
+  const btn = document.getElementById('demoPlayBtn');
+  if (btn) btn.textContent = _demoState.paused ? '▶️ המשך' : '⏸️ השהה';
+}
+
+function setDemoVideoSpeed(spd) {
+  _demoState.speed = spd;
+  const vid = document.getElementById('demoVideoEl');
+  if (vid) vid.playbackRate = spd;
+  document.querySelectorAll('[data-spd]').forEach(b => b.classList.toggle('active', Number(b.getAttribute('data-spd')) === spd));
+}
+
+function toggleGifFreeze() {
+  const img = document.getElementById('demoGifEl');
+  const cvs = document.getElementById('demoGifCanvas');
+  const btn = document.getElementById('demoFreezeBtn');
+  if (!img || !cvs) return;
+  if (!_demoState.paused) {
+    try {
+      cvs.width = img.naturalWidth || img.clientWidth || 300;
+      cvs.height = img.naturalHeight || img.clientHeight || 240;
+      const ctx = cvs.getContext('2d');
+      ctx.drawImage(img, 0, 0, cvs.width, cvs.height);
+      img.style.display = 'none';
+      cvs.style.display = 'block';
+      _demoState.paused = true;
+      if (btn) btn.textContent = '▶️ המשך תנועה';
+    } catch (err) {
+      toast('הדפדפן חסם הקפאת פריים לתמונה חיצונית זו');
+    }
+  } else {
+    cvs.style.display = 'none';
+    img.style.display = 'block';
+    _demoState.paused = false;
+    if (btn) btn.textContent = '⏸️ הקפא תנועה';
+  }
+}
+
+function saveCustomExVideo(exId) {
+  const val = (document.getElementById('customVidUrlInp')?.value || '').trim();
+  SETTINGS.customVideos = SETTINGS.customVideos || {};
+  if (val) {
+    SETTINGS.customVideos[exId] = val;
+    toast('סרטון הטכניקה נשמר לתרגיל ✓');
+  } else {
+    delete SETTINGS.customVideos[exId];
+    toast('קישור הסרטון הוסר');
+  }
+  saveSettings();
+  renderBankExerciseModal();
+}
+
+function renderBankExerciseModal() {
+  const e = bankById(_demoState.exId);
+  if (!e) return;
   const how = Array.isArray(e.how) ? e.how : [];
   const stepTitles = ['1. עמדת מוצא', '2. ביצוע התנועה', '3. טעויות נפוצות'];
+  const savedVidUrl = (SETTINGS.customVideos && SETTINGS.customVideos[e.id]) || e.video || '';
+  const parsedVid = parseVideoUrl(savedVidUrl);
+  const ytQueryHe = encodeURIComponent(`${e.name} טכניקה נכונה`);
+  const ytQueryEn = encodeURIComponent(`${e.id.replace(/([A-Z])/g, ' $1')} exercise proper form tutorial short`);
+
+  let mediaHtml = '';
+  if (_demoState.tab === 'quick') {
+    if (parsedVid && parsedVid.type === 'mp4') {
+      mediaHtml = `
+        <div class="demoStage ${_demoState.zoomed ? 'zoomed' : ''}">
+          <video id="demoVideoEl" src="${esc(parsedVid.src)}" autoplay loop muted playsinline controls onerror="this.outerHTML='<img src=\'${esc(e.gif || '')}\' alt=\'${esc(e.name)}\'>'"></video>
+        </div>
+        <div class="demoControls">
+          <button id="demoPlayBtn" class="ghostBtn" onclick="toggleDemoVideoPlay()">⏸️ השהה</button>
+          <button class="chip ${_demoState.speed === 0.5 ? 'active' : ''}" data-spd="0.5" onclick="setDemoVideoSpeed(0.5)">0.5x איטי</button>
+          <button class="chip ${_demoState.speed === 1 ? 'active' : ''}" data-spd="1" onclick="setDemoVideoSpeed(1)">1x רגיל</button>
+          <button class="ghostBtn" onclick="setDemoState({zoomed:!_demoState.zoomed})">${_demoState.zoomed ? '🔽 הקטן' : '🔍 הגדל'}</button>
+        </div>
+      `;
+    } else if (e.gif) {
+      mediaHtml = `
+        <div class="demoStage ${_demoState.darkBlend ? 'darkBlend' : ''} ${_demoState.zoomed ? 'zoomed' : ''}">
+          <img id="demoGifEl" src="${esc(e.gif)}" crossorigin="anonymous" alt="${esc(e.name)}">
+          <canvas id="demoGifCanvas" style="display:none"></canvas>
+        </div>
+        <div class="demoControls">
+          <button id="demoFreezeBtn" class="ghostBtn" onclick="toggleGifFreeze()">⏸️ הקפא תנועה</button>
+          <button class="ghostBtn" onclick="setDemoState({darkBlend:!_demoState.darkBlend})">${_demoState.darkBlend ? '☀️ רקע מקורי' : '🌙 רקע כהה'}</button>
+          <button class="ghostBtn" onclick="setDemoState({zoomed:!_demoState.zoomed})">${_demoState.zoomed ? '🔽 הקטן' : '🔍 הגדל'}</button>
+        </div>
+      `;
+    } else {
+      mediaHtml = `<div class="muted" style="text-align:center;padding:20px 0">אין הדמיה מהירה לתרגיל זה · עבור לטאב וידאו טכניקה</div>`;
+    }
+  } else {
+    // Tab 2: Real technique video
+    let playerHtml = '';
+    if (parsedVid && parsedVid.type === 'youtube') {
+      playerHtml = `
+        <div class="videoEmbedWrap">
+          <iframe src="${esc(parsedVid.embed)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+      `;
+    } else if (parsedVid && parsedVid.type === 'mp4') {
+      playerHtml = `
+        <div class="demoStage">
+          <video id="demoVideoEl" src="${esc(parsedVid.src)}" controls playsinline></video>
+        </div>
+        <div class="demoControls">
+          <button class="chip ${_demoState.speed === 0.5 ? 'active' : ''}" data-spd="0.5" onclick="setDemoVideoSpeed(0.5)">0.5x</button>
+          <button class="chip ${_demoState.speed === 0.75 ? 'active' : ''}" data-spd="0.75" onclick="setDemoVideoSpeed(0.75)">0.75x</button>
+          <button class="chip ${_demoState.speed === 1 ? 'active' : ''}" data-spd="1" onclick="setDemoVideoSpeed(1)">1x</button>
+        </div>
+      `;
+    } else if (parsedVid && parsedVid.type === 'link') {
+      playerHtml = `<button class="primaryBtn" style="margin-bottom:10px" onclick="window.open('${esc(parsedVid.raw)}','_blank')">▶️ פתח את הסרטון השמור ↗</button>`;
+    } else {
+      playerHtml = `
+        <div style="text-align:center;padding:10px 4px 12px">
+          <div class="muted" style="margin-bottom:10px">צפה בסרטון ביצוע אמיתי ב־YouTube או הדבק קישור מועדף שיוטמע כאן קבוע:</div>
+          <div class="row" style="margin-bottom:8px">
+            <button class="primaryBtn" style="flex:1;padding:11px;font-size:13.5px" onclick="window.open('https://www.youtube.com/results?search_query=${ytQueryEn}','_blank')">🎬 YouTube טכניקה</button>
+            <button class="secondaryBtn" style="flex:1;padding:11px;font-size:13.5px" onclick="window.open('https://www.youtube.com/results?search_query=${ytQueryHe}','_blank')">🇮🇱 הסבר בעברית</button>
+          </div>
+        </div>
+      `;
+    }
+
+    mediaHtml = `
+      ${playerHtml}
+      <div style="margin-top:8px;padding-top:10px;border-top:1px solid var(--line)">
+        <div class="muted" style="font-size:12px;margin-bottom:6px">🔗 שמור סרטון מועדף לתרגיל (YouTube / Shorts / MP4):</div>
+        <div class="row">
+          <input type="url" id="customVidUrlInp" value="${esc(savedVidUrl)}" placeholder="הדבק קישור YouTube או MP4...">
+          <button class="ghostBtn" style="white-space:nowrap" onclick="saveCustomExVideo('${esc(e.id)}')">שמור</button>
+        </div>
+      </div>
+    `;
+  }
 
   openOverlay('detailOverlay', `
     <div class="overlayHead">
@@ -3820,8 +4219,12 @@ function openBankExercise(exId) {
       <span style="width:40px"></span>
     </div>
     <div class="card">
-      ${e.gif ? `<img src="${esc(e.gif)}" alt="${esc(e.name)}" style="width:100%;max-height:260px;object-fit:contain;border-radius:14px;background:#fff;margin-bottom:12px">` : ''}
-      <div class="chipRow" style="margin-bottom:12px">
+      <div class="demoTabs">
+        <button class="demoTabBtn ${_demoState.tab === 'quick' ? 'active' : ''}" onclick="setDemoState({tab:'quick',paused:false})">⚡ הדגמה מהירה</button>
+        <button class="demoTabBtn ${_demoState.tab === 'video' ? 'active' : ''}" onclick="setDemoState({tab:'video',paused:false})">🎬 וידאו טכניקה</button>
+      </div>
+      ${mediaHtml}
+      <div class="chipRow" style="margin:12px 0">
         <span class="badge">${esc(e.group)}</span>
         ${e.equip ? `<span class="badge">${esc(e.equip)}</span>` : ''}
         <span class="badge">קפיצה: +${fmt(e.inc || 2.5)} ק"ג</span>
@@ -3903,7 +4306,7 @@ function renderSettings() {
           <span style="color:var(--muted);font-size:18px">‹</span>
         </button>
       `).join('')}
-      <div class="muted" style="text-align:center;margin-top:8px;font-size:12px">ABfit 2.0 (v70) · כל הנתונים נשמרים מקומית במכשיר</div>
+      <div class="muted" style="text-align:center;margin-top:8px;font-size:12px">ABfit 2.0 (v71) · כל הנתונים נשמרים מקומית במכשיר</div>
     `;
     return;
   }
@@ -4160,7 +4563,7 @@ function downloadTextFile(filename, content, mime) {
 
 function exportBackupJSON() {
   const payload = {
-    version: 70,
+    version: 71,
     exportedAt: new Date().toISOString(),
     gym_v5: state,
     abfit_program: PROGRAM,
