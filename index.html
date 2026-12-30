@@ -12,9 +12,10 @@
   <link rel="apple-touch-icon" href="./icon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Alef:wght@400;700&family=Assistant:wght@400;600;700;800&family=Heebo:wght@400;600;700;800;900&family=IBM+Plex+Sans+Hebrew:wght@400;600;700&family=Noto+Sans+Hebrew:wght@400;600;700;800&family=Rubik:wght@400;600;700;800&family=Varela+Round&display=swap" rel="stylesheet">
   <style>
 :root {
+  --appFont: 'Heebo', system-ui, -apple-system, sans-serif;
   /* Core Palette (Dark Default) */
   --bg: #080910;
   --bg2: #111320;
@@ -199,7 +200,7 @@ html, body {
   margin: 0;
   padding: 0;
   min-height: 100%;
-  font-family: 'Assistant', 'Heebo', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: var(--appFont);
   color: var(--ink);
   direction: rtl;
   overflow-x: hidden;
@@ -1739,6 +1740,199 @@ body[data-fx="minimal"] *::after {
   border: 1px solid rgba(251, 191, 36, 0.45);
 }
 
+/* ================= FONT SCALE (רגיל / גדול) ================= */
+body.textLarge {
+  font-size: 17px;
+}
+body.textLarge .muted { font-size: 14px; }
+body.textLarge .exName { font-size: 19px; }
+body.textLarge .setInp { font-size: 16.5px !important; }
+body.textLarge .navBtn { font-size: 12px; }
+
+/* ================= COMPACT INLINE +/- STEPPERS ON SET ROWS ================= */
+.setTableHead,
+.setRow {
+  grid-template-columns: 32px 1fr 1fr 34px;
+  gap: 5px;
+}
+.hasRpe .setTableHead,
+.hasRpe .setRow {
+  grid-template-columns: 30px 1fr 1fr 48px 32px;
+  gap: 4px;
+}
+
+.numStepWrap {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--inputBg);
+  border: 1px solid var(--lineStrong);
+  border-radius: 11px;
+  padding: 2px;
+}
+
+.numStepWrap:focus-within {
+  border-color: var(--accent2);
+  box-shadow: 0 0 0 2px rgba(var(--accentRgb), 0.22);
+}
+
+.miniStepBtn {
+  width: 26px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--surface2);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.1s ease, background 0.12s ease;
+}
+
+.miniStepBtn:active {
+  transform: scale(0.9);
+  background: var(--accentSoft);
+}
+
+.numStepWrap .setInp {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 6px 2px !important;
+  min-width: 0;
+  flex: 1;
+}
+
+/* ================= UNIFIED DIRECTIONAL SLIDE TRANSITIONS ================= */
+@keyframes slideInNext {
+  from { opacity: 0; transform: translateX(-28px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slideInPrev {
+  from { opacity: 0; transform: translateX(28px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+body:not([data-fx="minimal"]) .slideNext {
+  animation: slideInNext 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body:not([data-fx="minimal"]) .slidePrev {
+  animation: slideInPrev 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ================= SAMSUNG ONE UI SETTINGS HUB ================= */
+.oneUiTitle {
+  font-size: 28px;
+  font-weight: 800;
+  margin: 4px 6px 14px;
+  letter-spacing: -0.3px;
+}
+
+.oneUiGroupLabel {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--muted);
+  margin: 14px 10px 7px;
+}
+
+.oneUiGroup {
+  background: var(--cardBg);
+  border: var(--cardBorder);
+  box-shadow: var(--cardShadow);
+  backdrop-filter: var(--cardBackdrop);
+  -webkit-backdrop-filter: var(--cardBackdrop);
+  border-radius: 24px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+
+.oneUiRow {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px 15px;
+  text-align: right;
+  position: relative;
+  transition: background 0.14s ease;
+}
+
+.oneUiRow:active {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.oneUiRow:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 16px;
+  right: 66px;
+  height: 1px;
+  background: var(--line);
+}
+
+.oneUiIcon {
+  width: 38px;
+  height: 38px;
+  border-radius: 13px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35), 0 4px 10px rgba(0, 0, 0, 0.28);
+}
+
+.oneUiIcon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.oneUiRowText {
+  flex: 1;
+  min-width: 0;
+}
+
+.oneUiRowText b {
+  display: block;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.oneUiRowText span {
+  display: block;
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fontOptionCard {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  text-align: right;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.fontOptionCard.active {
+  border-color: var(--accent2);
+  background: var(--accentSoft);
+  box-shadow: 0 0 0 2px rgba(var(--accentRgb), 0.28);
+}
+
   </style>
 </head>
 <body data-finish="glow" data-bg="glow">
@@ -1966,8 +2160,18 @@ function loadTimerCfg() {
   return Object.assign({ def: 90, q1: 60, q2: 120, enabled: true }, lsGet('abfit_timer', {}) || {});
 }
 
+const FONT_PRESETS = [
+  { id: 'Heebo', name: 'Heebo (היבו)', desc: 'חד ונקי בסגנון סמסונג (מומלץ)' },
+  { id: 'Rubik', name: 'Rubik (רוביק)', desc: 'ספורטיבי, מעוגל ואנרגטי' },
+  { id: 'IBM Plex Sans Hebrew', name: 'IBM Plex Hebrew', desc: 'בוגר, טכנולוגי ויוקרתי' },
+  { id: 'Assistant', name: 'Assistant (אסיסטנט)', desc: 'רך, נקי וקלאסי' },
+  { id: 'Noto Sans Hebrew', name: 'Noto Sans Hebrew', desc: 'קריאות גבוהה ומדויקת' },
+  { id: 'Varela Round', name: 'Varela Round', desc: 'עגול, ידידותי ונעים לעין' },
+  { id: 'Alef', name: 'Alef (אלף)', desc: 'עברי קלאסי ומרווח' }
+];
+
 function loadTheme() {
-  return Object.assign({ mode: 'dark', accent: 'purple', customColor: '#7c3aed', finish: 'glow', bg: 'glow', navStyle: 'duotone' }, lsGet('abfit_theme', {}) || {});
+  return Object.assign({ mode: 'dark', accent: 'purple', customColor: '#7c3aed', finish: 'glow', bg: 'glow', navStyle: 'duotone', font: 'Heebo', fontScale: 'normal' }, lsGet('abfit_theme', {}) || {});
 }
 
 let state = loadState();
@@ -2088,6 +2292,8 @@ function applyTheme() {
   document.body.setAttribute('data-bg', THEME.bg || 'glow');
   document.body.setAttribute('data-nav', THEME.navStyle || 'duotone');
   document.body.setAttribute('data-fx', SETTINGS.fxLevel || 'balanced');
+  root.setProperty('--appFont', `'${THEME.font || 'Heebo'}', system-ui, -apple-system, sans-serif`);
+  document.body.classList.toggle('textLarge', THEME.fontScale === 'large');
   if (typeof renderBottomNavIcons === 'function') renderBottomNavIcons();
 
   const metaTheme = document.querySelector('meta[name="theme-color"]');
@@ -2774,6 +2980,58 @@ function buildLineChartSVG(points, opts) {
 
 
 
+let _woSlideDir = '';
+
+function onNumFocus(el) {
+  el.dataset.prev = el.value;
+  if (el.value !== '') {
+    el.dataset.origPh = el.placeholder || '';
+    el.placeholder = el.value;
+    el.value = '';
+  }
+}
+
+function onNumBlur(el, exIdx, setIdx, field) {
+  const raw = String(el.value || '').trim();
+  if (raw === '') {
+    el.value = el.dataset.prev || '';
+    if (el.dataset.origPh !== undefined) el.placeholder = el.dataset.origPh;
+    return;
+  }
+  const num = Number(raw);
+  if (!Number.isFinite(num) || num < 0) {
+    el.value = el.dataset.prev || '';
+    return;
+  }
+  onSetInput(exIdx, setIdx, field, num);
+}
+
+function stepSetVal(exIdx, setIdx, field, delta) {
+  if (!_draft || !_draft.exercises[exIdx] || !_draft.exercises[exIdx].sets[setIdx]) return;
+  const ex = _draft.exercises[exIdx];
+  const s = ex.sets[setIdx];
+  const w = workoutById(_draft.type);
+  const cfg = getExConfig(ex.id, w);
+  const sug = suggestedTarget(ex.id, w);
+  const fallback = field === 'weight' ? Number(sug.weight || 0) : Number(sug.reps || cfg.target || 10);
+  const base = (s[field] === '' || s[field] == null) ? fallback : Number(s[field]);
+  const next = Math.max(0, Math.round((base + delta) * 100) / 100);
+  s[field] = next;
+  haptic(8);
+  persistDraft();
+  renderWorkout();
+}
+
+function saveCustomIncInput(exId, exIdx) {
+  const val = Number(document.getElementById('cfgCustomIncInp')?.value);
+  if (!Number.isFinite(val) || val <= 0 || val > 50) {
+    toast('הזן קפיצה תקינה (למשל 0.5, 1.25 או 2.5)');
+    return;
+  }
+  saveExCustomInc(exId, Math.round(val * 100) / 100, exIdx);
+}
+
+
 let _workoutSheetOpen = false;
 let _lastSetSwipeTs = 0;
 
@@ -3209,7 +3467,7 @@ function openExConfigModal(exIdx) {
   const w = workoutById(_draft.type);
   const cfg = getExConfig(ex.id, w);
   const pinned = SETTINGS.pinnedNotes[ex.id] || '';
-  const incOpts = [0.5, 1, 1.25, 2, 2.5, 5];
+  const incOpts = [1, 2.5, 5, 10];
 
   const html = `
     <div class="overlayHead">
@@ -3217,9 +3475,14 @@ function openExConfigModal(exIdx) {
       <button class="secondaryBtn" onclick="closeOverlay('modalOverlay')">סגור ✕</button>
     </div>
     <div class="card">
-      <div class="cardTitle">קפיצת משקל מותאמת (ק"ג)</div>
-      <div class="chipRow" id="cfgIncRow">
-        ${incOpts.map(v => `<button class="chip ${cfg.inc === v ? 'active' : ''}" onclick="saveExCustomInc('${esc(ex.id)}',${v},${exIdx})">+${v} ק"ג</button>`).join('')}
+      <div class="cardTitle">קפיצת משקל לכפתורי +/− והמלצות (ק"ג)</div>
+      <div class="chipRow" id="cfgIncRow" style="margin-bottom:10px">
+        ${incOpts.map(v => `<button class="chip ${cfg.inc === v ? 'active' : ''}" onclick="saveExCustomInc('${esc(ex.id)}',${v},${exIdx})">±${v} ק"ג</button>`).join('')}
+      </div>
+      <div class="muted" style="font-size:12px;margin-bottom:5px">או קפיצה מותאמת אישית (למשל 0.5, 1.25, 7.5):</div>
+      <div class="row">
+        <input type="number" id="cfgCustomIncInp" inputmode="decimal" step="0.25" min="0.25" max="50" value="${cfg.inc}" placeholder="2.5">
+        <button class="ghostBtn" style="white-space:nowrap" onclick="saveCustomIncInput('${esc(ex.id)}',${exIdx})">שמור</button>
       </div>
     </div>
     <div class="card">
@@ -3283,8 +3546,16 @@ function renderExerciseCardBody(ex, exIdx) {
     return `
       <div class="setRow ${s.done ? 'done' : ''} ${s.prHit ? 'prHit' : ''}" data-swipe-ex="${exIdx}" data-swipe-set="${si}">
         <button class="setTypeBtn ${typeClass}" title="החלף סוג סט (רגיל / חימום / דרופ / כשל)" onclick="onCycleSetType(${exIdx},${si})">${lbl}</button>
-        <input class="setInp" type="number" inputmode="decimal" step="0.5" min="0" placeholder="${sug.weight !== '' ? fmt(sug.weight) : '0'}" value="${s.weight === '' || s.weight == null ? '' : s.weight}" onchange="onSetInput(${exIdx},${si},'weight',this.value)">
-        <input class="setInp" type="number" inputmode="numeric" step="1" min="0" placeholder="${sug.reps || cfg.target}" value="${s.reps === '' || s.reps == null ? '' : s.reps}" onchange="onSetInput(${exIdx},${si},'reps',this.value)">
+        <div class="numStepWrap">
+          <button class="miniStepBtn" type="button" onclick="stepSetVal(${exIdx},${si},'weight',-${cfg.inc})">−</button>
+          <input class="setInp" type="number" inputmode="decimal" step="0.5" min="0" placeholder="${sug.weight !== '' ? fmt(sug.weight) : '0'}" value="${s.weight === '' || s.weight == null ? '' : s.weight}" onfocus="onNumFocus(this)" onblur="onNumBlur(this,${exIdx},${si},'weight')">
+          <button class="miniStepBtn" type="button" onclick="stepSetVal(${exIdx},${si},'weight',${cfg.inc})">+</button>
+        </div>
+        <div class="numStepWrap">
+          <button class="miniStepBtn" type="button" onclick="stepSetVal(${exIdx},${si},'reps',-1)">−</button>
+          <input class="setInp" type="number" inputmode="numeric" step="1" min="0" placeholder="${sug.reps || cfg.target}" value="${s.reps === '' || s.reps == null ? '' : s.reps}" onfocus="onNumFocus(this)" onblur="onNumBlur(this,${exIdx},${si},'reps')">
+          <button class="miniStepBtn" type="button" onclick="stepSetVal(${exIdx},${si},'reps',1)">+</button>
+        </div>
         ${showRpe ? `<input class="setInp" type="number" inputmode="decimal" step="0.5" min="5" max="10" placeholder="RPE" value="${s.rpe || ''}" onchange="onSetInput(${exIdx},${si},'rpe',this.value)">` : ''}
         <button class="setDoneBtn ${s.done ? 'checked' : ''}" onclick="toggleSetDone(${exIdx},${si},false)">✓</button>
       </div>
@@ -3361,7 +3632,7 @@ function renderFocusMode() {
       <button class="secondaryBtn" onclick="stepWorkoutEx(1)" ${_woIndex >= _draft.exercises.length - 1 ? 'disabled style="opacity:.4"' : ''}>הבא ›</button>
     </div>
 
-    <div class="card focusCard">
+    <div class="card focusCard ${_woSlideDir === 'next' ? 'slideNext' : (_woSlideDir === 'prev' ? 'slidePrev' : '')}">
       <div class="rowBetween" style="margin-bottom:6px">
         <button class="ghostBtn" onclick="openBankExercise('${esc(ex.id)}')">🎥 הדגמה</button>
         <button class="ghostBtn" onclick="openSwapExerciseModal(${_woIndex})">🔄 החלף</button>
@@ -3385,7 +3656,7 @@ function renderFocusMode() {
           <div class="focusBoxLabel">משקל (ק"ג) · ±${fmt(cfg.inc)}</div>
           <div class="focusStepCtrl">
             <button class="stepBtn" onclick="stepFocusVal('weight',-${cfg.inc})">−</button>
-            <input class="focusValInput" type="number" inputmode="decimal" value="${curW}" onchange="onSetInput(${_woIndex},${_focusSetIdx},'weight',this.value)">
+            <input class="focusValInput" type="number" inputmode="decimal" value="${curW}" onfocus="onNumFocus(this)" onblur="onNumBlur(this,${_woIndex},${_focusSetIdx},'weight')">
             <button class="stepBtn" onclick="stepFocusVal('weight',${cfg.inc})">+</button>
           </div>
         </div>
@@ -3393,7 +3664,7 @@ function renderFocusMode() {
           <div class="focusBoxLabel">חזרות</div>
           <div class="focusStepCtrl">
             <button class="stepBtn" onclick="stepFocusVal('reps',-1)">−</button>
-            <input class="focusValInput" type="number" inputmode="numeric" value="${curR}" onchange="onSetInput(${_woIndex},${_focusSetIdx},'reps',this.value)">
+            <input class="focusValInput" type="number" inputmode="numeric" value="${curR}" onfocus="onNumFocus(this)" onblur="onNumBlur(this,${_woIndex},${_focusSetIdx},'reps')">
             <button class="stepBtn" onclick="stepFocusVal('reps',1)">+</button>
           </div>
         </div>
@@ -3435,9 +3706,12 @@ function stepWorkoutEx(delta) {
   if (!_draft) return;
   const next = _woIndex + delta;
   if (next >= 0 && next < _draft.exercises.length) {
+    _woSlideDir = delta > 0 ? 'next' : 'prev';
     _woIndex = next;
     _focusSetIdx = 0;
+    haptic(8);
     renderWorkout();
+    _woSlideDir = '';
   }
 }
 
@@ -3494,13 +3768,13 @@ function renderWorkout() {
           <div class="carouselDots" style="margin-top:4px">
             ${_draft.exercises.map((e, i) => {
               const allDone = e.sets.filter(x => !isWarmupSet(x)).every(x => x.done);
-              return `<span class="cDot ${i === _woIndex ? 'active' : ''} ${allDone ? 'done' : ''}" onclick="_woIndex=(_woIndex===${i}?-1:${i});renderWorkout()"></span>`;
+              return `<span class="cDot ${i === _woIndex ? 'active' : ''} ${allDone ? 'done' : ''}" onclick="_woSlideDir=(${i}>_woIndex?'next':'prev');_woIndex=${i};renderWorkout();_woSlideDir=''"></span>`;
             }).join('')}
           </div>
         </div>
         <button class="secondaryBtn" onclick="stepWorkoutEx(1)" ${_woIndex >= _draft.exercises.length - 1 ? 'disabled style="opacity:.4"' : ''}>הבא ›</button>
       </div>
-      <div id="carouselSwipeZone" class="card exCard">
+      <div id="carouselSwipeZone" class="card exCard ${_woSlideDir === 'next' ? 'slideNext' : (_woSlideDir === 'prev' ? 'slidePrev' : '')}">
         <div class="exHead">
           <div>
             <h3 class="exName">${esc(ex.name)}</h3>
@@ -3523,7 +3797,7 @@ function renderWorkout() {
       const topW = Math.max(0, ...ex.sets.map(s => Number(s.weight) || 0));
       return `
         <div class="card accItem">
-          <button class="accHeader" onclick="_woIndex=${i};renderWorkout()">
+          <button class="accHeader" onclick="_woIndex=(_woIndex===${i}?-1:${i});renderWorkout()">
             <div>
               <div style="font-weight:900;font-size:15.5px">${esc(ex.name)}</div>
               <div class="muted">${doneCnt}/${totCnt} סטים ${topW > 0 ? '· ' + fmt(topW) + ' ק"ג' : ''}</div>
@@ -4760,45 +5034,117 @@ function openSettingsPage(sub) {
   showScreen('settings');
 }
 
+let _setDir = '';
+
+function goSettingsSub(sub) {
+  _setDir = sub === 'hub' ? 'prev' : 'next';
+  _setSub = sub;
+  haptic(8);
+  renderSettings();
+  _setDir = '';
+}
+
 function renderSettings() {
   const wrap = document.getElementById('settingsContent');
   if (!wrap) return;
 
+  const animCls = _setDir === 'next' ? 'slideNext' : (_setDir === 'prev' ? 'slidePrev' : '');
+
   if (_setSub === 'hub') {
-    const items = [
-      { id: 'appearance', ico: '🎨', title: 'מראה, צבעים וגימורים', sub: 'פלטת צבעים חופשית, זוהר / מטאלי / כרום / מאט' },
-      { id: 'workout', ico: '🏋️', title: 'חוויית אימון והתקדמות', sub: 'תצוגת אימון, מודל עלייה במשקל, RPE, שמירת מסך' },
-      { id: 'timer', ico: '⏱️', title: 'טיימר מנוחה נגרר', sub: 'זמני ברירת מחדל, צליל סיום ומיקום' },
-      { id: 'profile', ico: '👤', title: 'פרופיל ומשקל גוף', sub: 'שם, גובה, גיל ומשקל יעד' },
-      { id: 'music', ico: '🎵', title: 'מוזיקה לאימון', sub: 'חיבור פלייליסט Spotify / YouTube / Apple Music' },
-      { id: 'backup', ico: '💾', title: 'גיבוי, ייצוא וייבוא', sub: 'JSON מלא, CSV לאקסל ואיפוס נתונים' }
-    ];
-    wrap.innerHTML = `
-      <h2 style="margin:0 0 12px;font-size:21px;font-weight:900">⚙️ הגדרות</h2>
-      ${items.map(it => `
-        <button class="card" style="width:100%;text-align:right;display:flex;align-items:center;justify-content:space-between;gap:12px" onclick="_setSub='${it.id}';renderSettings()">
-          <div class="row" style="gap:12px">
-            <span style="font-size:24px">${it.ico}</span>
-            <div>
-              <div style="font-weight:800;font-size:15.5px">${it.title}</div>
-              <div class="muted" style="font-size:12.5px">${it.sub}</div>
-            </div>
-          </div>
-          <span style="color:var(--muted);font-size:18px">‹</span>
-        </button>
-      `).join('')}
-      <div class="muted" style="text-align:center;margin-top:8px;font-size:12px">ABfit 2.0 (v73) · כל הנתונים נשמרים מקומית במכשיר</div>
+    const finishNames = { glow: 'זוהר', metallic: 'מטאלי', chrome: 'כרום', matte: 'מאט' };
+    const viewNames = { list: 'רשימה', carousel: 'קרוסלה', focus: 'פוקוס', accordion: 'אקורדיון' };
+    const progNames = { double: 'התקדמות כפולה', linear: 'ליניארית', manual: 'ידנית' };
+    const pl = parsePlaylist(localStorage.getItem('abfit_playlist') || '');
+
+    const row = (id, grad, svg, title, sub) => `
+      <button class="oneUiRow" onclick="goSettingsSub('${id}')">
+        <div class="oneUiIcon" style="background:${grad}">${svg}</div>
+        <div class="oneUiRowText"><b>${title}</b><span>${esc(sub)}</span></div>
+        <span style="color:var(--muted);font-size:18px">‹</span>
+      </button>
     `;
+
+    wrap.innerHTML = `<div class="${animCls}">
+      <div class="oneUiTitle">הגדרות</div>
+
+      <div class="oneUiGroupLabel">עיצוב ונראות</div>
+      <div class="oneUiGroup">
+        ${row('appearance', 'linear-gradient(135deg,#ec4899,#8b5cf6)',
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16c3.3 0 6-2.7 6-6 0-4.9-4.5-8.6-10-8.6z"/></svg>',
+          'מראה, צבעים וגימור',
+          `${THEME.mode === 'light' ? 'בהיר' : 'כהה'} · ${finishNames[THEME.finish] || 'זוהר'} · אייקוני ניווט`)}
+        ${row('typography', 'linear-gradient(135deg,#3b82f6,#06b6d4)',
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>',
+          'פונט וגודל טקסט',
+          `${THEME.font || 'Heebo'} · ${THEME.fontScale === 'large' ? 'טקסט גדול' : 'גודל רגיל'}`)}
+      </div>
+
+      <div class="oneUiGroupLabel">אימון והתקדמות</div>
+      <div class="oneUiGroup">
+        ${row('workout', 'linear-gradient(135deg,#ef4444,#f97316)',
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="6" width="3" height="12" rx="1"/><rect x="16" y="6" width="3" height="12" rx="1"/><path d="M2.5 9v6M21.5 9v6M8 12h8"/></svg>',
+          'חוויית אימון, אפקטים ומחוות',
+          `${viewNames[SETTINGS.workoutView] || 'רשימה'} · ${progNames[SETTINGS.progModel] || 'התקדמות כפולה'}`)}
+        ${row('timer', 'linear-gradient(135deg,#f59e0b,#eab308)',
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M9 2h6"/></svg>',
+          'טיימר מנוחה ושמירת מסך',
+          `${TIMER_CFG.enabled ? TIMER_CFG.def + ' שניות' : 'כבוי'} · ${SETTINGS.timerSound ? 'צליל פועל' : 'שקט'}`)}
+      </div>
+
+      <div class="oneUiGroupLabel">אישי ונתונים</div>
+      <div class="oneUiGroup">
+        ${row('profile', 'linear-gradient(135deg,#10b981,#14b8a6)',
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>',
+          'פרופיל ומשקל גוף',
+          PROFILE.name ? `${PROFILE.name}${PROFILE.weight ? ' · ' + PROFILE.weight + ' ק"ג' : ''}` : 'שם, גובה, גיל ויעד')}
+        ${row('music', 'linear-gradient(135deg,#22c55e,#16a34a)',
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+          'מוזיקה לאימון',
+          pl ? `${pl.name} מחובר` : 'חבר Spotify / YouTube / Apple Music')}
+        ${row('backup', 'linear-gradient(135deg,#6366f1,#4f46e5)',
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+          'גיבוי, ייצוא ואיפוס',
+          'JSON מלא · CSV לאקסל')}
+      </div>
+
+      <div class="muted" style="text-align:center;margin-top:14px;font-size:12px">ABfit 2.0 (v74) · כל הנתונים נשמרים מקומית במכשיר</div>
+    </div>`;
     return;
   }
 
   const backHead = (title) => `
-    <div class="rowBetween" style="margin-bottom:12px">
-      <button class="secondaryBtn" onclick="_setSub='hub';renderSettings()">‹ הגדרות</button>
+    <div class="rowBetween ${animCls}" style="margin-bottom:12px">
+      <button class="secondaryBtn" onclick="goSettingsSub('hub')">‹ הגדרות</button>
       <h2 style="margin:0;font-size:19px;font-weight:900">${title}</h2>
       <span style="width:40px"></span>
     </div>
   `;
+
+  if (_setSub === 'typography') {
+    const curFont = THEME.font || 'Heebo';
+    wrap.innerHTML = backHead('פונט וגודל טקסט') + `
+      <div class="card ${animCls}">
+        <div class="cardTitle">גודל טקסט</div>
+        <div class="chipRow">
+          <button class="chip ${THEME.fontScale !== 'large' ? 'active' : ''}" onclick="setThemeProp('fontScale','normal')">רגיל</button>
+          <button class="chip ${THEME.fontScale === 'large' ? 'active' : ''}" onclick="setThemeProp('fontScale','large')">גדול וברור</button>
+        </div>
+      </div>
+      <div class="card ${animCls}">
+        <div class="cardTitle">בחר פונט לאפליקציה (${FONT_PRESETS.length} אפשרויות)</div>
+        ${FONT_PRESETS.map(f => `
+          <button class="fontOptionCard ${curFont === f.id ? 'active' : ''}" style="font-family:'${f.id}',system-ui,sans-serif" onclick="setThemeProp('font','${f.id}')">
+            <div>
+              <div style="font-weight:800;font-size:15.5px">${f.name}</div>
+              <div class="muted" style="font-size:12px">${f.desc} · 82.5 ק"ג × 10</div>
+            </div>
+            ${curFont === f.id ? '<span class="badge ok">פעיל</span>' : ''}
+          </button>
+        `).join('')}
+      </div>
+    `;
+    return;
+  }
 
   if (_setSub === 'appearance') {
     const finishes = [
@@ -5075,7 +5421,7 @@ function downloadTextFile(filename, content, mime) {
 
 function exportBackupJSON() {
   const payload = {
-    version: 73,
+    version: 74,
     exportedAt: new Date().toISOString(),
     gym_v5: state,
     abfit_program: PROGRAM,
