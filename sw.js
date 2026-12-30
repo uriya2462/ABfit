@@ -1,4 +1,4 @@
-const CACHE = 'abfit-v74';
+const CACHE = 'apexlift-v75';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', e => {

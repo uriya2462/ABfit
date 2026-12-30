@@ -1,19 +1,19 @@
 {
-  "name": "ABfit - האימונים שלי",
-  "short_name": "ABfit",
-  "lang": "he",
-  "dir": "rtl",
-  "start_url": ".",
-  "scope": ".",
+  "name": "ApexLift",
+  "short_name": "ApexLift",
+  "description": "ApexLift — מעקב אימונים והתקדמות במשקלים",
+  "start_url": "./",
   "display": "standalone",
-  "background_color": "#0f1115",
-  "theme_color": "#0f1115",
+  "background_color": "#080910",
+  "theme_color": "#080910",
+  "dir": "rtl",
+  "lang": "he",
   "icons": [
     {
-      "src": "icon.svg",
+      "src": "./icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ]
 }
