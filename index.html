@@ -207,7 +207,7 @@ html, body {
 }
 
 body {
-  padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(136px + env(safe-area-inset-bottom, 0px));
 }
 
 button, input, select, textarea {
@@ -354,7 +354,7 @@ body.light .brandLogo {
   margin: 0 auto;
   z-index: 45;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 4px;
   padding: 6px;
   border-radius: 22px;
@@ -457,7 +457,6 @@ body.light .ghostBtn {
   font-weight: 800;
 }
 
-.fieldInput,
 input[type="text"],
 input[type="number"],
 input[type="url"],
@@ -525,12 +524,6 @@ body.light .badge {
   background: var(--okSoft);
   color: var(--ok);
   border-color: rgba(34, 197, 94, 0.34);
-}
-
-.badge.warn {
-  background: var(--warnSoft);
-  color: var(--warn);
-  border-color: rgba(245, 158, 11, 0.34);
 }
 
 /* ================= HOME SCREEN ================= */
@@ -1230,13 +1223,20 @@ body.light .kpiVal {
   position: fixed;
   inset: 0;
   z-index: 70;
-  display: none;
   overflow-y: auto;
-  padding: calc(14px + env(safe-area-inset-top, 0px)) 14px calc(32px + env(safe-area-inset-bottom, 0px));
+  padding: 0 14px calc(44px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-100%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, visibility 0.25s;
 }
 
 .overlay.open {
-  display: block;
+  transform: translateX(0);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
 }
 
 .overlayInner {
@@ -1249,12 +1249,101 @@ body.light .kpiVal {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 14px;
+  margin: 0 -14px 14px;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 12px;
   position: sticky;
   top: 0;
-  z-index: 5;
-  padding: 8px 0;
-  background: transparent;
+  z-index: 15;
+  background: var(--navBg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--line);
+}
+
+/* Fullscreen Live Workout Sheet (Slides UP from bottom) */
+.workoutSheet {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  overflow-y: auto;
+  padding: 0 14px calc(48px + env(safe-area-inset-bottom, 0px));
+  transform: translateY(100%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, visibility 0.28s;
+}
+
+.workoutSheet.open {
+  transform: translateY(0);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.workoutSheetInner {
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+/* Spotify-style Minimized Active Workout Bar */
+.miniWorkoutBar {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+  max-width: 536px;
+  margin: 0 auto;
+  z-index: 46;
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: var(--btnGrad);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  box-shadow: 0 10px 26px rgba(var(--accentRgb), 0.45);
+  cursor: pointer;
+}
+
+.miniWorkoutBar.show {
+  display: flex;
+}
+
+.woPickRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 12px;
+}
+
+.woPickPill {
+  padding: 7px 12px;
+  border-radius: 11px;
+  background: var(--surface);
+  border: 1px solid var(--lineStrong);
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.woPickPill.active {
+  background: var(--accentSoft);
+  border-color: var(--accent2);
+  color: var(--ink);
+}
+
+.explainBox {
+  background: var(--inputBg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 9px 11px;
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.5;
+  margin-bottom: 12px;
 }
 
 .drawerBackdrop {
@@ -1664,7 +1753,6 @@ body[data-fx="minimal"] *::after {
 
   <main class="appMain">
     <section id="screen-home" class="screen active"><div id="homeContent"></div></section>
-    <section id="screen-workout" class="screen"><div id="workoutContent"></div></section>
     <section id="screen-plan" class="screen"><div id="planContent"></div></section>
     <section id="screen-progress" class="screen"><div id="progressContent"></div></section>
     <section id="screen-history" class="screen"><div id="historyContent"></div></section>
@@ -1674,9 +1762,6 @@ body[data-fx="minimal"] *::after {
   <nav class="bottomNav" aria-label="ניווט ראשי">
     <button class="navBtn active" data-screen="home" onclick="showScreen('home')">
       <span class="navIco">🏠</span><span>בית</span>
-    </button>
-    <button class="navBtn" data-screen="workout" onclick="showScreen('workout')">
-      <span class="navIco">🏋️</span><span>אימון</span>
     </button>
     <button class="navBtn" data-screen="plan" onclick="showScreen('plan')">
       <span class="navIco">📋</span><span>תוכנית</span>
@@ -1689,11 +1774,19 @@ body[data-fx="minimal"] *::after {
     </button>
   </nav>
 
-  <!-- Overlays (inherit active data-bg via .overlayBg) -->
+  <!-- Minimized Active Workout Bar (Spotify-style) -->
+  <div id="miniWorkoutBar" class="miniWorkoutBar" onclick="openWorkoutSheet()"></div>
+
+  <!-- Fullscreen Active Workout Sheet (Slides UP from bottom) -->
+  <div id="workoutSheet" class="workoutSheet overlayBg">
+    <div class="workoutSheetInner" id="workoutContent"></div>
+  </div>
+
+  <!-- Overlays (RTL Push Transitions + Frosted Sticky Headers) -->
   <div id="bankOverlay" class="overlay overlayBg"></div>
   <div id="viewOverlay" class="overlay overlayBg"></div>
   <div id="modalOverlay" class="overlay overlayBg"></div>
-  <div id="detailOverlay" class="overlay overlayBg" style="z-index:80"></div>
+  <div id="detailOverlay" class="overlay overlayBg"></div>
 
   <!-- Drawer -->
   <div id="drawerBackdrop" class="drawerBackdrop" onclick="toggleDrawer(false)"></div>
@@ -2062,6 +2155,14 @@ window.addEventListener('popstate', () => {
   }
   if (OVERLAY_STACK.length) {
     closeOverlay(null, true);
+    return;
+  }
+  if (typeof isWorkoutSheetOpen === 'function' && isWorkoutSheetOpen()) {
+    minimizeWorkoutSheet(true);
+    return;
+  }
+  if (typeof _currentScreen !== 'undefined' && _currentScreen !== 'home' && typeof showScreen === 'function') {
+    showScreen('home', true);
   }
 });
 
@@ -2070,10 +2171,6 @@ window.addEventListener('popstate', () => {
 
 function isWarmupSet(s) {
   return s && s.type === 'W';
-}
-
-function isDropSet(s) {
-  return s && (s.type === 'D' || s.drop === true);
 }
 
 function setTypeLabel(s, idx) {
@@ -2313,7 +2410,7 @@ function getAllPRs() {
         map.set(ex.id, rec);
       }
       rec.sessions++;
-      rec.lastDate = h.date;
+      rec.lastDate = normDateISO(h.date);
       ws.forEach(s => {
         const w = Number(s.weight) || 0;
         const r = Number(s.reps) || 0;
@@ -2321,11 +2418,11 @@ function getAllPRs() {
         if (w > rec.maxWeight || (w === rec.maxWeight && r > rec.maxWeightReps)) {
           rec.maxWeight = w;
           rec.maxWeightReps = r;
-          rec.maxWeightDate = h.date;
+          rec.maxWeightDate = normDateISO(h.date);
         }
         if (e1 > rec.bestE1RM) {
           rec.bestE1RM = e1;
-          rec.bestE1RMDate = h.date;
+          rec.bestE1RMDate = normDateISO(h.date);
         }
         if (r > rec.maxReps) rec.maxReps = r;
       });
@@ -2677,6 +2774,65 @@ function buildLineChartSVG(points, opts) {
 
 
 
+let _workoutSheetOpen = false;
+let _lastSetSwipeTs = 0;
+
+function isWorkoutSheetOpen() {
+  return _workoutSheetOpen;
+}
+
+function openWorkoutSheet() {
+  if (!_draft) return;
+  const el = document.getElementById('workoutSheet');
+  if (!el) return;
+  _workoutSheetOpen = true;
+  el.classList.add('open');
+  el.scrollTop = 0;
+  try { history.pushState({ abfitWorkoutSheet: true }, ''); } catch (e) {}
+  renderWorkout();
+  renderMiniWorkoutBar();
+  if (SETTINGS.wakeLock) syncWakeLock();
+}
+
+function minimizeWorkoutSheet(fromPop) {
+  const el = document.getElementById('workoutSheet');
+  _workoutSheetOpen = false;
+  if (el) el.classList.remove('open');
+  renderMiniWorkoutBar();
+  if (!fromPop && history.state && history.state.abfitWorkoutSheet) {
+    _ignoreNextPop = true;
+    try { history.back(); } catch (e) { _ignoreNextPop = false; }
+  }
+}
+
+function renderMiniWorkoutBar() {
+  const bar = document.getElementById('miniWorkoutBar');
+  if (!bar) return;
+  if (!_draft || _workoutSheetOpen) {
+    bar.classList.remove('show');
+    return;
+  }
+  const st = getWorkoutStats(_draft);
+  bar.classList.add('show');
+  bar.innerHTML = `
+    <div>
+      <div style="font-weight:900;font-size:14px">🏋️ ${esc(_draft.name)} פעיל</div>
+      <div style="font-size:12px;opacity:0.92">${st.doneSets}/${st.totalSets} סטים · נפח ${fmt(st.vol)} ק"ג · לחץ לחזרה</div>
+    </div>
+    <span style="font-weight:900;font-size:18px">⌃</span>
+  `;
+}
+
+function cycleWorkoutViewMode() {
+  const order = ['list', 'carousel', 'focus', 'accordion'];
+  const cur = SETTINGS.workoutView || 'list';
+  const next = order[(order.indexOf(cur) + 1) % order.length];
+  setWorkoutViewMode(next);
+  const names = { list: 'תצוגת רשימה', carousel: 'תצוגת קרוסלה', focus: 'תצוגת פוקוס', accordion: 'תצוגת אקורדיון' };
+  toast(names[next]);
+}
+
+
 function isSetNewPR(exId, weight, reps) {
   const w = Number(weight) || 0;
   const r = Number(reps) || 0;
@@ -2756,7 +2912,7 @@ function startWorkout(workoutId) {
   if (_draft && _draft.type !== w.id && !_editingId) {
     const hasData = _draft.exercises.some(e => e.sets.some(s => s.done || Number(s.reps) > 0));
     if (hasData && !confirm(`יש אימון פעיל (${_draft.name}). להחליף ל־${w.name}?`)) {
-      showScreen('workout');
+      openWorkoutSheet();
       return;
     }
   }
@@ -2765,7 +2921,7 @@ function startWorkout(workoutId) {
   _woIndex = 0;
   _focusSetIdx = 0;
   persistDraft();
-  showScreen('workout');
+  openWorkoutSheet();
   if (SETTINGS.wakeLock) syncWakeLock();
 }
 
@@ -2781,12 +2937,13 @@ function editHistoryWorkout(historyId) {
   _focusSetIdx = 0;
   persistDraft();
   closeOverlay('viewOverlay');
-  showScreen('workout');
+  openWorkoutSheet();
 }
 
 function setWorkoutViewMode(mode) {
   SETTINGS.workoutView = mode;
   saveSettings();
+  if ((mode === 'carousel' || mode === 'focus') && _woIndex < 0) _woIndex = 0;
   renderWorkout();
 }
 
@@ -2922,7 +3079,7 @@ function openAddOneTimeExModal() {
   renderSwapModal();
 }
 
-function renderSwapModal() {
+function buildSwapRowsHtml() {
   const isSwap = _swapCtx.mode === 'swap';
   const cur = isSwap ? _draft.exercises[_swapCtx.exIdx] : null;
   const { group, search } = _swapCtx;
@@ -2932,12 +3089,7 @@ function renderSwapModal() {
     const sOk = !search || e.name.includes(search) || (e.equip && e.equip.includes(search)) || (e.group && e.group.includes(search));
     return gOk && sOk;
   });
-
-  const chips = [`<button class="chip ${!group ? 'active' : ''}" onclick="_swapCtx.group='';renderSwapModal()">הכל</button>`]
-    .concat(MUSCLE_GROUPS.map(g => `<button class="chip ${group === g ? 'active' : ''}" onclick="_swapCtx.group='${esc(g)}';renderSwapModal()">${esc(g)}</button>`))
-    .join('');
-
-  const rows = list.map(e => {
+  return list.map(e => {
     const sug = suggestedTarget(e.id, workoutById(_draft.type));
     const sub = sug.lastSummary ? `אחרון: ${sug.lastSummary}` : `${e.group} · ${e.equip || 'כללי'}`;
     const act = isSwap
@@ -2952,7 +3104,22 @@ function renderSwapModal() {
         <span class="ghostBtn">${isSwap ? 'החלף' : '+ הוסף'}</span>
       </div>
     `;
-  }).join('');
+  }).join('') || '<div class="card muted" style="text-align:center">לא נמצאו תרגילים מתאימים</div>';
+}
+
+function updateSwapResultsOnly() {
+  const box = document.getElementById('swapResults');
+  if (box) box.innerHTML = buildSwapRowsHtml();
+}
+
+function renderSwapModal() {
+  const isSwap = _swapCtx.mode === 'swap';
+  const cur = isSwap ? _draft.exercises[_swapCtx.exIdx] : null;
+  const { group, search } = _swapCtx;
+
+  const chips = [`<button class="chip ${!group ? 'active' : ''}" onclick="_swapCtx.group='';renderSwapModal()">הכל</button>`]
+    .concat(MUSCLE_GROUPS.map(g => `<button class="chip ${group === g ? 'active' : ''}" onclick="_swapCtx.group='${esc(g)}';renderSwapModal()">${esc(g)}</button>`))
+    .join('');
 
   const revertBtn = isSwap && cur && cur.swappedFrom
     ? `<button class="secondaryBtn" style="width:100%;margin-bottom:10px" onclick="revertSwappedExercise(${_swapCtx.exIdx})">↩️ החזר לתרגיל המקורי (${esc(cur.swappedFrom.name)})</button>`
@@ -2968,10 +3135,10 @@ function renderSwapModal() {
     </div>
     ${revertBtn}
     <div class="card" style="padding:12px">
-      <input type="text" placeholder="🔍 חפש תרגיל חלופי או ציוד..." value="${esc(search)}" oninput="_swapCtx.search=this.value;renderSwapModal()" style="margin-bottom:10px">
+      <input type="text" placeholder="🔍 חפש תרגיל חלופי או ציוד..." value="${esc(search)}" oninput="_swapCtx.search=this.value;updateSwapResultsOnly()" style="margin-bottom:10px">
       <div class="chipRow">${chips}</div>
     </div>
-    ${rows || '<div class="card muted" style="text-align:center">לא נמצאו תרגילים מתאימים</div>'}
+    <div id="swapResults">${buildSwapRowsHtml()}</div>
   `);
 }
 
@@ -3291,36 +3458,26 @@ function renderWorkout() {
     return;
   }
 
-  if (_woIndex >= _draft.exercises.length) _woIndex = Math.max(0, _draft.exercises.length - 1);
-  const stats = getWorkoutStats(_draft);
   const mode = SETTINGS.workoutView || 'list';
-
-  const modes = [
-    { id: 'list', ico: '📋', lbl: 'רשימה' },
-    { id: 'carousel', ico: '↔️', lbl: 'קרוסלה' },
-    { id: 'focus', ico: '🎯', lbl: 'פוקוס' },
-    { id: 'accordion', ico: '📂', lbl: 'אקורדיון' }
-  ];
+  if (_woIndex >= _draft.exercises.length) _woIndex = Math.max(0, _draft.exercises.length - 1);
+  if ((mode === 'carousel' || mode === 'focus') && _woIndex < 0) _woIndex = 0;
+  const stats = getWorkoutStats(_draft);
+  const modeLabels = { list: '📋 רשימה', carousel: '↔️ קרוסלה', focus: '🎯 פוקוס', accordion: '📂 אקורדיון' };
 
   const headerHtml = `
-    <div class="card workoutHeaderCard">
+    <div class="overlayHead" style="flex-direction:column;align-items:stretch;gap:8px;padding-bottom:10px">
       <div class="rowBetween">
-        <div>
-          <div style="font-size:19px;font-weight:900">${_editingId ? '✏️ עריכת ' : ''}${esc(_draft.name)}</div>
-          <div class="muted">${fmtDateHe(_draft.date)} · ${stats.doneSets}/${stats.totalSets} סטים · נפח ${fmt(stats.vol)} ק"ג</div>
+        <button class="secondaryBtn" style="padding:7px 11px;font-size:13px" onclick="minimizeWorkoutSheet()">⌄ מזער</button>
+        <div style="text-align:center;flex:1;min-width:0">
+          <div style="font-size:16.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${_editingId ? '✏️ ' : ''}${esc(_draft.name)}</div>
+          <div class="muted" style="font-size:11.5px">${stats.doneSets}/${stats.totalSets} סטים · ${fmt(stats.vol)} ק"ג</div>
         </div>
-        <button class="ghostBtn" onclick="startRestTimer(TIMER_CFG.def)">⏱️ ${TIMER_CFG.def}ש</button>
+        <div class="row" style="gap:5px">
+          <button class="ghostBtn" style="padding:6px 9px;font-size:12px" onclick="cycleWorkoutViewMode()" title="החלף תצוגת אימון">${modeLabels[mode] || '📋 רשימה'}</button>
+          <button class="iconBtn" style="width:34px;height:34px;font-size:15px" onclick="startRestTimer(TIMER_CFG.def)" title="טיימר מנוחה">⏱️</button>
+        </div>
       </div>
-      <div class="woProgressWrap">
-        <div class="woProgressTrack"><div class="woProgressFill" style="width:${stats.pct}%"></div></div>
-      </div>
-      <div class="viewSwitcher">
-        ${modes.map(m => `
-          <button class="viewModeBtn ${mode === m.id ? 'active' : ''}" onclick="setWorkoutViewMode('${m.id}')">
-            <span style="font-size:15px">${m.ico}</span><span>${m.lbl}</span>
-          </button>
-        `).join('')}
-      </div>
+      <div class="woProgressTrack"><div class="woProgressFill" style="width:${stats.pct}%"></div></div>
     </div>
   `;
 
@@ -3337,7 +3494,7 @@ function renderWorkout() {
           <div class="carouselDots" style="margin-top:4px">
             ${_draft.exercises.map((e, i) => {
               const allDone = e.sets.filter(x => !isWarmupSet(x)).every(x => x.done);
-              return `<span class="cDot ${i === _woIndex ? 'active' : ''} ${allDone ? 'done' : ''}" onclick="_woIndex=${i};renderWorkout()"></span>`;
+              return `<span class="cDot ${i === _woIndex ? 'active' : ''} ${allDone ? 'done' : ''}" onclick="_woIndex=(_woIndex===${i}?-1:${i});renderWorkout()"></span>`;
             }).join('')}
           </div>
         </div>
@@ -3438,6 +3595,8 @@ function renderWorkout() {
         const dy = e.changedTouches[0].clientY - ry;
         rx = 0;
         if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+          e.stopPropagation();
+          _lastSetSwipeTs = Date.now();
           const ei = Number(row.getAttribute('data-swipe-ex'));
           const si = Number(row.getAttribute('data-swipe-set'));
           toggleSetDone(ei, si, false);
@@ -3458,8 +3617,8 @@ function renderWorkout() {
       zone.addEventListener('touchend', e => {
         const dx = e.changedTouches[0].clientX - sx;
         const dy = e.changedTouches[0].clientY - sy;
+        if (Date.now() - _lastSetSwipeTs < 350) return;
         if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-          // RTL: swipe right -> next, swipe left -> prev
           stepWorkoutEx(dx > 0 ? 1 : -1);
         }
       }, { passive: true });
@@ -3538,7 +3697,8 @@ function finishWorkout() {
   _editingId = null;
   persistDraft();
   stopRestTimer();
-  showScreen('home');
+  minimizeWorkoutSheet();
+  showScreen('home', true);
   if (isNewSave && SETTINGS.fxLevel !== 'minimal') {
     haptic([20, 60, 30]);
     openWorkoutSummaryOverlay(record, newPRs);
@@ -3553,7 +3713,8 @@ function discardWorkout() {
   _editingId = null;
   persistDraft();
   stopRestTimer();
-  showScreen('home');
+  minimizeWorkoutSheet();
+  showScreen('home', true);
 }
 
 
@@ -3605,8 +3766,21 @@ function renderBottomNavIcons() {
 let _currentScreen = 'home';
 let _homeCardFlip = 'week'; // 'week' | 'weight'
 
-function showScreen(name) {
-  if (_currentScreen !== name) haptic(8);
+let _selectedHomeWoId = null;
+
+function showScreen(name, fromPop) {
+  if (name === 'workout') {
+    if (_draft) openWorkoutSheet();
+    else showScreen('home', true);
+    return;
+  }
+  const prev = _currentScreen;
+  if (prev !== name) {
+    haptic(8);
+    if (!fromPop && prev === 'home' && name !== 'home') {
+      try { history.pushState({ abfitTab: name }, ''); } catch (e) {}
+    }
+  }
   _currentScreen = name;
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === `screen-${name}`));
   document.querySelectorAll('.navBtn').forEach(b => b.classList.toggle('active', b.getAttribute('data-screen') === name));
@@ -3614,11 +3788,11 @@ function showScreen(name) {
   window.scrollTo({ top: 0, behavior: 'instant' });
 
   if (name === 'home') renderHome();
-  else if (name === 'workout') renderWorkout();
   else if (name === 'plan') renderPlan();
   else if (name === 'progress') renderProgress();
   else if (name === 'history') renderHistory();
   else if (name === 'settings') renderSettings();
+  if (typeof renderMiniWorkoutBar === 'function') renderMiniWorkoutBar();
 }
 
 function toggleDrawer(open) {
@@ -3686,11 +3860,16 @@ function renderHome() {
   PROGRAM.workouts.forEach(w => (w.days || []).forEach(d => plannedDays.add(d)));
   const weekDoneCount = weekDates.filter(d => doneDates.has(d)).length;
 
-  // Hero Card
+  // Hero Card — The single clear place to start a workout
+  const activeSelW = (_selectedHomeWoId && workoutById(_selectedHomeWoId)) || todayW;
+  const woPills = (!hasDraft && PROGRAM.workouts.length > 1)
+    ? `<div class="woPickRow">${PROGRAM.workouts.map(w => `<button class="woPickPill ${activeSelW && w.id === activeSelW.id ? 'active' : ''}" onclick="_selectedHomeWoId='${esc(w.id)}';renderHome()">${esc(w.name)}</button>`).join('')}</div>`
+    : '';
+
   const heroBtn = hasDraft
-    ? `<button class="primaryBtn" onclick="showScreen('workout')">⚡ המשך אימון פעיל: ${esc(_draft.name)}</button>`
-    : (todayW
-      ? `<button class="primaryBtn" onclick="startWorkout('${esc(todayW.id)}')">🏋️ התחל ${esc(todayW.name)}</button>`
+    ? `<button class="primaryBtn" onclick="openWorkoutSheet()">⚡ חזור לאימון הפעיל: ${esc(_draft.name)}</button>`
+    : (activeSelW
+      ? `<button class="primaryBtn" onclick="startWorkout('${esc(activeSelW.id)}')">▶ התחל ${esc(activeSelW.name)}</button>`
       : `<button class="primaryBtn" onclick="openQuiz()">✨ בנה תוכנית אימונים</button>`);
 
   const heroHtml = `
@@ -3698,8 +3877,9 @@ function renderHome() {
       <div class="heroBg" style="background-image:url('${HOME_ASSETS.hero}')"></div>
       <div class="heroContent">
         <div class="heroGreet">יום ${DAYS_HE[dow]}${greetName} 👋</div>
-        <h1 class="heroTitle">${hasDraft ? 'אימון בעיצומו' : (todayW ? esc(todayW.name) : 'מוכן להתקדם במשקלים?')}</h1>
-        <p class="heroSub">${todayW ? `${todayW.exercises.length} תרגילים · מעקב עלייה במשקלים` : 'בנה תוכנית מותאמת אישית או הוסף אימון משלך'}</p>
+        <h1 class="heroTitle">${hasDraft ? 'אימון בעיצומו' : (activeSelW ? esc(activeSelW.name) : 'מוכן להתקדם במשקלים?')}</h1>
+        <p class="heroSub">${activeSelW ? `${activeSelW.exercises.length} תרגילים · מעקב עלייה במשקלים` : 'בנה תוכנית מותאמת אישית או הוסף אימון משלך'}</p>
+        ${woPills}
         ${heroBtn}
       </div>
     </div>
@@ -3746,28 +3926,18 @@ function renderHome() {
     `;
   }
 
-  // 4 Glassmorphic 3D Home Tiles
+  // 2 Non-Duplicate 3D Glassmorphic Quick Tiles
   const tilesHtml = `
     <div class="tileGrid">
-      <button class="homeTile" onclick="showScreen('plan')">
-        <img src="${HOME_ASSETS.plan}" alt="תוכנית">
-        <b>התוכנית שלי</b>
-        <span>${PROGRAM.workouts.length} אימונים</span>
-      </button>
       <button class="homeTile" onclick="openBank()">
         <img src="${HOME_ASSETS.bank}" alt="בנק תרגילים">
         <b>בנק תרגילים</b>
         <span>${allBank().length} תרגילים</span>
       </button>
-      <button class="homeTile" onclick="showScreen('progress')">
-        <img src="${HOME_ASSETS.stats}" alt="התקדמות">
-        <b>התקדמות ושיאים</b>
-        <span>גרפים ו־e1RM</span>
-      </button>
-      <button class="homeTile" onclick="showScreen('history')">
-        <img src="${HOME_ASSETS.history}" alt="היסטוריה">
-        <b>היסטוריה</b>
-        <span>${state.history.length} אימונים</span>
+      <button class="homeTile" onclick="openQuiz()">
+        <img src="${HOME_ASSETS.plan}" alt="שאלון תוכנית">
+        <b>שאלון תוכנית</b>
+        <span>בנייה מותאמת אישית</span>
       </button>
     </div>
   `;
@@ -3844,8 +4014,7 @@ function renderPlan() {
               <button class="ghostBtn" onclick="openWorkoutPreview('${esc(w.id)}')">תצוגה</button>
             </div>
             <div class="row" style="margin-top:10px">
-              <button class="primaryBtn" style="padding:10px;font-size:14px;flex:1" onclick="startWorkout('${esc(w.id)}')">▶ התחל</button>
-              <button class="secondaryBtn" onclick="openWorkoutEditor('${esc(w.id)}')">✏️ ערוך</button>
+              <button class="secondaryBtn" style="flex:1" onclick="openWorkoutEditor('${esc(w.id)}')">✏️ ערוך תרגילים וסטים</button>
               <button class="dangerBtn" style="padding:10px 12px" onclick="deleteWorkout(${idx})">🗑️</button>
             </div>
           </div>
@@ -3895,7 +4064,7 @@ function openWorkoutPreview(workoutId) {
     <div class="card">
       <div class="muted" style="margin-bottom:10px">תצוגה לקריאה בלבד · לחץ על תרגיל לצפייה בהדגמה</div>
       ${rows || '<div class="muted">אין תרגילים באימון זה</div>'}
-      <button class="primaryBtn" style="margin-top:12px" onclick="closeOverlay('viewOverlay');startWorkout('${esc(w.id)}')">▶ התחל אימון זה</button>
+
     </div>
   `);
 }
@@ -4206,6 +4375,25 @@ let _progExId = '';
 let _progMetric = 'weight'; // 'weight' | 'e1rm' | 'volume'
 let _prSearch = '';
 
+function buildPrRowsHtml(prs) {
+  const filteredPrs = prs.filter(p => !_prSearch || p.name.includes(_prSearch) || (p.group && p.group.includes(_prSearch)));
+  return filteredPrs.map(p => `
+    <div class="prItem" style="cursor:pointer" onclick="_progExId='${esc(p.id)}';renderProgress();window.scrollTo({top:0,behavior:'smooth'})">
+      <div>
+        <div style="font-weight:800;font-size:14.5px">${esc(p.name)}</div>
+        <div class="muted" style="font-size:12px">${esc(p.group || '')} · ${fmtDateHe(p.maxWeightDate)} · מדד כוח ${p.bestE1RM > 0 ? fmt(p.bestE1RM) : '—'}</div>
+      </div>
+      <span class="badge ok">${p.maxWeight > 0 ? `${fmt(p.maxWeight)} ק"ג × ${p.maxWeightReps}` : `× ${p.maxReps}`}</span>
+    </div>
+  `).join('') || '<div class="muted" style="text-align:center;padding:12px">לא נמצאו תרגילים</div>';
+}
+
+function updatePrSearchOnly(val) {
+  _prSearch = val;
+  const box = document.getElementById('prResults');
+  if (box) box.innerHTML = buildPrRowsHtml(getAllPRs());
+}
+
 function renderProgress() {
   const wrap = document.getElementById('progressContent');
   if (!wrap) return;
@@ -4221,13 +4409,21 @@ function renderProgress() {
   const series = getExerciseSeries(_progExId);
 
   const metricMeta = {
-    weight: { lbl: 'משקל שיא', unit: 'ק"ג', get: p => p.maxWeight },
-    e1rm:   { lbl: 'e1RM משוער', unit: 'ק"ג', get: p => p.bestE1RM },
-    volume: { lbl: 'נפח אימון', unit: 'ק"ג', get: p => p.volume }
+    weight: {
+      lbl: 'משקל שיא', unit: 'ק"ג', get: p => p.maxWeight,
+      desc: '<b>משקל שיא:</b> המשקל הכי כבד שהרמת בתרגיל הזה בכל אימון.'
+    },
+    e1rm: {
+      lbl: 'מדד כוח', unit: 'ק"ג', get: p => p.bestE1RM,
+      desc: '<b>מדד כוח (הערכה לחזרה אחת):</b> מחשב כמה היית מרים בחזרה אחת מקסימלית — כך רואים שהתחזקת גם כשלא העלית משקל, אלא פשוט עשית יותר חזרות.'
+    },
+    volume: {
+      lbl: 'נפח כולל', unit: 'ק"ג', get: p => p.volume,
+      desc: '<b>נפח כולל:</b> סך כל הקילוגרמים שהזזת בתרגיל באותו אימון (משקל × חזרות × סטים).'
+    }
   }[_progMetric];
 
   const chartPts = series.map(p => ({ label: fmtDateHe(p.date), value: metricMeta.get(p) }));
-  const filteredPrs = prs.filter(p => !_prSearch || p.name.includes(_prSearch) || (p.group && p.group.includes(_prSearch)));
 
   wrap.innerHTML = `
     <h2 style="margin:0 0 12px;font-size:21px;font-weight:900">התקדמות ושיאים</h2>
@@ -4238,15 +4434,17 @@ function renderProgress() {
         ${prs.map(p => `<option value="${esc(p.id)}" ${p.id === _progExId ? 'selected' : ''}>${esc(p.name)} (${p.sessions} אימונים)</option>`).join('')}
       </select>
 
-      <div class="chipRow" style="margin-bottom:12px">
+      <div class="chipRow" style="margin-bottom:10px">
         <button class="chip ${_progMetric === 'weight' ? 'active' : ''}" onclick="_progMetric='weight';renderProgress()">משקל שיא</button>
-        <button class="chip ${_progMetric === 'e1rm' ? 'active' : ''}" onclick="_progMetric='e1rm';renderProgress()">e1RM</button>
+        <button class="chip ${_progMetric === 'e1rm' ? 'active' : ''}" onclick="_progMetric='e1rm';renderProgress()">מדד כוח</button>
         <button class="chip ${_progMetric === 'volume' ? 'active' : ''}" onclick="_progMetric='volume';renderProgress()">נפח כולל</button>
       </div>
 
+      <div class="explainBox">${metricMeta.desc}</div>
+
       <div class="kpiGrid">
         <div class="kpiBox"><div class="kpiVal">${selPr.maxWeight > 0 ? fmt(selPr.maxWeight) : 'BW'}</div><div class="kpiLbl">שיא משקל (ק"ג)</div></div>
-        <div class="kpiBox"><div class="kpiVal">${selPr.bestE1RM > 0 ? fmt(selPr.bestE1RM) : '—'}</div><div class="kpiLbl">e1RM משוער</div></div>
+        <div class="kpiBox"><div class="kpiVal">${selPr.bestE1RM > 0 ? fmt(selPr.bestE1RM) : '—'}</div><div class="kpiLbl">מדד כוח (1RM)</div></div>
         <div class="kpiBox"><div class="kpiVal">${selPr.sessions}</div><div class="kpiLbl">אימונים</div></div>
       </div>
 
@@ -4257,16 +4455,8 @@ function renderProgress() {
 
     <div class="card">
       <div class="cardTitle">🏆 כל השיאים שלי (${prs.length})</div>
-      <input type="text" placeholder="חפש תרגיל או שריר..." value="${esc(_prSearch)}" oninput="_prSearch=this.value;renderProgress()" style="margin-bottom:10px">
-      ${filteredPrs.map(p => `
-        <div class="prItem" style="cursor:pointer" onclick="_progExId='${esc(p.id)}';renderProgress();window.scrollTo({top:0,behavior:'smooth'})">
-          <div>
-            <div style="font-weight:800;font-size:14.5px">${esc(p.name)}</div>
-            <div class="muted" style="font-size:12px">${esc(p.group || '')} · ${fmtDateHe(p.maxWeightDate)} · e1RM ${p.bestE1RM > 0 ? fmt(p.bestE1RM) : '—'}</div>
-          </div>
-          <span class="badge ok">${p.maxWeight > 0 ? `${fmt(p.maxWeight)} ק"ג × ${p.maxWeightReps}` : `× ${p.maxReps}`}</span>
-        </div>
-      `).join('') || '<div class="muted" style="text-align:center;padding:12px">לא נמצאו תרגילים</div>'}
+      <input type="text" placeholder="חפש תרגיל או שריר..." value="${esc(_prSearch)}" oninput="updatePrSearchOnly(this.value)" style="margin-bottom:10px">
+      <div id="prResults">${buildPrRowsHtml(prs)}</div>
     </div>
   `;
 }
@@ -4279,10 +4469,9 @@ function openBank(opts) {
   renderBankView();
 }
 
-function renderBankView() {
+function buildBankBodyHtml() {
   const { group, search, pickForWorkout } = _bankState;
   const list = allBank();
-
   if (!group && !search) {
     const cards = MUSCLE_GROUPS.map(g => {
       const cnt = list.filter(e => e.group === g).length;
@@ -4297,28 +4486,14 @@ function renderBankView() {
         </button>
       `;
     }).join('');
-
-    openOverlay('bankOverlay', `
-      <div class="overlayHead">
-        <h2 style="margin:0;font-size:20px">${pickForWorkout ? 'בחר תרגיל להוספה' : 'בנק תרגילים'}</h2>
-        <button class="secondaryBtn" onclick="closeOverlay('bankOverlay')">סגור ✕</button>
-      </div>
-      <div class="row" style="margin-bottom:12px">
-        <input type="text" placeholder="🔍 חפש תרגיל לפי שם..." oninput="_bankState.search=this.value;renderBankView()">
-        <button class="ghostBtn" style="white-space:nowrap" onclick="openCustomExForm()">+ חדש</button>
-      </div>
-      <div class="muscleGrid">${cards}</div>
-    `);
-    return;
+    return `<div class="muscleGrid">${cards}</div>`;
   }
-
   const filtered = list.filter(e => {
     const gOk = !group || e.group === group;
     const sOk = !search || e.name.includes(search) || (e.equip && e.equip.includes(search)) || (e.group && e.group.includes(search));
     return gOk && sOk;
   });
-
-  const rows = filtered.map(e => `
+  return filtered.map(e => `
     <div class="prItem">
       <div style="flex:1;cursor:pointer" onclick="openBankExercise('${esc(e.id)}')">
         <div style="font-weight:800;font-size:15px">${esc(e.name)}</div>
@@ -4328,16 +4503,35 @@ function renderBankView() {
         ? `<button class="ghostBtn" onclick="pickExForWorkout('${esc(pickForWorkout)}','${esc(e.id)}')">+ הוסף</button>`
         : `<button class="ghostBtn" onclick="openBankExercise('${esc(e.id)}')">הדגמה</button>`}
     </div>
-  `).join('');
+  `).join('') || '<div class="card muted" style="text-align:center">לא נמצאו תרגילים</div>';
+}
+
+function updateBankSearchOnly(val) {
+  _bankState.search = val;
+  const box = document.getElementById('bankResults');
+  if (box) box.innerHTML = buildBankBodyHtml();
+}
+
+function renderBankView() {
+  const { group, search, pickForWorkout } = _bankState;
+  const headHtml = group
+    ? `<div class="overlayHead">
+        <button class="secondaryBtn" onclick="_bankState.group='';_bankState.search='';renderBankView()">‹ קבוצות שריר</button>
+        <h2 style="margin:0;font-size:18px">${esc(group)}</h2>
+        <button class="secondaryBtn" onclick="closeOverlay('bankOverlay')">✕</button>
+      </div>`
+    : `<div class="overlayHead">
+        <h2 style="margin:0;font-size:20px">${pickForWorkout ? 'בחר תרגיל להוספה' : 'בנק תרגילים'}</h2>
+        <button class="secondaryBtn" onclick="closeOverlay('bankOverlay')">סגור ✕</button>
+      </div>`;
 
   openOverlay('bankOverlay', `
-    <div class="overlayHead">
-      <button class="secondaryBtn" onclick="_bankState.group='';_bankState.search='';renderBankView()">‹ קבוצות שריר</button>
-      <h2 style="margin:0;font-size:18px">${esc(group || 'תוצאות חיפוש')} (${filtered.length})</h2>
-      <button class="secondaryBtn" onclick="closeOverlay('bankOverlay')">✕</button>
+    ${headHtml}
+    <div class="row" style="margin-bottom:12px">
+      <input type="text" placeholder="🔍 חפש תרגיל לפי שם או ציוד..." value="${esc(search)}" oninput="updateBankSearchOnly(this.value)">
+      ${!group ? '<button class="ghostBtn" style="white-space:nowrap" onclick="openCustomExForm()">+ חדש</button>' : ''}
     </div>
-    <input type="text" style="margin-bottom:12px" placeholder="🔍 סנן תרגילים..." value="${esc(search)}" oninput="_bankState.search=this.value;renderBankView()">
-    ${rows || '<div class="card muted" style="text-align:center">לא נמצאו תרגילים</div>'}
+    <div id="bankResults">${buildBankBodyHtml()}</div>
   `);
 }
 
@@ -4400,32 +4594,6 @@ function setDemoVideoSpeed(spd) {
   const vid = document.getElementById('demoVideoEl');
   if (vid) vid.playbackRate = spd;
   document.querySelectorAll('[data-spd]').forEach(b => b.classList.toggle('active', Number(b.getAttribute('data-spd')) === spd));
-}
-
-function toggleGifFreeze() {
-  const img = document.getElementById('demoGifEl');
-  const cvs = document.getElementById('demoGifCanvas');
-  const btn = document.getElementById('demoFreezeBtn');
-  if (!img || !cvs) return;
-  if (!_demoState.paused) {
-    try {
-      cvs.width = img.naturalWidth || img.clientWidth || 300;
-      cvs.height = img.naturalHeight || img.clientHeight || 240;
-      const ctx = cvs.getContext('2d');
-      ctx.drawImage(img, 0, 0, cvs.width, cvs.height);
-      img.style.display = 'none';
-      cvs.style.display = 'block';
-      _demoState.paused = true;
-      if (btn) btn.textContent = '▶️ המשך תנועה';
-    } catch (err) {
-      toast('הדפדפן חסם הקפאת פריים לתמונה חיצונית זו');
-    }
-  } else {
-    cvs.style.display = 'none';
-    img.style.display = 'block';
-    _demoState.paused = false;
-    if (btn) btn.textContent = '⏸️ הקפא תנועה';
-  }
 }
 
 function saveCustomExVideo(exId) {
@@ -4619,7 +4787,7 @@ function renderSettings() {
           <span style="color:var(--muted);font-size:18px">‹</span>
         </button>
       `).join('')}
-      <div class="muted" style="text-align:center;margin-top:8px;font-size:12px">ABfit 2.0 (v72) · כל הנתונים נשמרים מקומית במכשיר</div>
+      <div class="muted" style="text-align:center;margin-top:8px;font-size:12px">ABfit 2.0 (v73) · כל הנתונים נשמרים מקומית במכשיר</div>
     `;
     return;
   }
@@ -4666,7 +4834,7 @@ function renderSettings() {
         <div class="colorPickerRow">
           <div>
             <div style="font-weight:800;font-size:14px">🎨 בחר כל צבע מפלטת הצבעים</div>
-            <div class="muted" style="font-size:12px">צבע פעיל: ${esc(curHex.toUpperCase())}</div>
+            <div class="muted" id="customHexLbl" style="font-size:12px">צבע פעיל: ${esc(curHex.toUpperCase())}</div>
           </div>
           <input type="color" class="colorPickerInput" value="${esc(curHex)}" oninput="setCustomAccent(this.value)">
         </div>
@@ -4860,6 +5028,9 @@ function setCustomAccent(hex) {
   THEME.customColor = hex;
   saveTheme();
   applyTheme();
+  const lbl = document.getElementById('customHexLbl');
+  if (lbl) lbl.textContent = 'צבע פעיל: ' + String(hex).toUpperCase();
+  document.querySelectorAll('.swatchBtn.active').forEach(b => b.classList.remove('active'));
 }
 
 function setSetting(k, v) {
@@ -4904,7 +5075,7 @@ function downloadTextFile(filename, content, mime) {
 
 function exportBackupJSON() {
   const payload = {
-    version: 72,
+    version: 73,
     exportedAt: new Date().toISOString(),
     gym_v5: state,
     abfit_program: PROGRAM,
@@ -4929,7 +5100,7 @@ function exportHistoryCSV() {
     (h.exercises || []).forEach(ex => {
       (ex.sets || []).forEach((s, i) => {
         rows.push([
-          h.date, h.name, ex.name, i + 1, s.type || (s.drop ? 'D' : 'N'),
+          normDateISO(h.date), h.name, ex.name, i + 1, s.type || (s.drop ? 'D' : 'N'),
           s.weight, s.reps, s.rpe || '', ex.feel || '', ex.note || ''
         ].map(q).join(','));
       });
@@ -4977,7 +5148,8 @@ function initApp() {
   loadSavedDraft();
   initDraggableTimer();
   const last = lsGet('abfit_last_screen', 'home');
-  showScreen(['home', 'workout', 'plan', 'progress', 'history', 'settings'].includes(last) ? last : 'home');
+  showScreen(['home', 'plan', 'progress', 'history', 'settings'].includes(last) ? last : 'home', true);
+  if (_draft) renderMiniWorkoutBar();
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }

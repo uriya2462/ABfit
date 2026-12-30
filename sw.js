@@ -1,4 +1,4 @@
-const CACHE = 'abfit-v72';
+const CACHE = 'abfit-v73';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', e => {
